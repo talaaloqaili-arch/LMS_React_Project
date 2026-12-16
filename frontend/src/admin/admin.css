@@ -348,6 +348,191 @@
   clip-path: inset(50%);
 }
 
+.admin-user-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-user-filters input,
+.admin-user-filters select {
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 13px;
+  border: 1.5px solid #c6d0dd;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.admin-user-filters input {
+  flex: 1 1 220px;
+}
+
+.admin-user-filters select {
+  flex: 0 1 200px;
+}
+
+.admin-users-table th {
+  position: relative;
+}
+
+.admin-users-table th[scope="row"] {
+  min-width: 175px;
+}
+
+.admin-users-table tbody small {
+  display: block;
+  color: var(--admin-muted);
+  font-size: 14px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.admin-users-table time {
+  white-space: nowrap;
+}
+
+.admin-capitalize {
+  text-transform: capitalize;
+}
+
+.admin-users-table .admin-status-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  font-weight: 620;
+}
+
+.admin-users-table .admin-status-active {
+  background: #d9f4f0;
+  color: #0b675d;
+}
+
+.admin-users-table .admin-status-blocked,
+.admin-users-table .admin-status-rejected {
+  background: #fde8e8;
+  color: #8d1c1c;
+}
+
+.admin-user-actions,
+.admin-pagination,
+.admin-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.admin-icon-button {
+  display: inline-grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.admin-icon-button:hover:not(:disabled),
+.admin-button-secondary:hover:not(:disabled) {
+  background: #ecebfd;
+  color: var(--admin-primary);
+}
+
+.admin-button:disabled,
+.admin-icon-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-pagination {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 24px;
+}
+
+.admin-pagination .admin-button,
+.admin-confirm-actions .admin-button {
+  margin-top: 0;
+}
+
+.admin-button-secondary {
+  background: transparent;
+  color: var(--admin-navy);
+}
+
+.admin-button-danger {
+  background: #b42323;
+}
+
+.admin-button-danger:hover:not(:disabled) {
+  background: #8d1c1c;
+}
+
+.admin-users-empty {
+  padding-top: 12px;
+}
+
+.admin-confirm-dialog {
+  width: min(480px, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  box-shadow: 0 30px 80px rgb(20 33 61 / 0.35);
+}
+
+.admin-confirm-dialog::backdrop {
+  background: rgb(20 33 61 / 0.6);
+}
+
+.admin-confirm-body {
+  padding: 24px;
+}
+
+.admin-confirm-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.admin-confirm-dialog h2 {
+  margin: 0;
+}
+
+.admin-confirm-actions {
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.floor-admin .admin-feedback {
+  padding: 8px 12px;
+  margin: 0 0 12px;
+  border-radius: 8px;
+}
+
+.floor-admin .admin-feedback-success {
+  background: #d9f4f0;
+  color: #0b675d;
+}
+
+.floor-admin .admin-feedback-error {
+  background: #fde8e8;
+  color: #8d1c1c;
+}
+
+.admin-confirm-body .admin-feedback {
+  margin: 12px 0 0;
+}
+
 .admin-mobile-bar {
   display: none;
 }
@@ -416,5 +601,13 @@
 @media (max-width: 560px) {
   .admin-approval-notice .admin-button {
     display: none;
+  }
+
+  .admin-user-filters input {
+    flex-basis: 100%;
+  }
+
+  .admin-user-filters select {
+    flex: 1 1 110px;
   }
 }

@@ -8,6 +8,7 @@ const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', 
 const relativeTime = new Intl.RelativeTimeFormat('en', { numeric: 'always', style: 'short' })
 
 export const formatMoney = (value) => money.format(value)
+export const formatDate = (value) => date.format(new Date(value))
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
 export function timeAgo(value) {
@@ -17,5 +18,5 @@ export function timeAgo(value) {
   if (minutes < 60) return relativeTime.format(-minutes, 'minute')
   if (minutes < 1440) return relativeTime.format(-Math.floor(minutes / 60), 'hour')
   if (minutes < 43200) return relativeTime.format(-Math.floor(minutes / 1440), 'day')
-  return date.format(timestamp)
+  return formatDate(timestamp)
 }

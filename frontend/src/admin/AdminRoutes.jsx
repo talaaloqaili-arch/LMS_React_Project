@@ -8,6 +8,7 @@ import { loadAdminSession } from './store.js'
 import './admin.css'
 
 const AdminDashboard = lazy(() => import('./dashboard/AdminDashboard.jsx'))
+const AdminUsers = lazy(() => import('./users/AdminUsers.jsx'))
 
 const pages = [
   { path: '/admin', title: 'Dashboard', icon: LayoutDashboard },
@@ -84,7 +85,12 @@ export default function AdminRoutes({ fallback }) {
               <AdminDashboard />
             </Suspense>
           } />
-          {pages.filter(({ path }) => path !== '/admin').map(({ path, title }) => (
+          <Route path="/admin/users" element={
+            <Suspense fallback={<p role="status">Loading users…</p>}>
+              <AdminUsers />
+            </Suspense>
+          } />
+          {pages.filter(({ path }) => path !== '/admin' && path !== '/admin/users').map(({ path, title }) => (
             <Route key={path} path={path} element={<AdminPage title={title} />} />
           ))}
         </Route>
