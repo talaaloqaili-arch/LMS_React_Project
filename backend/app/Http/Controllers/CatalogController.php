@@ -28,7 +28,7 @@ class CatalogController extends Controller
         $courses = $this->publicCourses();
 
         if (isset($filters['category'])) {
-            $courses->whereRelation('category', 'slug', $filters['category']);
+            $courses->where('category', $filters['category']);
         }
 
         if (isset($filters['level'])) {
@@ -36,8 +36,8 @@ class CatalogController extends Controller
         }
 
         match ($filters['price'] ?? null) {
-            'free' => $courses->where('price_minor', 0),
-            'paid' => $courses->where('price_minor', '>', 0),
+            'free' => $courses->where('price', 0),
+            'paid' => $courses->where('price', '>', 0),
             default => null,
         };
 
@@ -74,7 +74,7 @@ class CatalogController extends Controller
     private function publicCourses(): Builder
     {
         return Course::query()->published()
-            ->with(['category:id,name,slug', 'instructor:id,name'])
+            ->with(['catalogCategory:id,name,slug', 'instructor:id,name'])
             ->orderByDesc('id');
     }
 

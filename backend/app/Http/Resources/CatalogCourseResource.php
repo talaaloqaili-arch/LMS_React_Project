@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Str;
 
 class CatalogCourseResource extends JsonResource
 {
@@ -12,17 +13,17 @@ class CatalogCourseResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
-            'slug' => $this->slug,
+            'slug' => $this->slug ?? "course-{$this->id}",
             'description' => $this->description,
             'level' => $this->level,
-            'price_minor' => $this->price_minor,
+            'price_minor' => (int) round($this->price * 100),
             'currency' => $this->currency,
-            'thumbnail_path' => $this->thumbnail_path,
+            'thumbnail_path' => $this->thumbnail,
             'is_featured' => $this->is_featured,
             'category' => [
-                'id' => $this->category->id,
-                'name' => $this->category->name,
-                'slug' => $this->category->slug,
+                'id' => $this->catalogCategory?->id,
+                'name' => $this->catalogCategory?->name ?? Str::headline($this->category),
+                'slug' => $this->category,
             ],
             'instructor' => [
                 'id' => $this->instructor->id,
