@@ -24,26 +24,27 @@ class CatalogSeeder extends Seeder
             $lina = $this->instructor('Lina Mansour', 'lina.catalog@example.test');
 
             $courses = [
-                ['Retail Onboarding Essentials', 'Practice shift routines and workplace conduct.', $intro, $sara, 'beginner', 0, Course::STATUS_PUBLISHED, true],
-                ['POS and Checkout Basics', 'Build a cart and resolve simulated checkout scenarios.', $operations, $sara, 'beginner', 1500, Course::STATUS_PUBLISHED, true],
-                ['Customer Service Fundamentals', 'Respond to customer requests and complaints.', $service, $omar, 'beginner', 0, Course::STATUS_PUBLISHED, true],
-                ['Product Knowledge and Sales', 'Explain product features and recommend suitable alternatives.', $service, $omar, 'intermediate', 2000, Course::STATUS_PUBLISHED, false],
-                ['Inventory and Store Operations', 'Identify stock discrepancies and practice escalation.', $operations, $sara, 'advanced', 2500, Course::STATUS_PUBLISHED, false],
-                ['Returns Desk Practice', 'Practice reviewing a return request.', $service, $lina, 'intermediate', 0, Course::STATUS_DRAFT, true],
+                ['Retail Onboarding Essentials', 'Practice shift routines and workplace conduct.', $intro, $sara, 'beginner', 0, true, true],
+                ['POS and Checkout Basics', 'Build a cart and resolve simulated checkout scenarios.', $operations, $sara, 'beginner', 1500, true, true],
+                ['Customer Service Fundamentals', 'Respond to customer requests and complaints.', $service, $omar, 'beginner', 0, true, true],
+                ['Product Knowledge and Sales', 'Explain product features and recommend suitable alternatives.', $service, $omar, 'intermediate', 2000, true, false],
+                ['Inventory and Store Operations', 'Identify stock discrepancies and practice escalation.', $operations, $sara, 'advanced', 2500, true, false],
+                ['Returns Desk Practice', 'Practice reviewing a return request.', $service, $lina, 'intermediate', 0, false, true],
             ];
 
-            foreach ($courses as [$title, $description, $category, $instructor, $level, $price, $status, $featured]) {
+            foreach ($courses as [$title, $description, $category, $instructor, $level, $priceMinor, $published, $featured]) {
                 Course::firstOrCreate(
                     ['slug' => Str::slug($title)],
                     [
                         'title' => $title,
+                        'summary' => $description,
                         'description' => $description,
-                        'category_id' => $category->id,
+                        'category' => $category->slug,
                         'instructor_id' => $instructor->id,
                         'level' => $level,
-                        'price_minor' => $price,
+                        'price' => number_format($priceMinor / 100, 2, '.', ''),
                         'currency' => 'USD',
-                        'status' => $status,
+                        'is_published' => $published,
                         'is_featured' => $featured,
                     ],
                 );
@@ -53,9 +54,17 @@ class CatalogSeeder extends Seeder
 
     private function instructor(string $name, string $email): User
     {
-        return User::firstOrCreate(
-            ['email' => $email],
-            ['name' => $name, 'password' => Hash::make(Str::random(40))],
-        );
+        $instructor = User::firstOrNew(['email' => $email]);
+
+        if (! $instructor->exists) {
+            $instructor->forceFill([
+                'name' => $name,
+                'password' => Hash::make(Str::random(40)),
+                'role' => 'instructor',
+                'status' => 'active',
+            ])->save();
+        }
+
+        return $instructor;
     }
 }
