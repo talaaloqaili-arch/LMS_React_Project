@@ -29,23 +29,49 @@ export const updateAdminUserStatus = createAdminRequest('updateUserStatus', ({ i
   adminApi.patch(`/admin/users/${id}/status`, { action }, { signal }),
 )
 export const deleteAdminUser = createAdminRequest('deleteUser', (id, signal) => adminApi.delete(`/admin/users/${id}`, { signal }))
+export const loadInstructorApplications = createAdminRequest('loadApprovals', (page, signal) =>
+  adminApi.get('/admin/approvals', { params: { page }, signal }),
+)
+export const decideInstructorApplication = createAdminRequest('decideApproval', ({ id, decision }, signal) =>
+  adminApi.patch(`/admin/approvals/${id}`, { decision }, { signal }),
+)
 
-const emptyUsers = { status: 'idle', data: null, error: null, query: null }
+const emptyDashboard = { status: 'idle', data: null, error: null }
+const emptyList = { ...emptyDashboard, query: null }
+
+function trackAdminList(builder, key, load) {
+  builder
+    .addCase(load.pending, (state, { meta }) => {
+      state[key] = { status: 'loading', data: null, error: null, query: meta.arg, requestId: meta.requestId }
+    })
+    .addCase(load.fulfilled, (state, { payload, meta }) => {
+      if (state[key].requestId === meta.requestId) {
+        state[key] = { status: 'ready', data: payload, error: null, query: meta.arg }
+      }
+    })
+    .addCase(load.rejected, (state, { payload, meta }) => {
+      if (state[key].requestId === meta.requestId) {
+        state[key] = { status: meta.aborted ? 'idle' : 'failed', data: null, error: payload, query: meta.arg }
+      }
+    })
+}
 
 const adminSlice = createSlice({
   name: 'admin',
   initialState: {
     session: { status: 'idle', user: null, error: null },
-    dashboard: { status: 'idle', data: null, error: null },
-    users: emptyUsers,
+    dashboard: emptyDashboard,
+    users: emptyList,
+    approvals: emptyList,
   },
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(loadAdminSession.pending, (state) => {
         state.session = { status: 'loading', user: null, error: null }
-        state.dashboard = { status: 'idle', data: null, error: null }
-        state.users = emptyUsers
+        state.dashboard = emptyDashboard
+        state.users = emptyList
+        state.approvals = emptyList
       })
       .addCase(loadAdminSession.fulfilled, (state, { payload }) => {
         state.session = { status: 'ready', user: payload, error: null }
@@ -66,19 +92,13 @@ const adminSlice = createSlice({
           state.dashboard = { status: 'failed', data: null, error: action.payload }
         }
       })
-      .addCase(loadAdminUsers.pending, (state, { meta }) => {
-        state.users = { status: 'loading', data: null, error: null, query: meta.arg, requestId: meta.requestId }
+      .addCase(decideInstructorApplication.fulfilled, (state) => {
+        state.dashboard = emptyDashboard
+        state.users = emptyList
+        state.approvals = emptyList
       })
-      .addCase(loadAdminUsers.fulfilled, (state, { payload, meta }) => {
-        if (state.users.requestId === meta.requestId) {
-          state.users = { status: 'ready', data: payload, error: null, query: meta.arg }
-        }
-      })
-      .addCase(loadAdminUsers.rejected, (state, { payload, meta }) => {
-        if (state.users.requestId === meta.requestId) {
-          state.users = { status: meta.aborted ? 'idle' : 'failed', data: null, error: payload, query: meta.arg }
-        }
-      })
+    trackAdminList(builder, 'users', loadAdminUsers)
+    trackAdminList(builder, 'approvals', loadInstructorApplications)
   },
 })
 

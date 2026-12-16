@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\DashboardController;
+use App\Http\Controllers\Api\Admin\InstructorApprovalController;
 use App\Http\Controllers\Api\Admin\SessionController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Middleware\EnsureActiveRole;
@@ -20,4 +21,7 @@ Route::prefix('admin')
         Route::get('users', [UserController::class, 'index']);
         Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])->whereNumber('user');
         Route::delete('users/{user}', [UserController::class, 'destroy'])->whereNumber('user');
+        Route::get('approvals', [InstructorApprovalController::class, 'index']);
+        Route::get('approvals/{user}', [InstructorApprovalController::class, 'show'])->whereNumber('user');
+        Route::patch('approvals/{user}', [InstructorApprovalController::class, 'decide'])->whereNumber('user');
     });

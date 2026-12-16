@@ -11,6 +11,10 @@ export const formatMoney = (value) => money.format(value)
 export const formatDate = (value) => date.format(new Date(value))
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
+export function initialsOf(name) {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toUpperCase()
+}
+
 export function timeAgo(value) {
   const timestamp = new Date(value)
   const minutes = Math.floor((Date.now() - timestamp) / 60000)

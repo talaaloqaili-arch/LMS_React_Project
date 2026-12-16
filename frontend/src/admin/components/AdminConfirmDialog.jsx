@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 
-export default function AdminConfirmDialog({ title, text, action, busy, error, onConfirm, onClose }) {
+export default function AdminConfirmDialog({ title, text, action, danger = true, busy, error, onConfirm, onClose }) {
   const dialogRef = useRef(null)
   const cancelRef = useRef(null)
   const titleId = useId()
@@ -41,7 +41,7 @@ export default function AdminConfirmDialog({ title, text, action, busy, error, o
           <button ref={cancelRef} type="button" className="admin-button admin-button-secondary" disabled={busy} onClick={onClose}>
             Cancel
           </button>
-          <button type="button" className="admin-button admin-button-danger" disabled={busy} onClick={onConfirm}>
+          <button type="button" className={danger ? 'admin-button admin-button-danger' : 'admin-button'} disabled={busy} onClick={onConfirm}>
             {busy ? 'Working…' : action}
           </button>
         </div>

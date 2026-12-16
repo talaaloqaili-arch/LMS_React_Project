@@ -533,6 +533,107 @@
   margin: 12px 0 0;
 }
 
+.admin-approvals-header {
+  margin-bottom: clamp(20px, 2.5vw, 32px);
+}
+
+.admin-approvals-header h1 {
+  margin-bottom: 6px;
+}
+
+.admin-approvals-header p,
+.admin-application-details small {
+  color: var(--admin-muted);
+}
+
+.admin-applications {
+  display: grid;
+  gap: clamp(16px, 2.2vw, 28px);
+}
+
+.admin-application {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 2vw, 23px);
+}
+
+.admin-application .admin-application-avatar {
+  width: 56px;
+  height: 56px;
+  font-size: 21px;
+}
+
+.admin-application .admin-avatar-indigo {
+  background: var(--admin-primary);
+  color: #fff;
+}
+
+.admin-application .admin-avatar-teal {
+  background: #14b8a6;
+}
+
+.admin-application .admin-avatar-slate {
+  background: var(--admin-muted);
+  color: #fff;
+}
+
+.admin-application .admin-avatar-navy {
+  background: var(--admin-navy);
+  color: #fff;
+}
+
+.admin-application-details {
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.admin-application-heading,
+.admin-application-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.admin-application-heading h2,
+.admin-application-actions .admin-button {
+  margin: 0;
+}
+
+.admin-application-details .admin-application-position {
+  color: inherit;
+}
+
+.admin-application-details blockquote {
+  margin: 0;
+  padding: 12px 17px;
+  border-radius: 4px 14px 14px 14px;
+  background: #ecebfd;
+  white-space: pre-wrap;
+}
+
+.admin-application-details small {
+  font-size: 14px;
+}
+
+.admin-approvals-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-block: 36px;
+  text-align: center;
+}
+
+.admin-approvals-empty svg {
+  color: var(--admin-primary);
+}
+
+.admin-approvals-empty h2 {
+  margin: 0;
+}
+
 .admin-mobile-bar {
   display: none;
 }
@@ -595,6 +696,13 @@
 @media (max-width: 760px) {
   .admin-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-application {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
   }
 }
 

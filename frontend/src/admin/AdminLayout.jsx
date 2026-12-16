@@ -2,6 +2,7 @@ import { Menu, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { NavLink, Outlet } from 'react-router-dom'
+import { initialsOf } from './format.js'
 
 function Brand() {
   return (
@@ -20,7 +21,6 @@ export default function AdminLayout({ pages }) {
   const user = useSelector((state) => state.admin.session.user)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef(null)
-  const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toUpperCase()
 
   function dismissMenu(event) {
     if (menuOpen && event.key === 'Escape') {
@@ -56,7 +56,7 @@ export default function AdminLayout({ pages }) {
           ))}
         </nav>
         <div className="admin-account">
-          <span className="admin-avatar" aria-hidden="true">{initials}</span>
+          <span className="admin-avatar" aria-hidden="true">{initialsOf(user.name)}</span>
           <div>
             <strong>{user.name}</strong>
             <span>Admin</span>
