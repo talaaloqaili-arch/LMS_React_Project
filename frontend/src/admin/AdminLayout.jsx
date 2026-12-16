@@ -1,5 +1,5 @@
 import { Menu, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { NavLink, Outlet } from 'react-router-dom'
 import { initialsOf } from './format.js'
@@ -21,6 +21,22 @@ export default function AdminLayout({ pages }) {
   const user = useSelector((state) => state.admin.session.user)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef(null)
+  const main = useRef(null)
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(width > 960px)')
+    function closeOnDesktop({ matches }) {
+      if (matches) setMenuOpen(false)
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
+
+  function followLink() {
+    if (!menuOpen) return
+    setMenuOpen(false)
+    window.requestAnimationFrame(() => main.current?.focus())
+  }
 
   function dismissMenu(event) {
     if (menuOpen && event.key === 'Escape') {
@@ -49,7 +65,7 @@ export default function AdminLayout({ pages }) {
         <Brand />
         <nav aria-label="Admin navigation">
           {pages.map(({ path, title, icon: Icon }) => (
-            <NavLink key={path} to={path} end onClick={() => setMenuOpen(false)}>
+            <NavLink key={path} to={path} end onClick={followLink}>
               <Icon size={20} aria-hidden="true" />
               {title}
             </NavLink>
@@ -64,7 +80,7 @@ export default function AdminLayout({ pages }) {
         </div>
       </aside>
 
-      <main className="admin-main"><Outlet /></main>
+      <main ref={main} className="admin-main" inert={menuOpen} tabIndex={-1}><Outlet /></main>
     </div>
   )
 }

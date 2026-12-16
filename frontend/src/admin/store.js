@@ -1,4 +1,4 @@
-import { configureStore, createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { configureStore, createAsyncThunk, createSlice, isRejected } from '@reduxjs/toolkit'
 import { adminApi, readApiError } from './api.js'
 
 function createAdminRequest(action, request, options) {
@@ -40,6 +40,16 @@ export const loadAdminInsights = createAdminRequest('loadInsights', (_, signal) 
 
 const emptyDashboard = { status: 'idle', data: null, error: null }
 const emptyList = { ...emptyDashboard, query: null }
+const emptyAdminData = {
+  dashboard: emptyDashboard,
+  users: emptyList,
+  approvals: emptyList,
+  reports: emptyList,
+  insights: emptyList,
+}
+
+const isRejectedRead = isRejected(loadAdminDashboard, loadAdminUsers, loadInstructorApplications, loadAdminReports, loadAdminInsights)
+const isRejectedMutation = isRejected(updateAdminUserStatus, deleteAdminUser, decideInstructorApplication)
 
 function trackAdminList(builder, key, load) {
   builder
@@ -62,22 +72,14 @@ const adminSlice = createSlice({
   name: 'admin',
   initialState: {
     session: { status: 'idle', user: null, error: null },
-    dashboard: emptyDashboard,
-    users: emptyList,
-    approvals: emptyList,
-    reports: emptyList,
-    insights: emptyList,
+    ...emptyAdminData,
   },
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(loadAdminSession.pending, (state) => {
         state.session = { status: 'loading', user: null, error: null }
-        state.dashboard = emptyDashboard
-        state.users = emptyList
-        state.approvals = emptyList
-        state.reports = emptyList
-        state.insights = emptyList
+        Object.assign(state, emptyAdminData)
       })
       .addCase(loadAdminSession.fulfilled, (state, { payload }) => {
         state.session = { status: 'ready', user: payload, error: null }
@@ -107,6 +109,17 @@ const adminSlice = createSlice({
     trackAdminList(builder, 'approvals', loadInstructorApplications)
     trackAdminList(builder, 'reports', loadAdminReports)
     trackAdminList(builder, 'insights', loadAdminInsights)
+    builder.addMatcher(
+      (action) => {
+        const status = action.payload?.status
+        return (status === 401 && (isRejectedRead(action) || isRejectedMutation(action)))
+          || (status === 403 && isRejectedRead(action))
+      },
+      (state, { payload }) => {
+        state.session = { status: 'failed', user: null, error: payload }
+        Object.assign(state, emptyAdminData)
+      },
+    )
   },
 })
 
