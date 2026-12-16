@@ -56,3 +56,29 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Student catalog API
+
+After configuring a local development database, run `php artisan migrate`
+and `php artisan db:seed --class=CatalogSeeder` from `backend/`.
+The seeder creates fictional course data and can be run again without duplicating it.
+
+| GET endpoint | Response |
+| --- | --- |
+| `/api/v1/catalog/categories` | Category IDs, names, and slugs |
+| `/api/v1/courses` | Published courses with pagination metadata |
+| `/api/v1/instructors` | Paginated public instructors ranked by published course count |
+| `/api/v1/catalog/landing` | Up to six featured published courses and four top instructors |
+
+Course filters can be combined. Use `category` with a category slug, `level`
+with `beginner`, `intermediate`, or `advanced`, and `price` with `free` or
+`paid`. Both paginated endpoints accept `page` and `per_page` (1 to 50,
+default 12). Invalid filter or pagination values return JSON with status 422.
+
+Example: `/api/v1/courses?category=store-operations&level=beginner&price=paid&per_page=12`.
+
+Success bodies use a top-level `data` key. Lists use `links` and `meta` for
+pagination where applicable. Course prices use `price_minor` and `currency`.
+The landing response uses `data.featured_courses` and `data.top_instructors`.
+Featured courses are selected by `is_featured`. Instructor ranking uses only
+published courses and can later incorporate review aggregates.
