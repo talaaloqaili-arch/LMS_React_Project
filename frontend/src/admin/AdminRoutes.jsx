@@ -1,11 +1,13 @@
 import '@fontsource-variable/archivo/standard.css'
 import { ChartColumn, FileChartColumn, LayoutDashboard, UserCheck, Users } from 'lucide-react'
-import { useEffect, useLayoutEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import AdminLayout from './AdminLayout.jsx'
 import { loadAdminSession } from './store.js'
 import './admin.css'
+
+const AdminDashboard = lazy(() => import('./dashboard/AdminDashboard.jsx'))
 
 const pages = [
   { path: '/admin', title: 'Dashboard', icon: LayoutDashboard },
@@ -77,7 +79,12 @@ export default function AdminRoutes({ fallback }) {
     <Routes>
       <Route element={<AdminAccess />}>
         <Route element={<AdminLayout pages={pages} />}>
-          {pages.map(({ path, title }) => (
+          <Route path="/admin" element={
+            <Suspense fallback={<p role="status">Loading dashboard…</p>}>
+              <AdminDashboard />
+            </Suspense>
+          } />
+          {pages.filter(({ path }) => path !== '/admin').map(({ path, title }) => (
             <Route key={path} path={path} element={<AdminPage title={title} />} />
           ))}
         </Route>

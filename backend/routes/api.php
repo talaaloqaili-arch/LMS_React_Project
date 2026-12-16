@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\SessionController;
 use App\Http\Middleware\EnsureActiveRole;
 use Illuminate\Http\Request;
@@ -14,4 +15,5 @@ Route::prefix('admin')
     ->middleware(['auth:sanctum', EnsureActiveRole::class.':admin'])
     ->group(function () {
         Route::get('session', SessionController::class);
+        Route::get('dashboard', DashboardController::class);
     });

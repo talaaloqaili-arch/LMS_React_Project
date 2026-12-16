@@ -1,0 +1,21 @@
+const money = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  trailingZeroDisplay: 'stripIfInteger',
+})
+
+const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const relativeTime = new Intl.RelativeTimeFormat('en', { numeric: 'always', style: 'short' })
+
+export const formatMoney = (value) => money.format(value)
+export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
+
+export function timeAgo(value) {
+  const timestamp = new Date(value)
+  const minutes = Math.floor((Date.now() - timestamp) / 60000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return relativeTime.format(-minutes, 'minute')
+  if (minutes < 1440) return relativeTime.format(-Math.floor(minutes / 60), 'hour')
+  if (minutes < 43200) return relativeTime.format(-Math.floor(minutes / 1440), 'day')
+  return date.format(timestamp)
+}

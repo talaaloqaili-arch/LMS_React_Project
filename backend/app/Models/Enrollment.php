@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,6 +29,11 @@ class Enrollment extends Model
             'amount' => 'float',
             'paid_at' => 'datetime',
         ];
+    }
+
+    public function scopePaid(Builder $query): void
+    {
+        $query->whereNotNull('paid_at')->where('amount', '>', 0);
     }
 
     public function user()
