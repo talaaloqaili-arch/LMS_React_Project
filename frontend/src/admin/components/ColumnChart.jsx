@@ -9,13 +9,13 @@ const tooltip = {
   fontSize: 14,
 }
 
-export default function ColumnChart({ data, categoryKey, valueKey, label, formatValue = String }) {
+export default function ColumnChart({ data, categoryKey, valueKey, label, formatValue = String, allowDecimals = true }) {
   return (
     <ResponsiveContainer width="100%" height={260} minWidth={0}>
       <BarChart data={data} margin={{ top: 24, right: 4, left: 0, bottom: 0 }} barCategoryGap="32%" aria-label={label}>
         <CartesianGrid vertical={false} stroke="#e4e8f0" />
         <XAxis dataKey={categoryKey} {...axis} interval={0} />
-        <YAxis {...axis} tickFormatter={formatValue} width="auto" />
+        <YAxis {...axis} tickFormatter={formatValue} width="auto" allowDecimals={allowDecimals} />
         <Tooltip cursor={{ fill: 'var(--admin-background)' }} formatter={formatValue} contentStyle={tooltip} itemStyle={{ color: '#fff' }} />
         <Bar dataKey={valueKey} name={label} fill="var(--admin-primary)" radius={[4, 4, 0, 0]} maxBarSize={56} isAnimationActive={false}>
           <LabelList

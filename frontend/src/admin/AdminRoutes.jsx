@@ -10,13 +10,15 @@ import './admin.css'
 const AdminDashboard = lazy(() => import('./dashboard/AdminDashboard.jsx'))
 const AdminUsers = lazy(() => import('./users/AdminUsers.jsx'))
 const AdminApprovals = lazy(() => import('./approvals/AdminApprovals.jsx'))
+const AdminReports = lazy(() => import('./reports/AdminReports.jsx'))
+const AdminInsights = lazy(() => import('./insights/AdminInsights.jsx'))
 
 const pages = [
   { path: '/admin', title: 'Dashboard', icon: LayoutDashboard, Page: AdminDashboard },
   { path: '/admin/users', title: 'Users', icon: Users, Page: AdminUsers },
   { path: '/admin/approvals', title: 'Instructor approvals', icon: UserCheck, Page: AdminApprovals },
-  { path: '/admin/reports', title: 'Reports', icon: FileChartColumn },
-  { path: '/insights', title: 'Insights', icon: ChartColumn },
+  { path: '/admin/reports', title: 'Reports', icon: FileChartColumn, Page: AdminReports },
+  { path: '/insights', title: 'Insights', icon: ChartColumn, Page: AdminInsights },
 ]
 
 function AdminAccess() {
@@ -65,28 +67,17 @@ function AdminAccess() {
   )
 }
 
-function AdminPage({ title }) {
-  return (
-    <>
-      <h1>{title}</h1>
-      <section className="admin-panel">
-        <p>This section is under development.</p>
-      </section>
-    </>
-  )
-}
-
 export default function AdminRoutes({ fallback }) {
   return (
     <Routes>
       <Route element={<AdminAccess />}>
         <Route element={<AdminLayout pages={pages} />}>
           {pages.map(({ path, title, Page }) => (
-            <Route key={path} path={path} element={Page ? (
+            <Route key={path} path={path} element={
               <Suspense fallback={<p role="status">Loading {title.toLowerCase()}…</p>}>
                 <Page />
               </Suspense>
-            ) : <AdminPage title={title} />} />
+            } />
           ))}
         </Route>
       </Route>

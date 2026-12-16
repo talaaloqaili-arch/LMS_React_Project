@@ -35,6 +35,8 @@ export const loadInstructorApplications = createAdminRequest('loadApprovals', (p
 export const decideInstructorApplication = createAdminRequest('decideApproval', ({ id, decision }, signal) =>
   adminApi.patch(`/admin/approvals/${id}`, { decision }, { signal }),
 )
+export const loadAdminReports = createAdminRequest('loadReports', (params, signal) => adminApi.get('/admin/reports', { params, signal }))
+export const loadAdminInsights = createAdminRequest('loadInsights', (_, signal) => adminApi.get('/insights', { signal }))
 
 const emptyDashboard = { status: 'idle', data: null, error: null }
 const emptyList = { ...emptyDashboard, query: null }
@@ -63,6 +65,8 @@ const adminSlice = createSlice({
     dashboard: emptyDashboard,
     users: emptyList,
     approvals: emptyList,
+    reports: emptyList,
+    insights: emptyList,
   },
   reducers: {},
   extraReducers: (builder) => {
@@ -72,6 +76,8 @@ const adminSlice = createSlice({
         state.dashboard = emptyDashboard
         state.users = emptyList
         state.approvals = emptyList
+        state.reports = emptyList
+        state.insights = emptyList
       })
       .addCase(loadAdminSession.fulfilled, (state, { payload }) => {
         state.session = { status: 'ready', user: payload, error: null }
@@ -99,6 +105,8 @@ const adminSlice = createSlice({
       })
     trackAdminList(builder, 'users', loadAdminUsers)
     trackAdminList(builder, 'approvals', loadInstructorApplications)
+    trackAdminList(builder, 'reports', loadAdminReports)
+    trackAdminList(builder, 'insights', loadAdminInsights)
   },
 })
 

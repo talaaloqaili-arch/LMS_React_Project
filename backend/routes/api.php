@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\InstructorApprovalController;
+use App\Http\Controllers\Api\Admin\ReportsController;
 use App\Http\Controllers\Api\Admin\SessionController;
 use App\Http\Controllers\Api\Admin\UserController;
+use App\Http\Controllers\Api\InsightsController;
 use App\Http\Middleware\EnsureActiveRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -13,11 +15,15 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware(['auth:sanctum', CheckAbilities::class.':access']);
 
+Route::get('insights', InsightsController::class)
+    ->middleware(['auth:sanctum', EnsureActiveRole::class.':admin,instructor']);
+
 Route::prefix('admin')
     ->middleware(['auth:sanctum', EnsureActiveRole::class.':admin'])
     ->group(function () {
         Route::get('session', SessionController::class);
         Route::get('dashboard', DashboardController::class);
+        Route::get('reports', ReportsController::class);
         Route::get('users', [UserController::class, 'index']);
         Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])->whereNumber('user');
         Route::delete('users/{user}', [UserController::class, 'destroy'])->whereNumber('user');

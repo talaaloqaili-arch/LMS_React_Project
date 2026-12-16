@@ -5,10 +5,13 @@ const money = new Intl.NumberFormat('en-US', {
 })
 
 const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const utcDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const relativeTime = new Intl.RelativeTimeFormat('en', { numeric: 'always', style: 'short' })
 
 export const formatMoney = (value) => money.format(value)
 export const formatDate = (value) => date.format(new Date(value))
+export const formatUtcDate = (value) => utcDate.format(new Date(value))
+export const formatPercent = (value) => value == null ? 'No data' : `${value}%`
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
 export function initialsOf(name) {

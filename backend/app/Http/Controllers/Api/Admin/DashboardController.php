@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\User;
+use App\Services\CourseRankings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Date;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): JsonResponse
+    public function __invoke(CourseRankings $rankings): JsonResponse
     {
         $accounts = User::query()->toBase()
             ->selectRaw('COUNT(*) as users')
@@ -33,7 +34,7 @@ class DashboardController extends Controller
                 'revenue' => $totalRevenue,
             ],
             'revenue' => $monthlyRevenue,
-            'top_courses' => $this->topCourses(),
+            'top_courses' => $rankings->top(),
             'new_users' => User::query()->latest()->orderByDesc('id')->limit(5)
                 ->get(['id', 'name', 'role', 'status', 'created_at']),
         ])->header('Cache-Control', 'no-store');
@@ -63,27 +64,5 @@ class DashboardController extends Controller
                 'revenue' => round((float) $totals->{"month_$index"}, 2),
             ], array_keys($months), $months),
         ];
-    }
-
-    private function topCourses(): array
-    {
-        return Course::query()
-            ->select(['id', 'title', 'instructor_id'])
-            ->with('instructor:id,name')
-            ->withCount('enrollments')
-            ->withSum(['enrollments as revenue' => fn ($query) => $query->paid()], 'amount')
-            ->withAvg('reviews', 'rating')
-            ->orderByDesc('enrollments_count')
-            ->orderBy('id')
-            ->limit(5)
-            ->get()
-            ->map(fn (Course $course) => [
-                'id' => $course->id,
-                'title' => $course->title,
-                'instructor' => $course->instructor->name,
-                'students' => $course->enrollments_count,
-                'revenue' => round((float) $course->revenue, 2),
-                'rating' => $course->reviews_avg_rating === null ? null : round($course->reviews_avg_rating, 1),
-            ])->all();
     }
 }
