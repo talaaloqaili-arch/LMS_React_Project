@@ -1,0 +1,240 @@
+#root:has(> .floor-admin) {
+  width: 100%;
+  border: 0;
+  text-align: start;
+}
+
+.floor-admin {
+  --admin-navy: #14213d;
+  --admin-navy-hover: #21305a;
+  --admin-primary: #4f46e5;
+  --admin-background: #f4f6fa;
+  --admin-muted: #64748b;
+  --admin-line: #dde2ec;
+
+  min-height: 100dvh;
+  background: var(--admin-background);
+  color: var(--admin-navy);
+  color-scheme: light;
+  font: 400 16px/1.6 "Archivo Variable", Arial, sans-serif;
+  letter-spacing: normal;
+}
+
+.floor-admin *,
+.floor-admin *::before,
+.floor-admin *::after {
+  box-sizing: border-box;
+}
+
+.floor-admin h1 {
+  margin: 0 0 clamp(20px, 2.5vw, 32px);
+  color: inherit;
+  font-family: inherit;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 780;
+  font-variation-settings: "wdth" 88;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.floor-admin :focus-visible {
+  outline: 3px solid var(--admin-primary);
+  outline-offset: 3px;
+}
+
+.admin-shell {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 24px 16px 16px;
+  background: var(--admin-navy);
+  color: #d4dce8;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 780;
+  line-height: 1.2;
+}
+
+.admin-sidebar > .admin-brand {
+  padding-inline: 10px;
+}
+
+.admin-sidebar nav {
+  display: grid;
+  gap: 4px;
+  margin: 32px 0 16px;
+}
+
+.admin-sidebar nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: inherit;
+  font-weight: 560;
+  text-decoration: none;
+}
+
+.admin-sidebar nav a:hover {
+  background: var(--admin-navy-hover);
+  color: #fff;
+}
+
+.admin-sidebar nav a[aria-current="page"] {
+  background: var(--admin-primary);
+  color: #fff;
+  font-weight: 680;
+}
+
+.admin-sidebar :focus-visible,
+.admin-mobile-bar :focus-visible {
+  outline-color: #fff;
+  outline-offset: -3px;
+}
+
+.admin-account {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: auto;
+  padding: 16px 6px 0;
+  border-top: 1px solid #33456f;
+  line-height: 1.3;
+}
+
+.admin-account div {
+  min-width: 0;
+}
+
+.admin-account strong {
+  display: block;
+  overflow: hidden;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-account div span {
+  font-size: 14px;
+}
+
+.admin-avatar {
+  display: grid;
+  flex: 0 0 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--admin-navy);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-main {
+  width: min(1240px, 100%);
+  padding: clamp(20px, 3vw, 40px);
+}
+
+.admin-panel {
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.admin-panel p {
+  color: var(--admin-muted);
+}
+
+.admin-access {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.admin-access .admin-panel {
+  width: min(100%, 480px);
+}
+
+.admin-button {
+  margin-top: 16px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--admin-primary);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.admin-mobile-bar {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .admin-shell {
+    display: block;
+  }
+
+  .admin-mobile-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    padding: 0 20px;
+    background: var(--admin-navy);
+    color: #fff;
+  }
+
+  .admin-mobile-bar button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .admin-sidebar {
+    position: fixed;
+    inset: 64px 0 0;
+    z-index: 1;
+    height: auto;
+    visibility: hidden;
+  }
+
+  .admin-sidebar.is-open {
+    visibility: visible;
+  }
+
+  .admin-sidebar > .admin-brand {
+    display: none;
+  }
+
+  .admin-sidebar nav {
+    margin-top: 0;
+  }
+}
