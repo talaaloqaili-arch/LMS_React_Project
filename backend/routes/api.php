@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\InstructorApprovalController;
 use App\Http\Controllers\Api\Admin\ReportsController;
@@ -15,9 +16,19 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware(['auth:sanctum', CheckAbilities::class.':access']);
 
+// Catalog routes
+Route::prefix('v1')->controller(CatalogController::class)->group(function (): void {
+    Route::get('/catalog/categories', 'categories');
+    Route::get('/courses', 'courses');
+    Route::get('/instructors', 'instructors');
+    Route::get('/catalog/landing', 'landing');
+});
+
+// Shared insights
 Route::get('insights', InsightsController::class)
     ->middleware(['auth:sanctum', EnsureActiveRole::class.':admin,instructor']);
 
+// Admin routes
 Route::prefix('admin')
     ->middleware(['auth:sanctum', EnsureActiveRole::class.':admin'])
     ->group(function () {
