@@ -1,7 +1,8 @@
-import { UserCheck } from 'lucide-react'
+import { RefreshCw, UserCheck } from 'lucide-react'
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
+import AdminDataState from '../components/AdminDataState.jsx'
 import AdminStats from '../components/AdminStats.jsx'
 import ColumnChart from '../components/ColumnChart.jsx'
 import TopCourses from '../components/TopCourses.jsx'
@@ -70,19 +71,25 @@ export default function AdminDashboard() {
     dispatch(loadAdminDashboard())
   }, [dispatch])
 
-  const denied = error?.status === 401 || error?.status === 403
+  const loading = status === 'idle' || status === 'loading'
+  function refresh() {
+    dispatch(loadAdminDashboard())
+  }
 
   return (
     <>
-      <h1>Dashboard</h1>
-      {status === 'ready' && <DashboardContent data={data} />}
-      {(status === 'idle' || status === 'loading') && <p className="admin-panel" role="status">Loading dashboard…</p>}
-      {status === 'failed' && (
-        <div className="admin-panel" role="alert">
-          <p>{denied ? 'An active administrator session is required to view this dashboard.' : 'Could not load the dashboard.'}</p>
-          {!denied && <button className="admin-button" type="button" onClick={() => dispatch(loadAdminDashboard())}>Try again</button>}
-        </div>
-      )}
+      <header className="admin-page-heading">
+        <h1>Dashboard</h1>
+        <button type="button" className="admin-button admin-button-secondary admin-toolbar-button" aria-disabled={loading} onClick={() => {
+          if (!loading) refresh()
+        }}>
+          <RefreshCw size={18} aria-hidden="true" />
+          Refresh
+        </button>
+      </header>
+      <AdminDataState status={status} data={data} error={error} label="dashboard" dashboard onRetry={refresh}>
+        {(dashboard) => <DashboardContent data={dashboard} />}
+      </AdminDataState>
     </>
   )
 }

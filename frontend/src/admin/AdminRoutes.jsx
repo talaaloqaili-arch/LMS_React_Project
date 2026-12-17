@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import AdminLayout from './AdminLayout.jsx'
+import { AdminLoading } from './components/AdminDataState.jsx'
 import { loadAdminSession } from './store.js'
 import './admin.css'
 
@@ -74,7 +75,7 @@ export default function AdminRoutes({ fallback }) {
         <Route element={<AdminLayout pages={pages} />}>
           {pages.map(({ path, title, Page }) => (
             <Route key={path} path={path} element={
-              <Suspense fallback={<p role="status">Loading {title.toLowerCase()}…</p>}>
+              <Suspense fallback={<AdminLoading label={title.toLowerCase()} dashboard={path === '/admin'} />}>
                 <Page />
               </Suspense>
             } />

@@ -1,8 +1,10 @@
 import { UserCheck } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import AdminConfirmDialog from '../components/AdminConfirmDialog.jsx'
+import AdminDataState from '../components/AdminDataState.jsx'
 import AdminPagination from '../components/AdminPagination.jsx'
+import { AdminNotificationContext } from '../components/adminNotificationContext.js'
 import { formatDate, initialsOf } from '../format.js'
 import { decideInstructorApplication, loadInstructorApplications } from '../store.js'
 
@@ -42,12 +44,12 @@ function ApplicationCard({ application, onDecision }) {
 
 export default function AdminApprovals() {
   const dispatch = useDispatch()
+  const notify = useContext(AdminNotificationContext)
   const load = useSelector((state) => state.admin.approvals)
   const [page, setPage] = useState(1)
   const [revision, setRevision] = useState(0)
   const [confirmation, setConfirmation] = useState(null)
   const [saving, setSaving] = useState(false)
-  const [feedback, setFeedback] = useState(null)
   const [dialogError, setDialogError] = useState('')
   const status = load.query === page ? load.status : 'idle'
 
@@ -69,20 +71,19 @@ export default function AdminApprovals() {
     const { application, decision } = confirmation
     setSaving(true)
     setDialogError('')
-    setFeedback(null)
 
     try {
       await dispatch(decideInstructorApplication({ id: application.id, decision })).unwrap()
       setConfirmation(null)
-      setFeedback({ message: `${application.name} was ${decision === 'approve' ? 'approved' : 'rejected'}.` })
+      notify(`${application.name} was ${decision === 'approve' ? 'approved' : 'rejected'}.`)
       refresh()
     } catch (error) {
       if (error.status === 404 || error.status === 409) {
         setConfirmation(null)
-        setFeedback({ error: true, message: 'This application is no longer pending.' })
+        notify('This application is no longer pending.', true)
         refresh()
       } else {
-        setDialogError('Could not save this decision. Try again.')
+        setDialogError(error.message || 'Could not save this decision. Try again.')
       }
     } finally {
       setSaving(false)
@@ -97,28 +98,22 @@ export default function AdminApprovals() {
         <h1>Instructor approvals</h1>
         <p>New instructors can create courses after you approve them.</p>
       </header>
-      {feedback && <p className={`admin-feedback admin-feedback-${feedback.error ? 'error' : 'success'}`} role={feedback.error ? 'alert' : 'status'}>{feedback.message}</p>}
-      {(status === 'idle' || status === 'loading') && <p className="admin-panel" role="status">Loading instructor applications…</p>}
-      {status === 'failed' && (
-        <div className="admin-panel" role="alert">
-          <p>Could not load instructor applications.</p>
-          <button type="button" className="admin-button" onClick={refresh}>Try again</button>
-        </div>
-      )}
-      {status === 'ready' && (load.data.applications.length ? (
-        <>
-          <div className="admin-applications">
-            {load.data.applications.map((application) => <ApplicationCard key={application.id} application={application} onDecision={ask} />)}
+      <AdminDataState status={status} data={load.data} error={load.error} label="instructor applications" onRetry={refresh}>
+        {(data) => data.applications.length ? (
+          <>
+            <div className="admin-applications">
+              {data.applications.map((application) => <ApplicationCard key={application.id} application={application} onDecision={ask} />)}
+            </div>
+            <AdminPagination page={data.page} lastPage={data.last_page} onChange={setPage} />
+          </>
+        ) : (
+          <div className="admin-panel admin-approvals-empty">
+            <UserCheck size={36} aria-hidden="true" />
+            <h2>No requests right now</h2>
+            <p>New instructor requests appear here.</p>
           </div>
-          <AdminPagination page={load.data.page} lastPage={load.data.last_page} onChange={setPage} />
-        </>
-      ) : (
-        <div className="admin-panel admin-approvals-empty">
-          <UserCheck size={36} aria-hidden="true" />
-          <h2>No requests right now</h2>
-          <p>New instructor requests appear here.</p>
-        </div>
-      ))}
+        )}
+      </AdminDataState>
       {confirmation && (
         <AdminConfirmDialog
           title={approving ? 'Approve this instructor?' : 'Reject this application?'}
