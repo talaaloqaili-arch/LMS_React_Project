@@ -8,22 +8,14 @@ import './styles/components.css'
 import './styles/layout.css'
 import './styles/landing.css'
 import './styles/pages.css'
-import AdminRoutes from './admin/AdminRoutes.jsx'
-import { store as adminStore } from './admin/store.js'
 import App from './App.jsx'
-import AuthRoutes from './auth/AuthRoutes.jsx'
-import SessionGate from './auth/SessionGate.jsx'
 import { store } from './store/index.js'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
       <BrowserRouter>
-        <SessionGate>
-          <Provider store={adminStore}>
-            <AdminRoutes fallback={<Provider store={store}><AuthRoutes fallback={<App />} /></Provider>} />
-          </Provider>
-        </SessionGate>
+        <App />
       </BrowserRouter>
     </Provider>
   </StrictMode>,
