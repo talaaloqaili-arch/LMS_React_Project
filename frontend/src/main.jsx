@@ -6,6 +6,7 @@ import './index.css'
 import AdminRoutes from './admin/AdminRoutes.jsx'
 import { store as adminStore } from './admin/store.js'
 import App from './App.jsx'
+import AuthRoutes from './auth/AuthRoutes.jsx'
 import SessionGate from './auth/SessionGate.jsx'
 import { store } from './store/index.js'
 
@@ -16,7 +17,7 @@ createRoot(document.getElementById('root')).render(
       <BrowserRouter>
         <SessionGate>
           <Provider store={adminStore}>
-            <AdminRoutes fallback={<Provider store={store}><App /></Provider>} />
+            <AdminRoutes fallback={<Provider store={store}><AuthRoutes fallback={<App />} /></Provider>} />
           </Provider>
         </SessionGate>
       </BrowserRouter>

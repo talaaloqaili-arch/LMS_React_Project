@@ -5,8 +5,11 @@ import PageState from '../components/PageState.jsx'
 import { homeOf } from '../utils/constants.js'
 import { restoreSession } from './authSlice.js'
 
-// The routes of these pages are in src/admin, so they are protected here
-const ADMIN_PAGES = /^\/(admin|insights)(\/|$)/i
+// The team keeps its routes in its own files, so the pages of each role are protected here
+const PROTECTED = [
+  [/^\/(admin|insights)(\/|$)/i, 'admin'],
+  [/^\/instructor(\/|$)/i, 'instructor'],
+]
 
 // Brings the user back before any page opens
 export default function SessionGate({ children }) {
@@ -20,7 +23,8 @@ export default function SessionGate({ children }) {
 
   if (!ready) return <div className="floor-site"><PageState /></div>
 
-  if (ADMIN_PAGES.test(pathname) && user?.role !== 'admin') {
+  const role = PROTECTED.find(([pages]) => pages.test(pathname))?.[1]
+  if (role && user?.role !== role) {
     return <Navigate to={homeOf(user)} replace state={user ? null : { from: pathname + search }} />
   }
   return children

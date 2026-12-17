@@ -4,7 +4,7 @@ Laravel Breeze API controllers use Sanctum bearer tokens. Send JSON with `Accept
 
 | Method and path | Required input | Result |
 | --- | --- | --- |
-| POST /api/register | name, email, password, password_confirmation, optional role, headline and bio | 201 with user. Sign in separately. |
+| POST /api/register | name, email, password, password_confirmation, optional role | 201 with user. Sign in separately. |
 | POST /api/login | email, password | 200 with user, access_token, expires_in, refresh_token and token_type |
 | GET /api/user | Access token | Current active user |
 | POST /api/refresh | Refresh token as bearer | New pair. Discard both previous tokens. |
@@ -16,14 +16,6 @@ Laravel Breeze API controllers use Sanctum bearer tokens. Send JSON with `Accept
 | POST /api/email/verification-notification | Access token | Sends another link if unverified |
 
 Registration defaults to student. An instructor starts pending and needs admin approval before login. Admin registration is disabled. Email verification is available and does not gate login. Access tokens last 15 minutes. Refresh tokens last 30 days and rotate on each refresh.
-
-### Refresh token in the React app
-
-The React app sends `X-Refresh-Cookie: 1` with login and refresh. Then the refresh token comes back in an httpOnly cookie (`refresh_token`, path `/api`) and not in the JSON. `POST /api/refresh` without a bearer token reads this cookie. `POST /api/logout` deletes it.
-
-### Protect a route by role
-
-`Route::get(...)->middleware(['auth:sanctum', EnsureActiveRole::class.':instructor'])`. Add more roles with a comma: `':instructor,admin'`.
 
 ## Local setup
 
