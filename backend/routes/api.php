@@ -35,6 +35,7 @@ Route::prefix('v1')->controller(StudentCoursesController::class)->group(function
     Route::get('/courses/{course}', 'show')->whereNumber('course');
 
     Route::middleware(['auth:sanctum', EnsureActiveRole::class.':student'])->group(function (): void {
+        Route::get('/me/enrollments', 'index');
         Route::post('/courses/{course}/enroll', 'enroll')->whereNumber('course');
     });
 });

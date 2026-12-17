@@ -74,6 +74,7 @@ function CourseList({ initialCatalog }) {
     <main className="container page course-catalog">
       <header className="catalog-page-header">
         <h1>Find your next course</h1>
+        <Link className="btn btn-ghost" to="/my-courses">My courses</Link>
       </header>
       <fieldset className="filters" aria-label="Course filters" disabled={loading}>
         <div className="chips" role="group" aria-label="Training area">
