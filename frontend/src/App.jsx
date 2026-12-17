@@ -5,9 +5,12 @@ import CourseEditor from './instructor/CourcesEditor'
 import TeachingCourses from './instructor/TeachingCources'
 import InstructorProfile from './pages/public/landing/InstructorProfile'
 
-export default function App() {
+import CourseList from './pages/student/CourseList'
+
+export default function App({ initialCatalog }) {
   return (
     <Routes>
+      <Route path="/courses" element={<CourseList initialCatalog={initialCatalog} />} />
       <Route path="/instructor" element={<InstructorLayout />}>
         <Route index element={<InstructorDashboard />} />
         <Route path="courses" element={<TeachingCourses />} />
