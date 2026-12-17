@@ -1,0 +1,65 @@
+/* Colors of the brand */
+:root {
+  --navy: #182230;
+  --red: #d62839;
+  --blue: #2563eb;
+  --soft: #f8fafc;
+  --white: #ffffff;
+  --green: #10b981;
+
+  /* Shades made from the same colors */
+  --navy-2: #253349;
+  --blue-soft: #e8effd;
+  --red-soft: #fde7e9;
+  --green-soft: #dcf6ec;
+  --green-dark: #08704d;
+  --error: #9b1c1c; /* errors and delete buttons */
+  --error-soft: #fde8e8;
+  --text: #182230;
+  --text-2: #566274;
+  --line: #dde4ed;
+
+  --font: 'Archivo Variable', Arial, sans-serif;
+  --receipt-font: 'Sometype Mono', 'Courier New', monospace;
+  --gap: clamp(1rem, 2.2vw, 1.75rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { margin: 0; background: var(--soft); color: var(--text); font: 400 1rem/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+
+h1, h2, h3, p, ul, ol, blockquote, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 3vw, 2.4rem); font-weight: 780; font-stretch: 88%; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; font-weight: 720; }
+h3 { font-size: 1.08rem; font-weight: 680; }
+p { text-wrap: pretty; }
+small { font-size: 0.875rem; color: var(--text-2); }
+a { color: var(--blue); text-underline-offset: 3px; }
+img, svg, video { display: block; max-width: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+button:disabled { cursor: not-allowed; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+hr { border: 0; border-top: 2px dashed #b9c3d0; margin: 0.7rem 0; }
+table { width: 100%; border-collapse: collapse; }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--red); color: #fff; }
+
+.container { width: min(1200px, 100% - 2.5rem); margin-inline: auto; }
+.page { padding-block: clamp(1.75rem, 4vw, 3.5rem) 5rem; }
+.muted { color: var(--text-2); }
+.green { color: var(--green); }
+.right { text-align: right; }
+.capital { text-transform: capitalize; }
+.lead { font-size: 1.15rem; color: var(--text-2); max-width: 60ch; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

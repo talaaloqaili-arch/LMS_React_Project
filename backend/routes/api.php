@@ -1,12 +1,15 @@
 <?php
 
-use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\InstructorApprovalController;
 use App\Http\Controllers\Api\Admin\ReportsController;
 use App\Http\Controllers\Api\Admin\SessionController;
 use App\Http\Controllers\Api\Admin\UserController;
+use App\Http\Controllers\Api\CourseController;
 use App\Http\Controllers\Api\InsightsController;
+use App\Http\Controllers\Api\LessonController;
+use App\Http\Controllers\Api\QuizController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Middleware\EnsureActiveRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,12 +24,35 @@ Route::prefix('v1')->controller(CatalogController::class)->group(function (): vo
     Route::get('/catalog/categories', 'categories');
     Route::get('/courses', 'courses');
     Route::get('/instructors', 'instructors');
+    Route::get('/instructors/{instructor}', 'instructor')->whereNumber('instructor');
     Route::get('/catalog/landing', 'landing');
 });
 
 // Shared insights
 Route::get('insights', InsightsController::class)
     ->middleware(['auth:sanctum', EnsureActiveRole::class.':admin,instructor']);
+
+// Instructor course authoring
+Route::prefix('instructor')
+    ->middleware(['auth:sanctum', EnsureActiveRole::class.':instructor'])
+    ->group(function (): void {
+        Route::get('courses', [CourseController::class, 'index']);
+        Route::post('courses', [CourseController::class, 'store']);
+        Route::get('courses/{course}', [CourseController::class, 'show'])->whereNumber('course');
+        Route::put('courses/{course}', [CourseController::class, 'update'])->whereNumber('course');
+        Route::patch('courses/{course}/publish', [CourseController::class, 'publish'])->whereNumber('course');
+        Route::delete('courses/{course}', [CourseController::class, 'destroy'])->whereNumber('course');
+
+        Route::post('courses/{course}/lessons', [LessonController::class, 'store'])->whereNumber('course');
+        Route::patch('courses/{course}/lessons/order', [LessonController::class, 'reorder'])->whereNumber('course');
+        Route::put('lessons/{lesson}', [LessonController::class, 'update'])->whereNumber('lesson');
+        Route::delete('lessons/{lesson}', [LessonController::class, 'destroy'])->whereNumber('lesson');
+
+        Route::post('courses/{course}/quizzes', [QuizController::class, 'store'])->whereNumber('course');
+        Route::get('quizzes/{quiz}', [QuizController::class, 'show'])->whereNumber('quiz');
+        Route::put('quizzes/{quiz}', [QuizController::class, 'update'])->whereNumber('quiz');
+        Route::delete('quizzes/{quiz}', [QuizController::class, 'destroy'])->whereNumber('quiz');
+    });
 
 // Admin routes
 Route::prefix('admin')
