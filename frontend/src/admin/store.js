@@ -1,14 +1,20 @@
 import { configureStore, createAsyncThunk, createSlice, isRejected } from '@reduxjs/toolkit'
+import { connectSessionEvents } from '../api/client.js'
+import { authEnded, authReceived, authReducer } from '../auth/authSlice.js'
 import { adminApi, readApiError } from './api.js'
 
 function createAdminRequest(action, request, options) {
   return createAsyncThunk(
     `admin/${action}`,
-    async (input, { rejectWithValue, signal }) => {
+    async (input, { rejectWithValue, signal, getState }) => {
+      const revision = getState().auth.revision
+      const config = { signal, adminResponse: true }
       try {
-        const response = await request(input, signal)
+        const response = await request(input, config)
+        if (getState().auth.revision !== revision) return rejectWithValue({ status: 0, message: 'The session changed.' })
         return response.data
       } catch (error) {
+        if (getState().auth.revision !== revision) return rejectWithValue({ status: 0, message: 'The session changed.' })
         return rejectWithValue(readApiError(error))
       }
     },
@@ -17,26 +23,26 @@ function createAdminRequest(action, request, options) {
 }
 
 function createAdminLoad(action, resource) {
-  return createAdminRequest(action, (_, signal) => adminApi.get(`/admin/${resource}`, { signal }), {
+  return createAdminRequest(action, (_, config) => adminApi.get(`/admin/${resource}`, config), {
     condition: (_, { getState }) => getState().admin[resource].status !== 'loading',
   })
 }
 
 export const loadAdminSession = createAdminLoad('loadSession', 'session')
 export const loadAdminDashboard = createAdminLoad('loadDashboard', 'dashboard')
-export const loadAdminUsers = createAdminRequest('loadUsers', (params, signal) => adminApi.get('/admin/users', { params, signal }))
-export const updateAdminUserStatus = createAdminRequest('updateUserStatus', ({ id, action }, signal) =>
-  adminApi.patch(`/admin/users/${id}/status`, { action }, { signal }),
+export const loadAdminUsers = createAdminRequest('loadUsers', (params, config) => adminApi.get('/admin/users', { ...config, params }))
+export const updateAdminUserStatus = createAdminRequest('updateUserStatus', ({ id, action }, config) =>
+  adminApi.patch(`/admin/users/${id}/status`, { action }, config),
 )
-export const deleteAdminUser = createAdminRequest('deleteUser', (id, signal) => adminApi.delete(`/admin/users/${id}`, { signal }))
-export const loadInstructorApplications = createAdminRequest('loadApprovals', (page, signal) =>
-  adminApi.get('/admin/approvals', { params: { page }, signal }),
+export const deleteAdminUser = createAdminRequest('deleteUser', (id, config) => adminApi.delete(`/admin/users/${id}`, config))
+export const loadInstructorApplications = createAdminRequest('loadApprovals', (page, config) =>
+  adminApi.get('/admin/approvals', { ...config, params: { page } }),
 )
-export const decideInstructorApplication = createAdminRequest('decideApproval', ({ id, decision }, signal) =>
-  adminApi.patch(`/admin/approvals/${id}`, { decision }, { signal }),
+export const decideInstructorApplication = createAdminRequest('decideApproval', ({ id, decision }, config) =>
+  adminApi.patch(`/admin/approvals/${id}`, { decision }, config),
 )
-export const loadAdminReports = createAdminRequest('loadReports', (params, signal) => adminApi.get('/admin/reports', { params, signal }))
-export const loadAdminInsights = createAdminRequest('loadInsights', (_, signal) => adminApi.get('/insights', { signal }))
+export const loadAdminReports = createAdminRequest('loadReports', (params, config) => adminApi.get('/admin/reports', { ...config, params }))
+export const loadAdminInsights = createAdminRequest('loadInsights', (_, config) => adminApi.get('/insights', config))
 
 const emptyDashboard = { status: 'idle', data: null, error: null }
 const emptyList = { ...emptyDashboard, query: null }
@@ -46,6 +52,11 @@ const emptyAdminData = {
   approvals: emptyList,
   reports: emptyList,
   insights: emptyList,
+}
+const initialAdminState = {
+  owner: null,
+  session: { status: 'idle', user: null, error: null },
+  ...emptyAdminData,
 }
 
 const isRejectedRead = isRejected(loadAdminDashboard, loadAdminUsers, loadInstructorApplications, loadAdminReports, loadAdminInsights)
@@ -70,22 +81,24 @@ function trackAdminList(builder, key, load) {
 
 const adminSlice = createSlice({
   name: 'admin',
-  initialState: {
-    session: { status: 'idle', user: null, error: null },
-    ...emptyAdminData,
-  },
+  initialState: initialAdminState,
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(loadAdminSession.pending, (state) => {
-        state.session = { status: 'loading', user: null, error: null }
+      .addCase(authEnded, () => initialAdminState)
+      .addCase(authReceived, (state, { payload }) => {
+        const owner = payload.role + ':' + payload.id
+        if (owner !== state.owner) return { ...initialAdminState, owner }
+      })
+      .addCase(loadAdminSession.pending, (state, { meta }) => {
+        state.session = { status: 'loading', user: null, error: null, requestId: meta.requestId }
         Object.assign(state, emptyAdminData)
       })
-      .addCase(loadAdminSession.fulfilled, (state, { payload }) => {
-        state.session = { status: 'ready', user: payload, error: null }
+      .addCase(loadAdminSession.fulfilled, (state, { payload, meta }) => {
+        if (state.session.requestId === meta.requestId) state.session = { status: 'ready', user: payload, error: null }
       })
-      .addCase(loadAdminSession.rejected, (state, { payload }) => {
-        state.session = { status: 'failed', user: null, error: payload }
+      .addCase(loadAdminSession.rejected, (state, { payload, meta }) => {
+        if (state.session.requestId === meta.requestId) state.session = { status: 'failed', user: null, error: payload }
       })
       .addCase(loadAdminDashboard.pending, (state, action) => {
         state.dashboard = { status: 'loading', data: null, error: null, requestId: action.meta.requestId }
@@ -123,4 +136,11 @@ const adminSlice = createSlice({
   },
 })
 
-export const store = configureStore({ reducer: { admin: adminSlice.reducer } })
+export const store = configureStore({ reducer: { auth: authReducer, admin: adminSlice.reducer } })
+
+connectSessionEvents({
+  received: (user) => {
+    if (store.getState().auth.operation !== 'restore') store.dispatch(authReceived(user))
+  },
+  ended: () => store.dispatch(authEnded()),
+})

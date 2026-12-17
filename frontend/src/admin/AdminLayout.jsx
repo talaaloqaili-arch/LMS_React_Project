@@ -1,7 +1,8 @@
 import { ChevronUp, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useSelector } from 'react-redux'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { logOut } from '../auth/authSlice.js'
 import { AdminNotifications } from './components/AdminNotifications.jsx'
 import { initialsOf } from './format.js'
 
@@ -19,7 +20,11 @@ function Brand() {
 }
 
 export default function AdminLayout({ pages }) {
-  const user = useSelector((state) => state.admin.session.user)
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const { user, operation, error } = useSelector((state) => state.auth)
+  const admin = user.role === 'admin'
+  const visiblePages = admin ? pages : pages.filter((page) => page.path === '/insights')
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef(null)
   const profile = useRef(null)
@@ -59,6 +64,10 @@ export default function AdminLayout({ pages }) {
     }
   }
 
+  async function logout() {
+    if (await dispatch(logOut())) navigate('/login', { replace: true })
+  }
+
   return (
     <div className="floor-admin admin-shell" onKeyDown={dismissMenu}>
       <header className="admin-mobile-bar">
@@ -80,8 +89,8 @@ export default function AdminLayout({ pages }) {
 
       <aside id="admin-sidebar" className={`admin-sidebar${menuOpen ? ' is-open' : ''}`}>
         <Brand />
-        <nav aria-label="Admin navigation">
-          {pages.map(({ path, title, icon: Icon }) => (
+        <nav aria-label={admin ? 'Admin navigation' : 'Instructor navigation'}>
+          {visiblePages.map(({ path, title, icon: Icon }) => (
             <NavLink key={path} to={path} end onClick={followLink}>
               <Icon size={20} aria-hidden="true" />
               {title}
@@ -107,6 +116,11 @@ export default function AdminLayout({ pages }) {
           <div className="admin-account-menu">
             <strong>{user.name}</strong>
             <span>Account status <b className="admin-capitalize">{user.status}</b></span>
+            <Link className="admin-account-action" to="/account" onClick={followLink}>Your account</Link>
+            <button className="admin-account-action" type="button" aria-disabled={operation === 'logout'} onClick={logout}>
+              {operation === 'logout' ? 'Logging out…' : 'Log out'}
+            </button>
+            <div role="alert">{error?.message}</div>
           </div>
         </details>
       </aside>

@@ -2,7 +2,9 @@ import '@fontsource-variable/archivo/standard.css'
 import { ChartColumn, FileChartColumn, LayoutDashboard, UserCheck, Users } from 'lucide-react'
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, matchPath, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { AuthStartup, GuestOnly, RequireRole } from '../auth/AuthRouting.jsx'
+import { Account, ForgotPassword, Login, Register, ResetPassword, Waiting } from '../auth/AuthScreens.jsx'
 import AdminLayout from './AdminLayout.jsx'
 import { AdminLoading } from './components/AdminDataState.jsx'
 import { loadAdminSession } from './store.js'
@@ -24,6 +26,7 @@ const pages = [
 
 function AdminAccess() {
   const dispatch = useDispatch()
+  const role = useSelector((state) => state.auth.user.role)
   const { status, user, error } = useSelector((state) => state.admin.session)
   const { pathname } = useLocation()
   const title = pages.find((page) => page.path === pathname.toLowerCase().replace(/\/+$/, ''))?.title
@@ -35,9 +38,10 @@ function AdminAccess() {
   }, [title])
 
   useEffect(() => {
-    dispatch(loadAdminSession())
-  }, [dispatch])
+    if (role === 'admin') dispatch(loadAdminSession())
+  }, [dispatch, role])
 
+  if (role === 'instructor') return <Outlet />
   if (status === 'ready' && user?.role === 'admin' && user.status === 'active') return <Outlet />
 
   const denied = status === 'ready' || error?.status === 403
@@ -61,6 +65,7 @@ function AdminAccess() {
                 Try again
               </button>
             )}
+            {denied && <p><Link to="/account">Back to your account</Link></p>}
           </>
         )}
       </div>
@@ -68,21 +73,45 @@ function AdminAccess() {
   )
 }
 
+function AdminPage({ page: { path, title, Page } }) {
+  return (
+    <Suspense fallback={<AdminLoading label={title.toLowerCase()} dashboard={path === '/admin'} />}>
+      <Page />
+    </Suspense>
+  )
+}
+
+function AdminWorkspaceAccess() {
+  const { pathname } = useLocation()
+  const roles = matchPath('/insights', pathname) ? ['admin', 'instructor'] : ['admin']
+  return <RequireRole roles={roles} />
+}
+
 export default function AdminRoutes({ fallback }) {
   return (
-    <Routes>
-      <Route element={<AdminAccess />}>
-        <Route element={<AdminLayout pages={pages} />}>
-          {pages.map(({ path, title, Page }) => (
-            <Route key={path} path={path} element={
-              <Suspense fallback={<AdminLoading label={title.toLowerCase()} dashboard={path === '/admin'} />}>
-                <Page />
-              </Suspense>
-            } />
-          ))}
+    <AuthStartup>
+      <Routes>
+        <Route element={<GuestOnly />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/waiting" element={<Waiting />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
         </Route>
-      </Route>
-      <Route path="*" element={fallback} />
-    </Routes>
+        <Route path="/password-reset/:token?" element={<ResetPassword />} />
+        <Route element={<RequireRole roles={['admin', 'instructor', 'student']} />}>
+          <Route path="/account" element={<Account />} />
+        </Route>
+        <Route element={<AdminWorkspaceAccess />}>
+          <Route element={<AdminAccess />}>
+            <Route element={<AdminLayout pages={pages} />}>
+              {pages.map((page) => (
+                <Route key={page.path} path={page.path} element={<AdminPage page={page} />} />
+              ))}
+            </Route>
+          </Route>
+        </Route>
+        <Route path="*" element={fallback} />
+      </Routes>
+    </AuthStartup>
   )
 }
