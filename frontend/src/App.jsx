@@ -1,122 +1,64 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Provider } from 'react-redux'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import AdminRoutes from './admin/AdminRoutes'
+import { store as adminStore } from './admin/store'
+import ForgotPassword from './auth/ForgotPassword'
+import GuestOnly from './auth/GuestOnly'
+import Login from './auth/Login'
+import Register from './auth/Register'
+import RequireRole from './auth/RequireRole'
+import ResetPassword from './auth/ResetPassword'
+import RoleHome from './auth/RoleHome'
+import SessionGate from './auth/SessionGate'
+import Waiting from './auth/Waiting'
+import CourseEditor from './instructor/CourcesEditor'
+import InstructorDashboard from './instructor/InstructorDashboard'
+import InstructorLayout from './instructor/InstructorLayout'
+import Students from './instructor/Students'
+import TeachingCourses from './instructor/TeachingCources'
+import InstructorProfile from './pages/public/landing/InstructorProfile'
+import CourseList from './pages/student/CourseList'
+import './styles/site.css'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+export default function App({ initialCatalog }) {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    // SessionGate brings the user back and protects the admin and instructor pages
+    <SessionGate>
+      <Routes>
+        {/* Login and register */}
+        <Route element={<GuestOnly />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+        </Route>
+        <Route path="/password-reset/:token" element={<ResetPassword />} />
+        <Route path="/waiting" element={<Waiting />} />
 
-      <div className="ticks"></div>
+        {/* Public pages */}
+        <Route path="/courses" element={<CourseList initialCatalog={initialCatalog} />} />
+        <Route path="/instructors/:id" element={<InstructorProfile />} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {/* Student pages. RoleHome is temporary, until the real "my courses" page is ready */}
+        <Route element={<RequireRole roles={['student']} />}>
+          <Route path="/my-courses" element={<RoleHome />} />
+        </Route>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        {/* Instructor pages */}
+        <Route path="/instructor" element={<InstructorLayout />}>
+          <Route index element={<InstructorDashboard />} />
+          <Route path="courses" element={<TeachingCourses />} />
+          <Route path="courses/new" element={<CourseEditor />} />
+          <Route path="courses/:id" element={<CourseEditor />} />
+          <Route path="students" element={<Students />} />
+        </Route>
+
+        {/* Admin pages, with their own store. Any unknown address goes to the home of the user */}
+        <Route path="*" element={
+          <Provider store={adminStore}>
+            <AdminRoutes fallback={<Navigate to="/instructor" replace />} />
+          </Provider>
+        } />
+      </Routes>
+    </SessionGate>
   )
 }
-
-export default App

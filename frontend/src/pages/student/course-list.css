@@ -1,0 +1,11 @@
+.course-catalog > h1 {
+  margin-bottom: clamp(1.5rem, 3vw, 2rem);
+}
+
+.course-catalog .course-info h2 {
+  font-size: 1.2rem;
+}
+
+.course-catalog .pagination {
+  flex-wrap: wrap;
+}

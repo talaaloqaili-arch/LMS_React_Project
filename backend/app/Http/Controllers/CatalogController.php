@@ -7,6 +7,7 @@ use App\Http\Resources\CatalogCourseResource;
 use App\Http\Resources\CatalogInstructorResource;
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -56,6 +57,56 @@ class CatalogController extends Controller
         return CatalogInstructorResource::collection(
             $this->publicInstructors()->paginate((int) ($pagination['per_page'] ?? 12))->appends($pagination),
         );
+    }
+
+    public function instructor(int $instructor): JsonResponse
+    {
+        $profile = User::query()
+            ->whereKey($instructor)
+            ->where('role', 'instructor')
+            ->where('status', 'active')
+            ->withCount('instructorReviews')
+            ->withAvg('instructorReviews', 'rating')
+            ->firstOrFail();
+
+        $courses = $profile->courses()
+            ->published()
+            ->with(['catalogCategory:id,name,slug', 'instructor:id,name'])
+            ->withCount('enrollments')
+            ->orderByDesc('id')
+            ->get();
+
+        $reviews = $profile->instructorReviews()
+            ->with('user:id,name')
+            ->latest('id')
+            ->limit(5)
+            ->get(['id', 'user_id', 'instructor_id', 'rating', 'comment', 'created_at'])
+            ->map(fn ($review): array => [
+                'id' => $review->id,
+                'name' => $review->user->name,
+                'rating' => (int) $review->rating,
+                'comment' => $review->comment,
+                'created_at' => $review->created_at,
+            ]);
+
+        return response()->json([
+            'data' => [
+                'instructor' => [
+                    'id' => $profile->id,
+                    'name' => $profile->name,
+                    'headline' => $profile->headline,
+                    'bio' => $profile->bio,
+                    'courses_count' => $courses->count(),
+                    'students_count' => (int) $courses->sum('enrollments_count'),
+                    'rating' => $profile->instructor_reviews_avg_rating === null
+                        ? null
+                        : round((float) $profile->instructor_reviews_avg_rating, 1),
+                    'reviews_count' => (int) $profile->instructor_reviews_count,
+                ],
+                'courses' => CatalogCourseResource::collection($courses),
+                'reviews' => $reviews,
+            ],
+        ]);
     }
 
     public function landing(): JsonResponse
