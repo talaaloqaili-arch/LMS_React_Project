@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\StudentCoursesController;
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\InstructorApprovalController;
 use App\Http\Controllers\Api\Admin\ReportsController;
@@ -28,6 +29,14 @@ Route::prefix('v1')->controller(CatalogController::class)->group(function (): vo
     Route::get('/instructors', 'instructors');
     Route::get('/instructors/{instructor}', 'instructor')->whereNumber('instructor');
     Route::get('/catalog/landing', 'landing');
+});
+
+Route::prefix('v1')->controller(StudentCoursesController::class)->group(function (): void {
+    Route::get('/courses/{course}', 'show')->whereNumber('course');
+
+    Route::middleware(['auth:sanctum', EnsureActiveRole::class.':student'])->group(function (): void {
+        Route::post('/courses/{course}/enroll', 'enroll')->whereNumber('course');
+    });
 });
 
 // Shared insights

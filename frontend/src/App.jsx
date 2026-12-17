@@ -17,11 +17,12 @@ import InstructorLayout from './instructor/InstructorLayout'
 import Students from './instructor/Students'
 import TeachingCourses from './instructor/TeachingCources'
 import InstructorProfile from './pages/public/landing/InstructorProfile'
-import CourseList from './pages/student/CourseList'
+import { CatalogPage } from './pages/student/CourseList'
+import CourseDetails from './pages/student/CourseDetails'
 import './styles/site.css'
 import Grading from './instructor/Grading'
 
-export default function App({ initialCatalog }) {
+export default function App() {
   return (
     // SessionGate brings the user back and protects the admin and instructor pages
     <SessionGate>
@@ -36,7 +37,8 @@ export default function App({ initialCatalog }) {
         <Route path="/waiting" element={<Waiting />} />
 
         {/* Public pages */}
-        <Route path="/courses" element={<CourseList initialCatalog={initialCatalog} />} />
+        <Route path="/courses" element={<CatalogPage />} />
+        <Route path="/courses/:id" element={<CourseDetails />} />
         <Route path="/instructors/:id" element={<InstructorProfile />} />
 
         {/* Student pages. RoleHome is temporary, until the real "my courses" page is ready */}

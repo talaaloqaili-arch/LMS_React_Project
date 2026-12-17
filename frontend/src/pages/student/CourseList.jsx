@@ -1,15 +1,14 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import PageState from '../../components/PageState'
+import { coursePrice, useStudentResource } from './studentCoursesApi'
 import { emptyFilters, loadCatalog, loadCategories } from './catalogApi'
 import CatalogCourseCover from './CatalogCourseCover'
 import './course-list.css'
 
 function CourseCard({ course }) {
-  const formatter = new Intl.NumberFormat('en', { style: 'currency', currency: course.currency })
-  const digits = formatter.resolvedOptions().maximumFractionDigits
-  const price = course.price_minor === 0 ? 'Free' : formatter.format(course.price_minor / 10 ** digits)
-
   return (
-    <li className="course-card">
+    <Link className="course-card" to={`/courses/${course.id}`}>
       <div className="course-cover"><CatalogCourseCover course={course} /></div>
       <div className="course-info">
         <span className="course-area">{course.category.name}</span>
@@ -18,14 +17,29 @@ function CourseCard({ course }) {
         <div className="course-meta">{course.instructor.name}</div>
       </div>
       <div className="shelf-label">
-        <strong className="shelf-price">{price}</strong>
+        <strong className="shelf-price">{coursePrice(course)}</strong>
         <span className="shelf-details capital">{course.level}</span>
       </div>
-    </li>
+    </Link>
   )
 }
 
-export default function CourseList({ initialCatalog }) {
+export function CatalogPage() {
+  const courses = useStudentResource('/v1/courses')
+  const categories = useStudentResource('/v1/catalog/categories')
+
+  if (courses.loading || categories.loading) {
+    return <main className="container page"><PageState text="Loading courses" /></main>
+  }
+
+  return <CourseList initialCatalog={{
+    results: courses.data,
+    categories: categories.data?.data,
+    error: courses.error,
+  }} />
+}
+
+function CourseList({ initialCatalog }) {
   const [category, setCategory] = useState('')
   const [level, setLevel] = useState('')
   const [price, setPrice] = useState('')
@@ -58,7 +72,9 @@ export default function CourseList({ initialCatalog }) {
 
   return (
     <main className="container page course-catalog">
-      <h1>Find your next course</h1>
+      <header className="catalog-page-header">
+        <h1>Find your next course</h1>
+      </header>
       <fieldset className="filters" aria-label="Course filters" disabled={loading}>
         <div className="chips" role="group" aria-label="Training area">
           <button type="button" className={category === '' ? 'on' : ''} aria-pressed={category === ''}
@@ -116,7 +132,7 @@ export default function CourseList({ initialCatalog }) {
             <p className="course-list-count muted" role="status">{meta.total} {meta.total === 1 ? 'course' : 'courses'}</p>
             {results.data.length === 0 ? <p className="page-state">No courses match these filters.</p> : (
               <ul className="course-grid">
-                {results.data.map((course) => <CourseCard key={course.id} course={course} />)}
+                {results.data.map((course) => <li key={course.id}><CourseCard course={course} /></li>)}
               </ul>
             )}
             {meta.last_page > 1 && (
