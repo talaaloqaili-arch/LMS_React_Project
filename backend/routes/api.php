@@ -10,11 +10,11 @@ use App\Http\Controllers\Api\InsightsController;
 use App\Http\Middleware\EnsureActiveRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+require __DIR__.'/auth.php';
 
 Route::get('/user', function (Request $request) {
     return $request->user();
-})->middleware(['auth:sanctum', CheckAbilities::class.':access']);
+})->middleware(['auth:sanctum', EnsureActiveRole::class.':student,instructor,admin']);
 
 // Catalog routes
 Route::prefix('v1')->controller(CatalogController::class)->group(function (): void {
