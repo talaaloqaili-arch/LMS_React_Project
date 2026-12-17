@@ -22,8 +22,7 @@ import CourseDetails from './pages/student/CourseDetails'
 import MyCourses from './pages/student/MyCourses'
 import './styles/site.css'
 import Grading from './instructor/Grading'
-
-export default function App() {
+export default function App({ initialCatalog }) {
   return (
     // SessionGate brings the user back and protects the admin and instructor pages
     <SessionGate>
@@ -35,8 +34,8 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
         </Route>
         <Route path="/password-reset/:token" element={<ResetPassword />} />
-        <Route path="/waiting" element={<Waiting />} />
-
+        <Route path="/waiting" element={<Waiting />} />  <Route element={<PublicLayout />}>
+   <Route path="/" element={<Landing />} />  </Route>  
         {/* Public pages */}
         <Route path="/courses" element={<CatalogPage />} />
         <Route path="/courses/:id" element={<CourseDetails />} />
