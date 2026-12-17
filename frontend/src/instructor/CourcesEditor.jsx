@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowLeft, ArrowUp, BookOpen, Plus, Save, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import LogoutButton from '../auth/LogoutButton.jsx'
 import { apiErrorMessage, instructorApi, useApiResource } from './instructorApi'
 
 const emptyCourse = {
@@ -194,13 +195,14 @@ function EditorContent({ id, data, reload }) {
           <h1>{editing ? course?.title : 'Create a course'}</h1>
           <p>{editing ? 'Edit the course details and organize lessons.' : 'Add the basic details, then save to start adding lessons.'}</p>
         </div>
-        {editing && (
-          <div className="page-actions">
+        <div className="page-actions">
+          {editing && (
             <button type="button" className={`btn ${course?.is_published ? 'btn-ghost' : 'btn-primary'}`} onClick={togglePublished} disabled={busy}>
               {course?.is_published ? 'Unpublish' : 'Publish'}
             </button>
-          </div>
-        )}
+          )}
+          <LogoutButton className="btn btn-ghost">Log out</LogoutButton>
+        </div>
       </header>
 
       {actionError && <p className="form-error" role="alert">{actionError}</p>}

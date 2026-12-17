@@ -19,6 +19,7 @@ import TeachingCourses from './instructor/TeachingCources'
 import InstructorProfile from './pages/public/landing/InstructorProfile'
 import CourseList from './pages/student/CourseList'
 import './styles/site.css'
+import Grading from './instructor/Grading'
 
 export default function App({ initialCatalog }) {
   return (
@@ -50,6 +51,7 @@ export default function App({ initialCatalog }) {
           <Route path="courses/new" element={<CourseEditor />} />
           <Route path="courses/:id" element={<CourseEditor />} />
           <Route path="students" element={<Students />} />
+           <Route path="grading" element={<Grading />} /> 
         </Route>
 
         {/* Admin pages, with their own store. Any unknown address goes to the home of the user */}
