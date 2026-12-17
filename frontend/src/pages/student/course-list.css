@@ -1,48 +1,11 @@
-.course-catalog { display: grid; gap: var(--gap); }
+.course-catalog > h1 {
+  margin-bottom: clamp(1.5rem, 3vw, 2rem);
+}
 
-.catalog-filters {
-  display: flex;
+.course-catalog .course-info h2 {
+  font-size: 1.2rem;
+}
+
+.course-catalog .pagination {
   flex-wrap: wrap;
-  align-items: end;
-  gap: .75rem;
-  padding: var(--gap);
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 12px;
 }
-
-.catalog-filters label { display: grid; flex: 1 1 9rem; gap: .25rem; font-weight: 650; }
-
-.catalog-filters select,
-.catalog-button {
-  min-height: 44px;
-  padding: .4rem .75rem;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.catalog-button--primary { background: var(--blue); border-color: var(--blue); color: var(--white); }
-.catalog-button:disabled { opacity: .5; }
-
-.catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.catalog-card {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: .65rem;
-  padding: 1.15rem;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.catalog-card__meta { color: var(--blue); font-size: .875rem; font-weight: 650; }
-.catalog-card__footer, .catalog-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-.catalog-card__footer { justify-content: space-between; padding-top: .75rem; border-top: 1px solid var(--line); }
-.catalog-pagination { justify-content: center; margin-top: 1.25rem; }
