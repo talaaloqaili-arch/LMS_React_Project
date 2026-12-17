@@ -58,13 +58,14 @@ attachSession(client)
 // Turns any request error into { message, errors, status }
 export function readError(error) {
   const { status, data } = error.response ?? {}
-  if (!status || status >= 502) {
+  // The AI also answers with 502 or 503, but with its own message
+  if (!status || (status >= 502 && !data?.message)) {
     return { message: 'Cannot reach the server. Check that the backend is running.', errors: {}, status: 0 }
   }
   if (status === 429) return { message: 'Too many tries. Wait a minute and try again.', errors: {}, status }
 
   const errors = {}
   for (const [field, messages] of Object.entries(data?.errors ?? {})) errors[field] = messages[0]
-  const message = Object.values(errors)[0] ?? (status >= 500 ? 'Something went wrong on the server. Try again.' : data?.message)
+  const message = Object.values(errors)[0] ?? (status === 500 ? 'Something went wrong on the server. Try again.' : data?.message)
   return { message: message ?? 'Something went wrong. Try again.', errors, status }
 }
