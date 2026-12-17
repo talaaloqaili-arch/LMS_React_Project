@@ -8,7 +8,6 @@ import Login from './auth/Login'
 import Register from './auth/Register'
 import RequireRole from './auth/RequireRole'
 import ResetPassword from './auth/ResetPassword'
-import RoleHome from './auth/RoleHome'
 import SessionGate from './auth/SessionGate'
 import Waiting from './auth/Waiting'
 import CourseEditor from './instructor/CourcesEditor'
@@ -16,12 +15,13 @@ import InstructorDashboard from './instructor/InstructorDashboard'
 import InstructorLayout from './instructor/InstructorLayout'
 import Students from './instructor/Students'
 import TeachingCourses from './instructor/TeachingCources'
+import QuizEditor from './instructor/QuizEditor'
 import InstructorProfile from './pages/public/landing/InstructorProfile'
-import CourseList from './pages/student/CourseList'
+import { CatalogPage } from './pages/student/CourseList'
+import CourseDetails from './pages/student/CourseDetails'
+import MyCourses from './pages/student/MyCourses'
 import './styles/site.css'
 import Grading from './instructor/Grading'
-  import PublicLayout from './layouts/PublicLayout'
-  import Landing from './pages/public/Landing'
 export default function App({ initialCatalog }) {
   return (
     // SessionGate brings the user back and protects the admin and instructor pages
@@ -37,12 +37,13 @@ export default function App({ initialCatalog }) {
         <Route path="/waiting" element={<Waiting />} />  <Route element={<PublicLayout />}>
    <Route path="/" element={<Landing />} />  </Route>  
         {/* Public pages */}
-        <Route path="/courses" element={<CourseList initialCatalog={initialCatalog} />} />
+        <Route path="/courses" element={<CatalogPage />} />
+        <Route path="/courses/:id" element={<CourseDetails />} />
         <Route path="/instructors/:id" element={<InstructorProfile />} />
 
-        {/* Student pages. RoleHome is temporary, until the real "my courses" page is ready */}
+        {/* Student pages */}
         <Route element={<RequireRole roles={['student']} />}>
-          <Route path="/my-courses" element={<RoleHome />} />
+          <Route path="/my-courses" element={<MyCourses />} />
         </Route>
 
         {/* Instructor pages */}
@@ -51,6 +52,8 @@ export default function App({ initialCatalog }) {
           <Route path="courses" element={<TeachingCourses />} />
           <Route path="courses/new" element={<CourseEditor />} />
           <Route path="courses/:id" element={<CourseEditor />} />
+          <Route path="courses/:courseId/quiz" element={<QuizEditor key="new" />} />
+          <Route path="courses/:courseId/quiz/:quizId" element={<QuizEditor key="edit" />} />
           <Route path="students" element={<Students />} />
            <Route path="grading" element={<Grading />} /> 
         </Route>
