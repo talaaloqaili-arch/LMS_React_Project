@@ -1,0 +1,26 @@
+.student-course-category {
+  margin-left: .65rem;
+  color: var(--text-2);
+  font-size: .92rem;
+}
+
+.student-course-description { white-space: pre-line; }
+.student-course-details .syllabus li { grid-template-columns: auto minmax(0, 1fr) auto 20px; }
+.student-course-details .syllabus li > small { white-space: nowrap; }
+
+.student-course-avatar { width: 56px; height: 56px; text-transform: uppercase; }
+
+.student-courses-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.student-course-row h2 { margin: .2rem 0 .5rem; font-size: 1.2rem; }
+
+@media (max-width: 480px) {
+  .student-course-details .syllabus li { gap: .5rem; }
+}

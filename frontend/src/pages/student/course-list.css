@@ -1,4 +1,9 @@
-.course-catalog > h1 {
+.catalog-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
   margin-bottom: clamp(1.5rem, 3vw, 2rem);
 }
 
@@ -9,3 +14,5 @@
 .course-catalog .pagination {
   flex-wrap: wrap;
 }
+
+.course-catalog .course-card { height: 100%; }
