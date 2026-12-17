@@ -5,6 +5,9 @@ import { SITE_NAME } from './constants.js'
 export function useTitle(title) {
   useEffect(() => {
     document.title = title ? `${title} | ${SITE_NAME}` : SITE_NAME
+    return () => {
+      document.title = SITE_NAME
+    }
   }, [title])
 }
 
