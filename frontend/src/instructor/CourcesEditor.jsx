@@ -289,7 +289,8 @@ function EditorContent({ id, data, reload }) {
             </section>
 
             <section className="panel">
-              <div className="panel-head"><h2>Assessments <span className="tag">{quizzes.length}</span></h2></div>
+              <div className="panel-head"><h2>Assessments <span className="tag">{quizzes.length}</span></h2>
+              </div>
               {quizzes.length === 0 ? (
                 <p className="muted">No assessments have been added to this course.</p>
               ) : (
@@ -303,9 +304,11 @@ function EditorContent({ id, data, reload }) {
                 </ul>
               )}
             </section>
+            
           </div>
         )}
       </div>
+      
     </>
   )
 }
