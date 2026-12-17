@@ -50,7 +50,12 @@ class AuthenticatedSessionController extends Controller
 
     private function issueTokens(User $user): JsonResponse
     {
-        abort_unless($user->status === 'active', 403, 'Account is not active.');
+        abort_unless($user->status === 'active', 403, match ($user->status) {
+            'pending' => 'An admin has not approved your request yet.',
+            'rejected' => 'Your request to teach was not approved.',
+            'blocked' => 'Your account is blocked. Contact your administrator.',
+            default => 'Account is not active.',
+        });
 
         // Both tokens share a unique name so logout affects just this login.
         $session = 'session:'.Str::uuid();

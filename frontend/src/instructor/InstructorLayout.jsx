@@ -1,4 +1,4 @@
-import { BookOpen, GraduationCap, LayoutDashboard, Menu, X } from 'lucide-react'
+import { BookOpen, GraduationCap, LayoutDashboard, Menu, Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 
@@ -34,6 +34,9 @@ export default function InstructorLayout() {
           </NavLink>
           <NavLink to="/instructor/courses" className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
             <BookOpen size={19} aria-hidden="true" /> Courses
+          </NavLink>
+          <NavLink to="/instructor/students" className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
+            <Users size={19} aria-hidden="true" /> Students
           </NavLink>
         </nav>
       </aside>
