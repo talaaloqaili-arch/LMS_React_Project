@@ -1112,3 +1112,28 @@
     print-color-adjust: exact;
   }
 }
+
+.floor-admin .admin-logout-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.floor-admin .admin-logout-button:hover,
+.floor-admin .admin-logout-button:focus-visible {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+.floor-admin .admin-logout-button:active {
+  background-color: rgba(239, 68, 68, 0.28);
+}
