@@ -26,7 +26,9 @@ function CourseAction({ course, isEnrolled, signedIn, canEnroll }) {
   }
 
   if (joined) return <Link className="btn btn-primary btn-big" to="/my-courses">Go to My courses</Link>
-  if (course.price_minor > 0) return <p className="muted">Paid enrollment is not available yet.</p>
+  if (course.price_minor > 0 && (!signedIn || canEnroll)) {
+    return <Link className="btn btn-primary btn-big" to={`/payment/${course.id}`}>Buy this course</Link>
+  }
   if (!signedIn) {
     return <Link className="btn btn-primary btn-big" to="/login" state={{ from: `/courses/${course.id}` }}>Log in to join</Link>
   }

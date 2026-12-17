@@ -19,6 +19,7 @@ import InstructorProfile from './pages/public/landing/InstructorProfile'
 import { CatalogPage } from './pages/student/CourseList'
 import CourseDetails from './pages/student/CourseDetails'
 import MyCourses from './pages/student/MyCourses'
+import Payment from './pages/student/Payment'
 import './styles/site.css'
 import Grading from './instructor/Grading'
 
@@ -44,6 +45,7 @@ export default function App() {
         {/* Student pages */}
         <Route element={<RequireRole roles={['student']} />}>
           <Route path="/my-courses" element={<MyCourses />} />
+          <Route path="/payment/:id" element={<Payment />} />
         </Route>
 
         {/* Instructor pages */}

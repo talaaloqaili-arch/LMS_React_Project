@@ -82,3 +82,20 @@ pagination where applicable. Course prices use `price_minor` and `currency`.
 The landing response uses `data.featured_courses` and `data.top_instructors`.
 Featured courses are selected by `is_featured`. Instructor ranking uses only
 published courses and can later incorporate review aggregates.
+
+
+## Stripe test checkout
+
+Run `composer install` and `php artisan migrate` in `backend/`.
+Set `STRIPE_SECRET` to a Stripe **test** secret key and `FRONTEND_URL`
+to the exact Vite origin used by the student (for example `http://localhost:5173`).
+For local webhooks, run:
+
+```sh
+stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to http://127.0.0.1:8000/api/v1/webhooks/stripe
+```
+
+Set `STRIPE_WEBHOOK_SECRET` to the signing secret printed by Stripe CLI.
+Open a published premium USD course as a student, then use Stripe Checkout
+with test card details. The receipt stays pending until the signed webhook
+creates the enrollment. Check again from the receipt page if needed.
