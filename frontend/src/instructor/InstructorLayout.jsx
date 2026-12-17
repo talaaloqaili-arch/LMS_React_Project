@@ -1,9 +1,12 @@
-import { BookOpen, GraduationCap, LayoutDashboard, Menu, Users, X } from 'lucide-react'
+import { BookOpen, ClipboardCheck, GraduationCap, LayoutDashboard, Menu, Users, X } from 'lucide-react'
 import { useState } from 'react'
+import { useSelector } from 'react-redux'
 import { NavLink, Outlet } from 'react-router-dom'
+import LogoutButton from '../auth/LogoutButton'
 
 export default function InstructorLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const user = useSelector((state) => state.auth.user)
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -38,7 +41,14 @@ export default function InstructorLayout() {
           <NavLink to="/instructor/students" className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
             <Users size={19} aria-hidden="true" /> Students
           </NavLink>
+          <NavLink to="/instructor/grading" className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
+            <ClipboardCheck size={19} aria-hidden="true" /> Grading
+          </NavLink>
         </nav>
+        <div className="sidebar-user">
+          <div><b>{user?.name}</b><span>{user?.role}</span></div>
+          <LogoutButton className="icon-btn" />
+        </div>
       </aside>
       <main className="app-main"><Outlet /></main>
     </div>
