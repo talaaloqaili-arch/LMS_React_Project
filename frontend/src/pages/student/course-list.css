@@ -43,5 +43,6 @@
 }
 
 .catalog-card__meta { color: var(--blue); font-size: .875rem; font-weight: 650; }
-.catalog-card__footer { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.catalog-card__footer, .catalog-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .catalog-card__footer { justify-content: space-between; padding-top: .75rem; border-top: 1px solid var(--line); }
+.catalog-pagination { justify-content: center; margin-top: 1.25rem; }

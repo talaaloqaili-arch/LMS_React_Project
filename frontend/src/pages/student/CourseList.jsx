@@ -25,7 +25,7 @@ export default function CourseList({ initialCatalog }) {
   const [level, setLevel] = useState('')
   const [price, setPrice] = useState('')
   const [categories, setCategories] = useState(initialCatalog?.categories ?? null)
-  const [results, setResults] = useState(initialCatalog?.results ?? null)
+  const [results, setResults] = useState(initialCatalog?.results ? { ...initialCatalog.results, filters: emptyFilters } : null)
   const [error, setError] = useState(initialCatalog?.error ?? '')
   const [loading, setLoading] = useState(false)
 
@@ -34,7 +34,7 @@ export default function CourseList({ initialCatalog }) {
     setError('')
     try {
       const response = await loadCatalog(filters, page)
-      setResults(response)
+      setResults({ ...response, filters })
     } catch {
       setResults(null)
       setError('Could not load courses. Please try again.')
@@ -106,6 +106,15 @@ export default function CourseList({ initialCatalog }) {
               <ul className="catalog-grid">
                 {results.data.map((course) => <CourseCard key={course.id} course={course} />)}
               </ul>
+            )}
+            {meta.last_page > 1 && (
+              <nav className="catalog-pagination" aria-label="Course pages">
+                <button className="catalog-button" type="button" disabled={meta.current_page <= 1}
+                  onClick={() => showPage(results.filters, meta.current_page - 1)}>Previous</button>
+                <span>Page {meta.current_page} of {meta.last_page}</span>
+                <button className="catalog-button" type="button" disabled={meta.current_page >= meta.last_page}
+                  onClick={() => showPage(results.filters, meta.current_page + 1)}>Next</button>
+              </nav>
             )}
           </>
         )}
