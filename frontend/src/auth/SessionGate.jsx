@@ -21,7 +21,8 @@ export default function SessionGate({ children }) {
     dispatch(restoreSession())
   }, [dispatch])
 
-  if (!ready) return <div className="floor-site"><PageState /></div>
+  // The landing page is for everybody, so it does not wait for the session
+  if (!ready && pathname !== '/') return <div className="floor-site"><PageState /></div>
 
   const role = PROTECTED.find(([pages]) => pages.test(pathname))?.[1]
   if (role && user?.role !== role) {

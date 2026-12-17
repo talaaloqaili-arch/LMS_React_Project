@@ -1,0 +1,82 @@
+/* The landing page: one full screen, and the scroll plays the story */
+.story { position: relative; }
+.story-screen { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; color: var(--navy); transition: background-color 0.7s; }
+.story-dark .story-screen { color: #fff; }
+.stage, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage { opacity: 0; transition: opacity 0.6s; }
+.stage.ready { opacity: 1; }
+
+/* Header */
+.story-header { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; pointer-events: none; padding: 1.4rem clamp(1.25rem, 3.4vw, 3.5rem); }
+.story-header a { white-space: nowrap; }
+.story-header a { pointer-events: auto; }
+.story-header nav { display: flex; align-items: center; gap: clamp(0.9rem, 2vw, 2rem); }
+.story-header nav a:not(.btn) { color: var(--navy); font-weight: 640; text-decoration: none; }
+.story-header nav a:not(.btn):hover { text-decoration: underline; }
+.story-header:has(+ .story-dark) :is(nav a:not(.btn), .logo) { color: #fff; }
+.story-header .logo, .story-header a { transition: color 0.5s; }
+
+/* Text of a chapter */
+.chapter { position: absolute; inset: 0 auto 0 clamp(1.25rem, 3.4vw, 3.5rem); z-index: 2; display: flex; flex-direction: column; justify-content: center; width: min(40vw, 640px); padding-block: 5.5rem 7rem; visibility: hidden; transition: visibility 0s 0.35s; pointer-events: none; }
+.chapter.on { visibility: visible; transition-delay: 0s; }
+.chapter.on :is(a, button, p) { pointer-events: auto; }
+.chapter :is(h1, h2) { font-size: clamp(3rem, min(6.3vw, 12.5vh), 7.4rem); font-weight: 860; font-stretch: 78%; line-height: 0.96; letter-spacing: -0.022em; word-spacing: 0.06em; }
+.line { display: block; overflow: hidden; padding: 0.06em 0.12em 0.14em 0; margin-bottom: -0.16em; white-space: nowrap; }
+.line > span { display: block; translate: 0 115%; rotate: 4deg; transform-origin: 0 100%; transition: translate 0.35s ease-in, rotate 0.35s; }
+.line:last-child { color: var(--red); font-style: italic; }
+.story-dark .line:last-child { color: #ff6b79; }
+.on-scenario .line:last-child { color: #fff; }
+.on-badge .line:last-child { color: #fff; }
+.chapter.on .line > span { translate: 0; rotate: 0deg; transition: translate 0.75s 0.12s cubic-bezier(0.16, 1, 0.3, 1), rotate 0.75s 0.12s cubic-bezier(0.16, 1, 0.3, 1); }
+.chapter.on .line:last-child > span { transition-delay: 0.22s; }
+.chapter-more { opacity: 0; translate: 0 14px; transition: opacity 0.25s, translate 0.25s; }
+.chapter.on .chapter-more { opacity: 1; translate: 0; transition: opacity 0.6s 0.42s, translate 0.6s 0.42s; }
+.chapter-more > p { max-width: 36ch; margin: 1.4rem 0 1.8rem; font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.45; }
+.btn-white { background: #fff; color: var(--navy); }
+
+/* In these chapters the counter fills the bottom of the screen, so the text stays above it */
+@media (min-aspect-ratio: 95/100) and (min-width: 1001px) { .chapter-start, .chapter-test { padding-bottom: 41vh; } .chapter-start .chapter-more > p { margin: 1rem 0 1.1rem; } }
+
+/* The customer */
+.chapter-scenario :is(h1, h2) { font-size: clamp(2.6rem, min(5vw, 9.5vh), 5.6rem); }
+.story-replies { display: grid; gap: 0.6rem; margin-top: 1.4rem; max-width: 520px; }
+.story-replies > button { padding: 0.85rem 1.15rem; border-radius: 16px 16px 16px 4px; background: rgb(255 255 255 / 0.14); color: #fff; font-weight: 560; line-height: 1.35; text-align: left; transition: background 0.15s, color 0.15s, scale 0.15s; }
+.story-replies > button:hover { background: rgb(255 255 255 / 0.26); }
+.story-replies > button:active { scale: 0.98; }
+.story-replies > .good, .story-replies > .good:hover { background: var(--green); color: var(--navy); }
+.story-replies > .bad, .story-replies > .bad:hover { background: #fff; color: var(--error); }
+.reply-note { display: grid; justify-items: start; align-content: start; gap: 0.8rem; min-height: 7.8rem; padding-top: 0.4rem; }
+.story :focus-visible { outline-color: currentColor; }
+.bubble { position: absolute; top: 0; left: 0; z-index: 1; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; pointer-events: none; }
+.bubble.on { opacity: 1; visibility: visible; transition-delay: 0.5s; }
+.bubble p { position: absolute; left: 0; bottom: 0.4rem; width: max-content; max-width: min(330px, 80vw); padding: 0.95rem 1.3rem; border-radius: 22px; background: #fff; color: var(--navy); font-size: 1.15rem; font-weight: 680; line-height: 1.3; text-align: center; translate: -50%; animation: bubble-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.bubble p::after { content: ''; position: absolute; left: 50%; bottom: -13px; border: solid transparent; border-width: 15px 12px 0; border-top-color: #fff; translate: -50%; }
+@keyframes bubble-pop { from { opacity: 0; scale: 0.6; } }
+
+/* Links of the chapters, beside the logo */
+.chapter-links { position: absolute; top: 1.4rem; left: calc(clamp(1.25rem, 3.4vw, 3.5rem) + 200px); z-index: 21; display: flex; align-items: center; gap: clamp(0.9rem, 1.7vw, 1.7rem); height: 44px; }
+.chapter-links a { position: relative; padding-block: 0.4rem; color: inherit; font-weight: 640; text-decoration: none; opacity: 0.72; transition: opacity 0.2s; }
+.chapter-links a::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; border-radius: 3px; background: var(--red); scale: 0 1; transform-origin: 0 50%; transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.chapter-links a:hover, .chapter-links [aria-current] { opacity: 1; }
+.chapter-links [aria-current]::after { scale: 1; }
+.on-scenario .chapter-links a::after, .on-badge .chapter-links a::after { background: #fff; }
+.story .sound-btn { position: absolute; left: auto; right: clamp(1.25rem, 3.4vw, 3.5rem); bottom: 1.3rem; }
+
+/* Small screens have no place for the links, so the visitor scrolls */
+@media (max-width: 1120px) { .chapter-links { display: none; } }
+@media (max-width: 1000px), (max-aspect-ratio: 95/100) {
+  .chapter { inset: 0 1.25rem; justify-content: flex-start; width: auto; padding-block: 5.2rem 6rem; }
+  .chapter :is(h1, h2) { font-size: clamp(2.6rem, min(13.4vw, 9vh), 6rem); }
+  .chapter-more > p { max-width: 42ch; margin: 0.8rem 0 1rem; font-size: 1.02rem; }
+  .story-header { padding-block: 1rem; }
+  /* The replies are under the customer */
+  .chapter-scenario .chapter-more { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; }
+  .chapter-scenario { padding-bottom: 5rem; }
+  .story-replies { gap: 0.4rem; max-width: none; }
+  .story-replies > button { background: #4a7df0; }
+  .reply-note { width: 100%; padding: 0.6rem 0.9rem; border-radius: 16px; background: #1d51c9; }
+  .story-replies > button { padding: 0.6rem 0.9rem; font-size: 0.95rem; }
+  .reply-note { min-height: 6.6rem; font-size: 0.95rem; gap: 0.5rem; }
+  .bubble p { font-size: 1rem; max-width: 250px; padding: 0.7rem 1rem; }
+}
+@media (max-width: 480px) { .story-header nav > a[href='/courses'] { display: none; } .story-header .btn { padding-inline: 0.8rem; } .story-header .logo { font-size: 1.05rem; } }
