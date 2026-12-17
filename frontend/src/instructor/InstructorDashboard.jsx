@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, Plus, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import LogoutButton from '../auth/LogoutButton.jsx'
 import { useApiResource } from './instructorApi'
 
 export default function InstructorDashboard() {
@@ -17,6 +18,7 @@ export default function InstructorDashboard() {
         </div>
         <div className="page-actions">
           <Link className="btn btn-primary" to="/instructor/courses/new"><Plus size={18} /> Create a course</Link>
+          <LogoutButton className="btn btn-ghost">Log out</LogoutButton>
         </div>
       </header>
 

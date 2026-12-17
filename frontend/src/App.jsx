@@ -3,13 +3,11 @@ import { useDispatch, useSelector } from 'react-redux'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import PageState from './components/PageState'
 import RequireRole from './components/RequireRole'
-import Toasts from './components/Toasts'
 import AppLayout from './layouts/AppLayout'
 import PublicLayout from './layouts/PublicLayout'
 import Landing from './pages/public/Landing'
 import { restoreSession, sessionEnded } from './store/authSlice'
 import { homeOf, SESSION_FLAG } from './utils/constants'
-import AuthRoutes from './auth/AuthRoutes.jsx'
 
 // Each page is loaded only when it is opened
 const CourseDetails = lazy(() => import('./pages/public/CourseDetails'))
@@ -134,7 +132,6 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
-      <Toasts />
     </>
   )
 }
