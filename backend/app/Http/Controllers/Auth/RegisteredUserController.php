@@ -29,12 +29,17 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            // The admin reads these two before he approves an instructor
+            'headline' => ['nullable', 'string', 'max:120'],
+            'bio' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $user = new User([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->string('password')),
+            'headline' => $request->headline,
+            'bio' => $request->bio,
         ]);
 
         $user->role = $request->input('role', 'student');
