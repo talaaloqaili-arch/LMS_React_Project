@@ -148,7 +148,7 @@ export default function AdminInsights() {
         <h1>Insights</h1>
         <p>All the courses on the platform.</p>
       </header>
-      <AdminDataState status={load.status} data={load.data} label="insights" onRetry={() => setRevision((value) => value + 1)}>
+      <AdminDataState status={load.status} data={load.data} error={load.error} label="insights" dashboard onRetry={() => setRevision((value) => value + 1)}>
         {(data) => <InsightsContent data={data} />}
       </AdminDataState>
     </>

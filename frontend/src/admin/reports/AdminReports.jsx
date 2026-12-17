@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react'
+import { Download, Printer } from 'lucide-react'
+import { useContext, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import AdminDataState from '../components/AdminDataState.jsx'
 import AdminPagination from '../components/AdminPagination.jsx'
 import AdminStats from '../components/AdminStats.jsx'
 import BarList from '../components/BarList.jsx'
 import TopCourses from '../components/TopCourses.jsx'
+import { AdminNotificationContext } from '../components/adminNotificationContext.js'
 import { formatMoney, formatUtcDate, plural } from '../format.js'
 import { loadAdminReports } from '../store.js'
+import { buildReportCsv, paymentPageLabel } from './reportCsv.js'
 
 const presets = [[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [365, 'Last year']]
 
@@ -23,10 +26,12 @@ function isCalendarDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
-function PaymentHistory({ payments, page, lastPage, onPage }) {
+function PaymentHistory({ report, onPage }) {
+  const { payments, payment_page: page, payment_last_page: lastPage } = report
   return (
     <section className="admin-panel" aria-labelledby="payment-history">
       <h2 id="payment-history">Payments</h2>
+      <p className="admin-payment-scope">{paymentPageLabel(report)} · {plural(payments.length, 'record')} shown</p>
       {payments.length ? (
         <>
           <div className="admin-table-wrap admin-payment-table" role="region" aria-label="Payment history" tabIndex={0}>
@@ -59,7 +64,7 @@ function PaymentHistory({ payments, page, lastPage, onPage }) {
 }
 
 function ReportContent({ data, onPaymentPage }) {
-  const { totals, by_category: categories, top_courses: courses, payments } = data
+  const { totals, by_category: categories, top_courses: courses } = data
   const stats = [
     { label: 'Revenue', value: formatMoney(totals.revenue), note: plural(totals.sales, 'paid enrollment') },
     { label: 'New users', value: totals.new_users },
@@ -79,19 +84,21 @@ function ReportContent({ data, onPaymentPage }) {
         />
       </section>
       <TopCourses courses={courses} empty="No courses had enrollments or payments in this period." />
-      <PaymentHistory payments={payments} page={data.payment_page} lastPage={data.payment_last_page} onPage={onPaymentPage} />
+      <PaymentHistory report={data} onPage={onPaymentPage} />
     </div>
   )
 }
 
 export default function AdminReports() {
   const dispatch = useDispatch()
+  const notify = useContext(AdminNotificationContext)
   const load = useSelector((state) => state.admin.reports)
   const [range, setRange] = useState(() => recentDates(90))
   const [revision, setRevision] = useState(0)
   const { from, to } = range
   const valid = isCalendarDate(from) && isCalendarDate(to) && from <= to
   const status = load.query === range ? load.status : 'idle'
+  const ready = valid && status === 'ready'
 
   useEffect(() => {
     if (!valid) return
@@ -104,8 +111,29 @@ export default function AdminReports() {
     setRange((current) => ({ ...current, [name]: value, payment_page: 1 }))
   }
 
+  function exportReport() {
+    try {
+      const report = load.data
+      const csv = buildReportCsv(report, range)
+      const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }))
+      const link = document.createElement('a')
+      try {
+        link.href = url
+        link.download = `floor-ready-report-${from}-to-${to}-payments-page-${report.payment_page}.csv`
+        document.body.append(link)
+        link.click()
+      } finally {
+        link.remove()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
+      notify('Report exported.')
+    } catch {
+      notify('Could not export the report. Try again.', true)
+    }
+  }
+
   return (
-    <>
+    <div className="admin-report">
       <header className="admin-report-header">
         <h1>Reports</h1>
         <div className="admin-date-range" aria-label="Report dates in UTC" role="group">
@@ -113,21 +141,37 @@ export default function AdminReports() {
           <label>To <input type="date" name="to" value={to} min={from} required aria-invalid={!valid} onChange={changeDate} /></label>
         </div>
       </header>
-      <div className="admin-report-presets" role="group" aria-label="Date presets">
-        {presets.map(([days, label]) => {
-          const preset = recentDates(days)
-          return (
-            <button key={days} type="button" aria-pressed={from === preset.from && to === preset.to} onClick={() => setRange(preset)}>
-              {label}
-            </button>
-          )
-        })}
+      <div className="admin-report-toolbar">
+        <div className="admin-report-presets" role="group" aria-label="Date presets">
+          {presets.map(([days, label]) => {
+            const preset = recentDates(days)
+            return (
+              <button key={days} type="button" aria-pressed={from === preset.from && to === preset.to} onClick={() => setRange(preset)}>
+                {label}
+              </button>
+            )
+          })}
+        </div>
+        <div className="admin-report-actions">
+          <button className="admin-button admin-button-secondary admin-toolbar-button" type="button" disabled={!ready} onClick={exportReport}>
+            <Download size={18} aria-hidden="true" /> Export CSV
+          </button>
+          <button className="admin-button admin-button-secondary admin-toolbar-button" type="button" disabled={!ready} onClick={() => window.print()}>
+            <Printer size={18} aria-hidden="true" /> Print reports
+          </button>
+        </div>
       </div>
+      {ready && (
+        <>
+          <p className="admin-report-period">{formatUtcDate(from)} to {formatUtcDate(to)} (UTC)</p>
+          <p className="admin-report-scope">Summaries cover the selected dates. CSV and print include the current payment page.</p>
+        </>
+      )}
       {!valid ? <p className="admin-feedback admin-feedback-error" role="alert">Enter a valid start and end date. The end date must be on or after the start date.</p> : (
-        <AdminDataState status={status} data={load.data} label="reports" onRetry={() => setRevision((value) => value + 1)}>
+        <AdminDataState status={status} data={load.data} error={load.error} label="reports" dashboard onRetry={() => setRevision((value) => value + 1)}>
           {(data) => <ReportContent data={data} onPaymentPage={(page) => setRange((current) => ({ ...current, payment_page: page }))} />}
         </AdminDataState>
       )}
-    </>
+    </div>
   )
 }
