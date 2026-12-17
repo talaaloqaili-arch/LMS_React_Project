@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\CourseCheckout;
 use App\Services\CoursePayments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,6 +29,23 @@ class StudentPaymentController extends Controller
         return response()->json(['data' => [
             'url' => $session->status === 'open' ? $session->url : null,
             'session_id' => $session->id,
+        ]])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function status(Request $request, string $session): JsonResponse
+    {
+        $student = $request->user();
+        $checkout = CourseCheckout::query()->where('user_id', $student->id)
+            ->where('stripe_session_id', $session)->firstOrFail();
+        $enrollment = $student->enrollments()->where('course_id', $checkout->course_id)
+            ->where('stripe_session_id', $session)->whereNotNull('paid_at')->first();
+
+        return response()->json(['data' => [
+            'status' => $enrollment ? 'paid' : 'pending',
+            'paid_at' => $enrollment?->paid_at?->toIso8601String(),
+            'price_minor' => $checkout->amount_minor,
+            'currency' => 'USD',
+            'course' => ['id' => $checkout->course_id, 'title' => $checkout->course_title],
         ]])->header('Cache-Control', 'private, no-store');
     }
 

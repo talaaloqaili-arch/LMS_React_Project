@@ -20,6 +20,7 @@ import { CatalogPage } from './pages/student/CourseList'
 import CourseDetails from './pages/student/CourseDetails'
 import MyCourses from './pages/student/MyCourses'
 import Payment from './pages/student/Payment'
+import PaymentSuccess from './pages/student/PaymentSuccess'
 import './styles/site.css'
 import Grading from './instructor/Grading'
 
@@ -46,6 +47,7 @@ export default function App() {
         <Route element={<RequireRole roles={['student']} />}>
           <Route path="/my-courses" element={<MyCourses />} />
           <Route path="/payment/:id" element={<Payment />} />
+          <Route path="/payment/success" element={<PaymentSuccess />} />
         </Route>
 
         {/* Instructor pages */}
