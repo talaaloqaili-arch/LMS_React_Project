@@ -30,4 +30,3 @@ export default function AuthRoutes({ fallback }) {
     </Routes>
   )
 }
-export default AuthRoutes;
