@@ -2,6 +2,7 @@ import { BookOpenText, CirclePlay, Clock, Lock } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { readError } from '../../auth/api'
+import Reviews from '../../community/Reviews'
 import PageState from '../../components/PageState'
 import CatalogCourseCover from './CatalogCourseCover'
 import StudentLogout from './StudentLogout'
@@ -108,6 +109,8 @@ export default function CourseDetails() {
             <div><b>{course.instructor.name}</b>{instructor_headline && <span>{instructor_headline}</span>}</div>
           </Link>
         </section>
+
+        <Reviews key={course.id} target="courses" id={course.id} question="How was this course?" />
       </div>
 
       <aside className="buy-box" aria-label="Course enrollment">

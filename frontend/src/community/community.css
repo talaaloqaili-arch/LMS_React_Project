@@ -1,0 +1,13 @@
+/* Reviews, the Q&A board, and the help part of the course player */
+.course-help { margin-top: 2.5rem; }
+.course-help .tabs { margin-bottom: 1.25rem; }
+.course-help .assistant { height: 460px; min-height: 0; padding: 1rem; border: 1px solid var(--line); border-radius: 16px; }
+.board .avatar, .reviews .avatar { flex: none; align-self: start; width: 40px; height: 40px; }
+.board .post > div { min-width: 0; }
+.picks { margin-top: 3rem; }
+.picks .course-grid { margin-top: 1rem; }
+.pick-reason { margin-bottom: 0.6rem; color: var(--text-2); }
+.questions-course { max-width: 420px; margin-bottom: 1.5rem; }
+.explain-numbers { display: grid; justify-items: start; gap: 1rem; margin-block: 1rem 1.5rem; }
+.explain-numbers .findings { width: 100%; margin: 0; }
+@media (max-width: 560px) { .course-help .inline-form { flex-wrap: wrap; } }

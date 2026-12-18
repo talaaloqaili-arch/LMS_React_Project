@@ -1,5 +1,6 @@
 import { BookOpen, Star, Users } from 'lucide-react'
 import { useParams } from 'react-router-dom'
+import Reviews from '../../../community/Reviews'
 import { useApiResource } from '../../../instructor/instructorApi'
 
 function initials(name = '') {
@@ -71,6 +72,7 @@ export default function InstructorProfile() {
 
       <section className="panel">
         <div className="panel-head"><h2>Student reviews</h2></div>
+        <Reviews formOnly target="instructors" id={instructor.id} question="How is this instructor?" onSaved={reload} />
         {reviews.length === 0 ? (
           <div className="page-state"><p>No reviews yet.</p></div>
         ) : (
