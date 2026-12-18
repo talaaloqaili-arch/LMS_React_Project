@@ -1,15 +1,8 @@
-export async function loadCatalog(filters, page) {
-  const query = new URLSearchParams({ page: String(page) })
+import { store } from '../../store'
+import { filterCourses } from '../../store/coursesSlice'
 
-  for (const [name, value] of Object.entries(filters)) {
-    if (value) query.set(name, value)
-  }
-
-  const response = await fetch(`/api/v1/courses?${query}`, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok) throw new Error('Could not load courses. Please try again.')
-  return response.json()
+export function loadCatalog(filters, page) {
+  return store.dispatch(filterCourses({ filters, page })).unwrap()
 }
 
 export async function loadCategories() {

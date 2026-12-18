@@ -12,6 +12,17 @@ class GeminiService
 {
     private const URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
+    // Answer as plain text. $history = [['role' => 'user' or 'model', 'text' => '...'], ...]
+    public function text(string $instructions, string $message, array $history = []): string
+    {
+        $contents = array_map(
+            fn (array $item): array => ['role' => $item['role'], 'parts' => [['text' => $item['text']]]],
+            [...$history, ['role' => 'user', 'text' => $message]],
+        );
+
+        return $this->send($instructions, $contents);
+    }
+
     // Answer as an array that follows the given schema
     public function json(string $instructions, string $message, array $schema): array
     {
@@ -31,7 +42,7 @@ class GeminiService
         return $data;
     }
 
-    private function send(string $instructions, array $contents, array $config): string
+    private function send(string $instructions, array $contents, array $config = []): string
     {
         $key = config('ai.key');
 
@@ -42,7 +53,7 @@ class GeminiService
         $body = [
             'systemInstruction' => ['parts' => [['text' => $instructions]]],
             'contents' => $contents,
-            'generationConfig' => $config,
+            'generationConfig' => (object) $config,
         ];
 
         // A busy model is normal on the free plan, so we try the next one

@@ -16,3 +16,8 @@ export const suggestGrades = createRequest('ai/grades', async (attemptId) =>
 
 // Insights. It gives findings: [{ title, finding, action }]
 export const explainInsights = createRequest('ai/insights', async () => (await ask('/insights/explain')).findings)
+
+// Course player. It gives the answer as text. history: [{ role: 'user' or 'model', text }]
+export const askAssistant = createRequest('ai/assistant', async ({ courseId, message, history }) =>
+  (await ask(`/v1/courses/${courseId}/assistant`, { message, history })).answer,
+)

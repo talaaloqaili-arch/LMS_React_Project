@@ -1,16 +1,23 @@
-import { client, readError } from '../../auth/api'
-import { useApiResource } from '../../instructor/instructorApi'
+import { store } from '../../store'
+import { completeLesson, enrollInCourse } from '../../store/coursesSlice'
+import { useCourseData } from '../../store/useCourseData'
 
-function studentError(error) {
-  return error.response?.status === 404 ? 'This course is unavailable.' : readError(error).message
+// The data of the student pages is in Redux: store/coursesSlice.js
+export function useStudentResource(path) {
+  return useCourseData(path)
 }
 
-export function useStudentResource(path) {
-  return useApiResource(path, { api: client, errorMessage: studentError })
+// Runs a Redux request. The pages read the error with readError, so it keeps the shape of an axios error.
+async function send(request) {
+  try {
+    return await store.dispatch(request).unwrap()
+  } catch (error) {
+    throw Object.assign(new Error(error.message), { response: error.status ? error : undefined })
+  }
 }
 
 export async function joinFreeCourse(id) {
-  await client.post(`/v1/courses/${id}/enroll`)
+  await send(enrollInCourse(id))
 }
 
 export function coursePrice(course) {
@@ -20,8 +27,8 @@ export function coursePrice(course) {
 }
 
 export async function finishLesson(course, lesson) {
-  const response = await client.put(`/v1/courses/${course}/lessons/${lesson}/progress`)
-  return response.data.data
+  const response = await send(completeLesson({ courseId: course, lessonId: lesson }))
+  return response.data
 }
 
 export function useCoursePlayer(id) {

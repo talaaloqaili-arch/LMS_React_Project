@@ -6,7 +6,7 @@ import { cake, makeBadge, makeCounter, makeGrade, makeProducts, makeRobot, milk,
 import { springs } from './spring'
 
 // The chapters of the story, in order. Landing.jsx uses the same order.
-const [BELT, LEARN, ASK, TEST, GRADE, CUSTOMER, BADGES] = [0, 1, 2, 3, 4, 5, 6]
+const [BELT, LEARN, ASK, TEST, GRADE, CUSTOMER, COURSES, TRAINERS, BADGES] = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 // Where the camera is and what it looks at, for wide screens and for phones
 const SHOTS = [
@@ -16,6 +16,8 @@ const SHOTS = [
   { wide: [[2, 2.7, 10], [0.75, 2, -0.6]], tall: [[0.9, 2.2, 12.2], [0.35, 1.5, -0.6]] },
   { wide: [[-0.6, 2, 8.2], [0.08, 1.62, -1.6]], tall: [[0, 2.2, 14], [0, 1.75, -1.6]] },
   { wide: [[0, 1.8, 6], [0, 1.38, -1.6]], tall: [[0, 1.2, 11.4], [0, 0.5, -1.6]] },
+  { wide: [[0, 1.9, 8.2], [0, 1.45, -1.6]], tall: [[0, 1.3, 13.5], [0, 0.1, -1.6]] },
+  { wide: [[-0.2, 1.8, 6.6], [0.25, 1.4, -1.6]], tall: [[0.3, 1.6, 12.4], [0.3, 0.7, -1.6]] },
   { wide: [[0.1, 1.7, 7.7], [0.1, 1.3, -1.6]], tall: [[0, 2.1, 15.6], [0, 1.35, -1.6]] },
 ]
 
@@ -98,7 +100,7 @@ export async function createStage(host, { siteName, still, onScan }) {
   const robot = makeRobot()
   const grade = makeGrade()
   scene.add(counter.object, robot.object, grade.paper, grade.stamp, ...products.map(({ object }) => object))
-  const things = springs({ counter: 0.98, robotX: 1.7, robotY: 5, robotZ: BACK, robotTurn: 0, paper: 5, stamp: 5, ring: 0, shake: 0 }, { stiffness: 60, damping: 11 })
+  const things = springs({ counter: 0.98, robotX: 1.7, robotY: 5, robotZ: BACK, robotTurn: 0, robotSize: 1, paper: 5, stamp: 5, ring: 0, shake: 0 }, { stiffness: 60, damping: 11 })
   const stamp = springs({ y: 6 }, { stiffness: 260, damping: 24 })
 
   const badges = [
@@ -163,12 +165,23 @@ export async function createStage(host, { siteName, still, onScan }) {
       greetCustomer()
       things.to({ robotY: 6 })
     }
+    if (active === COURSES) {
+      // The assistant robot chooses between the products
+      leave(trainee, -1)
+      things.to({ robotX: 0, robotY: 1.5, robotZ: BACK, robotTurn: 0 })
+    }
+    if (active === TRAINERS) {
+      leave(trainee, -1)
+      place(instructor, -0.35, { mood: 1, open: 0.7, outL: 2.2, fwdR: 0.5, bendR: 0.9 })
+      place(manager, 1.25, { mood: 0.9, turn: -0.2, fwdL: 0.5, bendL: 0.9 }, BACK - 0.5)
+      things.to({ robotY: 6 })
+    }
     if (active === BADGES) {
       crew.forEach((person, i) => place(person, (i - 1) * badgeGap, { mood: 1, open: i === 0 ? 0.8 : 0, outL: 2.2, outR: i === 1 ? 2.2 : 0.3 }))
       things.to({ robotY: 6 })
       badges.forEach((badge, i) => badge.swing.push('angle', i % 2 ? -2.6 : 2.6))
     }
-    things.to({ counter: [BELT, TEST].includes(active) ? 0.98 : -2.4, ring: active === LEARN ? 1 : 0, paper: active === GRADE ? 1.45 : 6.5 })
+    things.to({ counter: [BELT, TEST].includes(active) ? 0.98 : -2.4, ring: [LEARN, COURSES].includes(active) ? 1 : 0, robotSize: active === COURSES ? 1.75 : 1, paper: active === GRADE ? 1.45 : 6.5 })
   }
 
   // mood: 0 = angry, 1 = waiting, 2 = happy
@@ -187,7 +200,7 @@ export async function createStage(host, { siteName, still, onScan }) {
   }
 
   function moveProducts(delta, weights) {
-    const visible = Math.max(weights[BELT], weights[TEST], weights[LEARN])
+    const visible = Math.max(weights[BELT], weights[TEST], weights[LEARN], weights[COURSES])
     const speed = still ? 0 : 0.95 + weights[TEST] * 3.4
     const gap = 2.15
     const loop = gap * products.length
@@ -270,6 +283,11 @@ export async function createStage(host, { siteName, still, onScan }) {
       person.pose.to({ yaw: state.pointerX * 0.25 + (angry ? Math.sin(time * 17) * 0.09 : 0), lookX: state.pointerX * 0.6, waveL: angry ? Math.sin(time * 11) * 0.3 : 0 })
       if (state.mood === 2 && !still && person.pose.y < 0.01 && since % 1.1 < 0.05) person.pose.push('y', 2.2)
     }
+    if (active === COURSES) things.to({ robotTurn: state.pointerX * 0.4 + Math.sin(time * 0.9) * 0.25 })
+    if (active === TRAINERS) {
+      instructor.pose.to({ waveL: wave, yaw: state.pointerX * 0.3, lookX: state.pointerX })
+      manager.pose.to({ yaw: -0.15 + state.pointerX * 0.3, lookX: state.pointerX })
+    }
     if (active === BADGES) crew.forEach((person, i) => person.pose.to({ waveL: wave * (i === 1 ? -1 : 1), waveR: i === 1 ? wave : 0, yaw: state.pointerX * 0.3, lookX: state.pointerX }))
   }
 
@@ -312,6 +330,7 @@ export async function createStage(host, { siteName, still, onScan }) {
     const hover = still ? 0 : Math.sin(time * 2.2) * 0.08
     robot.object.position.set(things.robotX, things.robotY + hover, things.robotZ)
     robot.object.rotation.set(Math.sin(time * 1.6) * 0.05, things.robotTurn, Math.sin(time * 1.3) * 0.07)
+    robot.object.scale.setScalar(things.robotSize)
     robot.wings.forEach((wing, i) => { wing.rotation.z = Math.sin(time * 14) * 0.22 * (i ? 1 : -1) })
     const blink = time % 3.4 < 0.12 ? 0.1 : 1
     robot.eyes.forEach((eye) => { eye.scale.y = blink })

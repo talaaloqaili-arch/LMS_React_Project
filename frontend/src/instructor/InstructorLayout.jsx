@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardCheck, GraduationCap, LayoutDashboard, Menu, Users, X } from 'lucide-react'
+import { BookOpen, ClipboardCheck, GraduationCap, LayoutDashboard, Menu, MessagesSquare, Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { NavLink, Outlet } from 'react-router-dom'
@@ -43,6 +43,9 @@ export default function InstructorLayout() {
           </NavLink>
           <NavLink to="/instructor/grading" className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
             <ClipboardCheck size={19} aria-hidden="true" /> Grading
+          </NavLink>
+          <NavLink to="/instructor/questions" className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
+            <MessagesSquare size={19} aria-hidden="true" /> Questions
           </NavLink>
         </nav>
         <div className="sidebar-user">

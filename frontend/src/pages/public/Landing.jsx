@@ -12,7 +12,9 @@ import { Link } from 'react-router-dom'
 import { playScan } from '../../utils/sounds.js'
 import { SITE_NAME } from '../../utils/constants.js'
 import { useTitle } from '../../utils/hooks.js'
+import { useCourseData } from '../../store/useCourseData'
 import ChapterBar from './landing/ChapterBar'
+import { FeaturedCourses, TopInstructors } from './landing/LandingLists'
 import './landing/landing-story.css'
 import Replies from './landing/Replies'
 import SoundButton from './landing/SoundButton'
@@ -36,6 +38,7 @@ export default function Landing() {
   const [active, setActive] = useState(0)
   const [ready, setReady] = useState(false)
   const [customer, setCustomer] = useState(0)
+  const catalog = useCourseData('/v1/catalog/landing').data?.data
 
   const open = useCallback((index, behavior = still ? 'instant' : 'smooth') => {
     window.scrollTo({ top: index * chapterSize(), behavior })
@@ -133,6 +136,8 @@ export default function Landing() {
                 {id === 'scenario' && (
                   <Replies key={customer} customer={customer} onMood={(mood) => stage.current?.setCustomer(customer, mood)} onNext={nextCustomer} />
                 )}
+                {id === 'courses' && <FeaturedCourses courses={catalog?.featured_courses} />}
+                {id === 'instructors' && <TopInstructors instructors={catalog?.top_instructors} />}
                 {id === 'badge' && (
                   <div className="row">
                     <Link className="btn btn-navy btn-big" to="/register">I want to learn</Link>

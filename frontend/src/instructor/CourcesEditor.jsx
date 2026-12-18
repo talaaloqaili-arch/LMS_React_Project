@@ -1,7 +1,10 @@
 import { ArrowDown, ArrowLeft, ArrowUp, BookOpen, Plus, Save, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { apiErrorMessage, instructorApi, useApiResource } from './instructorApi'
+import { publishCourse, saveCourse } from '../store/coursesSlice'
+import { useCourseData } from '../store/useCourseData'
+import { apiErrorMessage, instructorApi } from './instructorApi'
 
 const emptyCourse = {
   title: '',
@@ -32,7 +35,7 @@ function Field({ label, className = '', as, ...props }) {
 export default function CourseEditor() {
   const { id } = useParams()
   const editing = Boolean(id)
-  const { data, loading, error, reload } = useApiResource(editing ? `/instructor/courses/${id}` : null)
+  const { data, loading, error, reload } = useCourseData(editing ? `/instructor/courses/${id}` : null)
   if (editing && loading) return <section className="page-state" role="status">Loading course…</section>
   if (editing && error) {
     return (
@@ -48,6 +51,7 @@ export default function CourseEditor() {
 }
 
 function EditorContent({ id, data, reload }) {
+  const dispatch = useDispatch()
   const navigate = useNavigate()
   const editing = Boolean(id)
   const [form, setForm] = useState(() => data?.course ? {
@@ -80,10 +84,7 @@ function EditorContent({ id, data, reload }) {
     if (editing) body.append('_method', 'PUT')
 
     try {
-      const { data: saved } = await instructorApi.post(
-        editing ? `/instructor/courses/${id}` : '/instructor/courses',
-        body,
-      )
+      const saved = await dispatch(saveCourse({ id: editing ? id : null, body })).unwrap()
       if (!editing) {
         navigate(`/instructor/courses/${saved.course.id}`, { replace: true })
       } else {
@@ -91,7 +92,7 @@ function EditorContent({ id, data, reload }) {
         reload()
       }
     } catch (requestError) {
-      setActionError(apiErrorMessage(requestError))
+      setActionError(requestError.message)
     } finally {
       setBusy(false)
     }
@@ -101,13 +102,11 @@ function EditorContent({ id, data, reload }) {
     setBusy(true)
     setActionError('')
     try {
-      await instructorApi.patch(`/instructor/courses/${id}/publish`, {
-        is_published: !data.course.is_published,
-      })
+      await dispatch(publishCourse({ id, isPublished: !data.course.is_published })).unwrap()
       setNotice(data.course.is_published ? 'Course unpublished.' : 'Course published.')
       reload()
     } catch (requestError) {
-      setActionError(apiErrorMessage(requestError))
+      setActionError(requestError.message)
     } finally {
       setBusy(false)
     }

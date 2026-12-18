@@ -5,6 +5,7 @@ import { readError } from '../../auth/api'
 import StudentLogout from './StudentLogout'
 import LessonContent from './LessonContent'
 import CourseQuizzes from './quiz/CourseQuizzes'
+import CourseHelp from '../../community/CourseHelp'
 import { finishLesson } from './studentCoursesApi'
 
 export default function Player({ data }) {
@@ -70,6 +71,7 @@ export default function Player({ data }) {
               completed={Boolean(progress.completed_lessons[lesson.id])} saving={saving} saveError={saveError} onFinish={finish}
               next={lessons[index + 1]} onNext={selectLesson} />
             <CourseQuizzes courseId={course.id} />
+            <CourseHelp courseId={course.id} lessonTitle={lesson.title} />
           </div>
         </div>
       ) : (

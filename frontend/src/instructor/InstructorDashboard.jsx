@@ -1,9 +1,11 @@
 import { ArrowRight, BookOpen, Plus, Star, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import ExplainNumbers from '../ai/ExplainNumbers'
+import { useCourseData } from '../store/useCourseData'
 import { useApiResource } from './instructorApi'
 
 export default function InstructorDashboard() {
-  const { data: courses, loading, error, reload } = useApiResource('/instructor/courses')
+  const { data: courses, loading, error, reload } = useCourseData('/instructor/courses')
   const {
     data: insights,
     loading: insightsLoading,
@@ -44,6 +46,8 @@ export default function InstructorDashboard() {
             <article className="stat"><span>Average progress</span><strong>{insightsLoading ? '…' : insights?.learners.average_progress == null ? '—' : `${insights.learners.average_progress}%`}</strong></article>
             <article className="stat"><span>Completion rate</span><strong>{insightsLoading ? '…' : insights?.learners.completion_rate == null ? '—' : `${insights.learners.completion_rate}%`}</strong></article>
           </section>
+
+          <ExplainNumbers />
 
           <section className="panel">
             <div className="panel-head">
