@@ -23,3 +23,11 @@ export async function finishLesson(course, lesson) {
   const response = await client.put(`/v1/courses/${course}/lessons/${lesson}/progress`)
   return response.data.data
 }
+
+export function useCoursePlayer(id) {
+  return useStudentResource(id ? `/v1/courses/${id}/player` : null)
+}
+
+export function useLesson(courseId, lessonId) {
+  return useStudentResource(`/v1/courses/${courseId}/lessons/${lessonId}`)
+}
