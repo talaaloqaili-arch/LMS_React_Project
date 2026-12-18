@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\InstructorAiController;
+use App\Http\Controllers\Api\StudyAiController;
 use App\Http\Middleware\EnsureActiveRole;
 use Illuminate\Support\Facades\Route;
 
@@ -14,3 +15,11 @@ Route::controller(InstructorAiController::class)->middleware(['auth:sanctum', 't
     // The admin has an insights page too
     Route::post('insights/explain', 'insights')->middleware(EnsureActiveRole::class.':instructor,admin');
 });
+
+// AI for the students
+Route::controller(StudyAiController::class)
+    ->middleware(['auth:sanctum', EnsureActiveRole::class.':student', 'throttle:15,1,ai'])
+    ->prefix('v1')->group(function () {
+        Route::post('courses/{course}/assistant', 'assistant')->whereNumber('course');
+        Route::get('me/recommendations', 'recommendations');
+    });
