@@ -2,7 +2,7 @@ import { BookOpen } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import PageState from '../../components/PageState'
 import CatalogCourseCover from './CatalogCourseCover'
-import StudentLogout from './StudentLogout'
+import LearningHeader from './learning/LearningHeader'
 import { useStudentResource } from './studentCoursesApi'
 import './student-courses.css'
 
@@ -35,13 +35,7 @@ export default function MyCourses() {
 
   return (
     <main className="container page">
-      <header className="student-courses-header">
-        <h1>My courses</h1>
-        <div className="row">
-          <Link to="/courses" className="btn btn-primary">Find a course</Link>
-          <StudentLogout />
-        </div>
-      </header>
+      <LearningHeader title="My courses" />
       {loading && <PageState text="Loading your courses" />}
       {error && (
         <div className="page-state">

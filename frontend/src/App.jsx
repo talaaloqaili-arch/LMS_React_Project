@@ -26,6 +26,8 @@ import TakeQuiz from './pages/student/TakeQuiz'
 import QuizHistory from './pages/student/QuizHistory'
 import QuizResult from './pages/student/QuizResult'
 import MyCourses from './pages/student/MyCourses'
+import Progress from './pages/student/Progress'
+import Achievements from './pages/student/Achievements'
 import Payment from './pages/student/Payment'
 import PaymentSuccess from './pages/student/PaymentSuccess'
 import './styles/site.css'
@@ -61,6 +63,8 @@ export default function App() {
         {/* Student pages */}
         <Route element={<RequireRole roles={['student']} />}>
           <Route path="/my-courses" element={<MyCourses />} />
+          <Route path="/progress" element={<Progress />} />
+          <Route path="/achievements" element={<Achievements />} />
           <Route path="/learn/:id" element={<CoursePlayer />} />
           <Route path="/quizzes/:quizId" element={<QuizLayout />}>
             <Route index element={<TakeQuiz />} />
