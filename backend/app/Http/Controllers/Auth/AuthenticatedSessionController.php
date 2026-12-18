@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -17,6 +18,7 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
         $authenticated = $request->user('web');
+        $this->checkLoginPage($authenticated, $request->routeIs('admin.login'));
 
         return DB::transaction(function () use ($authenticated) {
             $user = User::lockForUpdate()->findOrFail($authenticated->id);
@@ -46,6 +48,18 @@ class AuthenticatedSessionController extends Controller
         $request->user()->tokens()->where('name', $token->name)->delete();
 
         return response()->noContent();
+    }
+
+    // Admins use /admin/login, and everybody else uses /login
+    private function checkLoginPage(User $user, bool $isAdminPage): void
+    {
+        if (($user->role === 'admin') === $isAdminPage) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'email' => $isAdminPage ? 'This page is only for admins.' : 'Admins log in from the admin page.',
+        ]);
     }
 
     private function issueTokens(User $user): JsonResponse

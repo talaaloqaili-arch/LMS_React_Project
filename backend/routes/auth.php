@@ -17,6 +17,11 @@ Route::post('/login', [AuthenticatedSessionController::class, 'store'])
     ->middleware([RefreshTokenCookie::class, 'throttle:10,1'])
     ->name('login');
 
+// Admins have their own login page
+Route::post('/admin/login', [AuthenticatedSessionController::class, 'store'])
+    ->middleware([RefreshTokenCookie::class, 'throttle:10,1'])
+    ->name('admin.login');
+
 Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('password.email');
