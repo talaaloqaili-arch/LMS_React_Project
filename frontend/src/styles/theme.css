@@ -1,0 +1,519 @@
+/* The look of the pages after the landing page. It is loaded last, so it changes the older styles
+   without touching the files of the pages.
+   Each page starts with a color band and a 3D picture. utils/scenes.js says which one. */
+
+:is(.app, .floor-admin, .player, .sq-page, .floor-site) {
+  --page: #e8edf5;
+  --peach: #ffd9a0;
+  --crimson: #c81f30;
+  --line: #d9e1ec;
+  --pad: clamp(1.1rem, 2.6vw, 2.5rem);
+  --round: 20px;
+  --big: 850; /* weight of the big titles */
+
+  /* The band */
+  --band: var(--blue);
+  --band-ink: #fff;
+  --scene: url('../assets/scenes/learner.webp');
+
+  /* The admin pages have their own names for the colors */
+  --admin-primary: #d62839;
+  --admin-navy: #182230;
+  --admin-navy-hover: #253349;
+  --admin-background: var(--page);
+  --admin-muted: #566274;
+  --admin-line: #d9e1ec;
+}
+
+/* Learners are blue, instructors are red, admins are green. The catalog has the color of a paper bag. */
+[data-scene='catalog'] { --band: var(--peach) !important; --band-ink: var(--navy) !important; --scene: url('../assets/scenes/catalog.webp') !important; }
+[data-scene='quiz'] { --scene: url('../assets/scenes/quiz.webp') !important; }
+[data-scene='badges'] { --scene: url('../assets/scenes/badges.webp') !important; }
+:is([data-scene='instructor'], [data-scene='products'], [data-scene='crew'], [data-scene='customers']) { --band: var(--crimson) !important; }
+[data-scene='instructor'] { --scene: url('../assets/scenes/instructor.webp') !important; }
+[data-scene='products'] { --scene: url('../assets/scenes/catalog.webp') !important; }
+:is([data-scene='crew'], [data-scene='people']) { --scene: url('../assets/scenes/crew.webp') !important; }
+:is([data-scene='customers'], [data-scene='insights']) { --scene: url('../assets/scenes/customers.webp') !important; }
+:is([data-scene='admin'], [data-scene='people'], [data-scene='insights']) { --band: var(--green, #10b981) !important; --band-ink: #182230 !important; }
+[data-scene='admin'] { --scene: url('../assets/scenes/admin.webp') !important; }
+
+/* ---------- The band at the top of the page ---------- */
+
+.app :is(.page-header, .lr-header, .catalog-page-header, .payment > h1),
+.floor-admin :is(.admin-page-heading, .admin-approvals-header, .admin-report-header),
+.app .course-hero, .app .profile-head, .sq-heading {
+  position: relative;
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  align-content: center;
+  gap: 0.9rem;
+  min-height: 236px;
+  margin: calc(var(--pad) * -1) calc(var(--pad) * -1) var(--pad);
+  padding: 1.75rem min(44%, 500px) 1.75rem var(--pad);
+  background: var(--band);
+  color: var(--band-ink);
+}
+.app :is(.page-header, .lr-header, .catalog-page-header, .payment > h1, .profile-head)::after,
+.floor-admin :is(.admin-page-heading, .admin-approvals-header, .admin-report-header)::after,
+.sq-heading::after {
+  content: '';
+  position: absolute;
+  right: var(--pad);
+  bottom: 0;
+  width: min(36%, 400px);
+  height: 222px;
+  background: var(--scene) right bottom / contain no-repeat;
+  pointer-events: none;
+}
+
+.app :is(.page-header, .lr-header, .catalog-page-header, .course-hero, .profile-head) h1,
+.app .payment > h1, .floor-admin h1, .sq-heading h1 {
+  font-size: clamp(2.3rem, 4.4vw, 4rem);
+  font-weight: var(--big);
+  font-stretch: 75%;
+  font-variation-settings: normal;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.app :is(.page-header, .catalog-page-header, .profile-head) p:not(.tag), .floor-admin .admin-approvals-header p {
+  max-width: 46ch;
+  margin: 0.6rem 0 0;
+  color: inherit;
+  font-size: 1.08rem;
+  line-height: 1.45;
+}
+.app .catalog-page-header p { margin-top: 0; }
+.app .page-header a.row { gap: 0.35rem; margin-bottom: 0.7rem; color: inherit; font-weight: 620; }
+.app .student-courses-header { display: grid; gap: 1.1rem; justify-items: start; margin: 0; }
+
+:is(.app .page-header, .app .lr-header, .app .catalog-page-header, .app .course-hero, .app .profile-head, .floor-admin, .sq-heading) h1 { margin: 0; }
+:is(.app, .floor-admin, .player, .sq-page, .floor-site) :is(h1, h2, h3, .stat strong) { word-spacing: 0.07em; }
+
+/* Buttons on the band: the main one is white, the second one is dark */
+.app :is(.page-header, .lr-header) .btn-primary { background: #fff; color: var(--navy); box-shadow: inset 0 -3px 0 #ccd5e2; }
+.app :is(.page-header, .lr-header) .btn-ghost { background: var(--navy); color: #fff; box-shadow: none; }
+
+/* ---------- The frame: side menu and content ---------- */
+
+.app { grid-template-columns: 244px minmax(0, 1fr); background: var(--page); }
+.floor-admin { background: var(--page); color: var(--navy); }
+.floor-admin.admin-shell { grid-template-columns: 244px minmax(0, 1fr); }
+.app .app-main, .floor-admin .admin-main { width: 100%; max-width: none; padding: var(--pad); }
+.app-main .container { width: 100%; }
+.app-main .page { padding-block: 0; }
+.app-main > .page-state, .app-main .container > .page-state { min-height: 320px; border-radius: var(--round); background: #fff; }
+
+.sidebar, .floor-admin .admin-sidebar { padding: 1.5rem 0.9rem 1rem; background: var(--navy); }
+.sidebar nav, .floor-admin .admin-sidebar nav { gap: 0.3rem; margin-top: 2.2rem; }
+.sidebar nav a, .floor-admin .admin-sidebar nav a { min-height: 50px; padding-inline: 0.9rem; gap: 0.7rem; white-space: nowrap; border-radius: 14px; font-weight: 600; }
+.sidebar nav a.active, .sidebar nav a.active:hover, .floor-admin .admin-sidebar nav a[aria-current='page'] { background: var(--band); color: var(--band-ink); font-weight: 700; }
+.sidebar .logo, .admin-brand { font-size: 1.35rem; font-weight: 820; font-stretch: 85%; }
+.sidebar-guest { display: grid; gap: 0.6rem; margin-top: auto; }
+.admin-account { border-color: #34445d; }
+
+/* ---------- Panels, lists and forms ---------- */
+
+:is(.app, .floor-admin) :is(.panel, .admin-panel), .app .buy-box, .app .payment-box, .sq-card, .sq-state {
+  padding: clamp(1.1rem, 1.8vw, 1.7rem);
+  border: 0;
+  border-radius: var(--round);
+  box-shadow: none;
+}
+:is(.app, .floor-admin, .player, .sq-page) h2 { font-size: 1.45rem; font-weight: 800; font-stretch: 84%; letter-spacing: -0.005em; }
+:is(.app, .floor-admin, .player, .sq-page) h3 { font-weight: 740; }
+.app .panel { margin-bottom: 1.1rem; }
+.app .editor { gap: 0 1.1rem; }
+.floor-admin :is(.admin-dashboard, .admin-applications, .admin-loading-layout) { gap: 1.1rem; }
+.floor-admin .admin-dashboard-columns { gap: 1.1rem; }
+
+.app :is(input:not([type='radio'], [type='checkbox']), textarea, select),
+.floor-admin :is(.admin-user-filters, .admin-date-range) :is(input, select),
+.player .inline-form input, .sq-question textarea, .lr-section select {
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #eef2f8;
+}
+:is(.app, .player, .sq-page, .floor-admin) :is(input, textarea, select):focus { border-color: var(--blue); background: #fff; }
+.app :is(input, textarea, select):disabled { color: var(--text-2); }
+.floor-admin .admin-report-header input { background: #fff; }
+.app .buy-box :is(input, select), .app .filter-selects select { background-color: #fff; }
+
+.btn, .floor-admin .admin-button { border-radius: 12px; }
+.floor-admin .admin-button:not(.admin-button-secondary, .admin-button-danger) { box-shadow: inset 0 -3px 0 #a31626; }
+.app .btn-ghost, .player .btn-ghost, .sq-page .btn-ghost { box-shadow: inset 0 0 0 2px #c9d4e3; }
+.app .my-course .icon-btn.btn-danger { background: var(--error-soft); color: var(--error); }
+.chips button { min-height: 46px; border-radius: 14px; box-shadow: none; font-weight: 640; }
+.chips button:hover { box-shadow: inset 0 0 0 2px var(--navy); }
+
+::file-selector-button { margin-right: 0.7rem; padding: 0.35rem 0.8rem; border: 0; border-radius: 8px; background: var(--navy, #182230); color: #fff; font: inherit; font-size: 0.9rem; }
+
+/* Tables */
+:is(.app .panel thead th, .floor-admin .admin-table thead th) { padding: 0.7rem 0.9rem; border: 0; background: #eef2f8; color: var(--text-2, #566274); font-weight: 640; }
+:is(.app th, .floor-admin .admin-table thead th):first-child { border-radius: 12px 0 0 12px; }
+:is(.app th, .floor-admin .admin-table thead th):last-child { border-radius: 0 12px 12px 0; }
+.app tbody th, .floor-admin .admin-table tbody th { padding: 0.85rem 0.9rem; border-bottom: 1px solid var(--line); border-radius: 0 !important; background: none; color: inherit; font-weight: 640; }
+.app td, .floor-admin .admin-table td { padding: 0.85rem 0.9rem; }
+.app tr:last-child > *, .floor-admin .admin-table tr:last-child > * { border-bottom: 0; }
+:is(.app, .floor-admin) tbody tr:hover > * { background: #f5f8fc; }
+.floor-admin .admin-user-name { color: inherit; font-weight: 680; text-decoration: none; }
+.floor-admin .admin-user-name:hover { text-decoration: underline; }
+
+/* ---------- Numbers: each one is a color block ---------- */
+
+.app .stats, .floor-admin .admin-stats, .lr-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.1rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.floor-admin .admin-stats { margin-bottom: 0; }
+.app .stat, .floor-admin .admin-stat, .lr-overview article {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.4rem;
+  min-height: 142px;
+  padding: 1.15rem 1.25rem;
+  border: 0;
+  border-radius: var(--round);
+  background: var(--tile);
+  color: var(--tile-ink);
+  box-shadow: none;
+}
+:is(.stat, .admin-stat) { --tile: var(--navy); --tile-ink: #fff; }
+:is(.stat, .admin-stat):nth-child(6n + 2) { --tile: var(--blue, #2563eb); }
+:is(.stat, .admin-stat):nth-child(6n + 3) { --tile: var(--peach); --tile-ink: var(--navy); }
+:is(.stat, .admin-stat):nth-child(6n + 4) { --tile: #10b981; --tile-ink: #182230; }
+:is(.stat, .admin-stat):nth-child(6n + 5) { --tile: #fff; --tile-ink: var(--navy); }
+:is(.stat, .admin-stat):nth-child(6n) { --tile: var(--crimson); }
+.app .stat span, .floor-admin .admin-stat :is(dt, small) { color: inherit; font-weight: 600; }
+.floor-admin .admin-stat small { font-weight: 450; line-height: 1.35; }
+.app .stat strong, .floor-admin .admin-stat strong, .lr-overview article b {
+  margin: 0;
+  font-size: clamp(2.4rem, 3.4vw, 3.4rem);
+  font-weight: var(--big);
+  font-stretch: 75%;
+  font-variation-settings: normal;
+  line-height: 0.95;
+}
+
+/* The AI strip over the numbers */
+.explain-numbers { position: relative; align-content: center; margin: 0 0 1.1rem; padding: 1.4rem min(30%, 220px) 1.4rem 1.7rem; border-radius: var(--round); background: var(--navy); color: #fff; overflow: hidden; }
+.explain-numbers > p { max-width: 46ch; font-size: 1.12rem; line-height: 1.4; }
+.floor-admin .explain-numbers { margin: 0; }
+.floor-admin .explain-numbers p { margin: 0; }
+.explain-numbers::after { content: ''; position: absolute; right: 2.2rem; top: 1rem; width: 130px; height: 170px; background: url('../assets/scenes/robot.webp') top / contain no-repeat; }
+.explain-numbers .findings { width: calc(100% + min(30%, 180px)); gap: 0.8rem; }
+.explain-numbers .findings article { position: relative; z-index: 1; border-radius: 16px; background: #fff; color: var(--navy); }
+
+/* ---------- Courses ---------- */
+
+.app .course-grid { grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 1.1rem; }
+.app .course-card { height: 100%; border: 0; border-radius: var(--round); }
+.app .course-info { padding: 1.2rem 1.3rem; }
+.app .course-info :is(h2, h3) { font-size: 1.55rem; font-weight: 820; font-stretch: 80%; line-height: 1.05; }
+.app .shelf-label { padding: 0.8rem 1.3rem; }
+.app .shelf-label .shelf-price { color: var(--peach); }
+.app .shelf-details { font-size: 0.95rem; }
+.app .filters { grid-template-columns: 1fr auto; align-items: center; margin-bottom: 1.1rem; }
+.app .filter-selects select { min-height: 46px; font-weight: 600; }
+
+/* My courses, and the courses of the instructor */
+.app .my-courses { grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 1.1rem; }
+.app .my-course { grid-template-columns: minmax(130px, 38%) minmax(0, 1fr) auto; gap: 1.3rem; height: 100%; min-height: 190px; padding: 0 1.3rem 0 0; border: 0; border-radius: var(--round); overflow: hidden; }
+.app .my-course > div:not(.my-course-cover) { padding-block: 1.2rem; }
+.app .my-course-cover { align-self: stretch; aspect-ratio: auto; border-radius: 0; }
+.app .my-course-cover .cover { height: 100%; }
+.app .my-course :is(h2, h3) { margin: 0.25rem 0 0.6rem; font-size: 1.5rem; font-weight: 820; font-stretch: 80%; line-height: 1.05; }
+.app .my-course h3 a { color: inherit; text-decoration: none; }
+.app .my-course .course-facts { gap: 0.15rem 1rem; font-weight: 560; }
+.app .my-course .progress { height: 12px; }
+.app .student-course-row { grid-template-columns: 40% minmax(0, 1fr); }
+.app .student-course-row > .btn { grid-column: 2; justify-self: start; align-self: start; margin-bottom: 1.2rem; background: var(--navy); color: #fff; box-shadow: none; }
+.app .student-course-row .my-course-cover { grid-row: 1 / 3; }
+.app .student-course-row > div:not(.my-course-cover) { align-self: end; padding-bottom: 0; }
+.app .my-course-cover:has(> svg:not(.cover)) { background: var(--navy); color: #fff; }
+:is(li, article):nth-child(4n + 2) .my-course-cover:has(> svg:not(.cover)), .my-course:nth-child(4n + 2) .my-course-cover:has(> svg:not(.cover)) { background: var(--blue); }
+.my-course:nth-child(4n + 3) .my-course-cover:has(> svg:not(.cover)) { background: var(--crimson); }
+.my-course:nth-child(4n) .my-course-cover:has(> svg:not(.cover)) { background: #0b8a61; }
+
+/* Picked for you */
+.app .picks { position: relative; margin-top: 1.1rem; padding: 1.5rem; border-radius: var(--round); background: var(--peach); }
+.app .picks::after { content: ''; position: absolute; right: 1.6rem; top: -26px; width: 104px; height: 104px; background: url('../assets/scenes/robot.webp') center / contain no-repeat; }
+.app .picks > h2 { margin: 0; }
+.app .picks > h2 svg { color: var(--navy); }
+.app .picks .course-grid { grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); }
+.app .picks li { display: flex; flex-direction: column; }
+.app .picks .pick-reason { margin-bottom: 0.7rem; color: var(--navy); font-weight: 560; }
+.app .picks .course-card { display: grid; grid-template: 1fr auto / minmax(130px, 34%) 1fr; flex: 1; }
+.app .picks .course-cover { grid-row: 1 / 3; aspect-ratio: auto; min-height: 190px; }
+
+/* One course */
+.app .course-page { grid-template-columns: minmax(0, 1fr) 360px; gap: 1.1rem; }
+.app .course-hero { min-height: 300px; margin-right: calc(-360px - 1.1rem - var(--pad)); padding-right: calc(360px + 1.1rem + var(--pad) + 2rem); margin-bottom: 1.1rem; gap: 0.7rem; }
+.app .course-hero .student-course-category { margin: 0; color: inherit; font-size: 1.05rem; font-weight: 640; }
+.app .course-hero .lead { color: inherit; }
+.app .course-facts { gap: 0.5rem; margin-top: 0.5rem; }
+.app .course-hero .course-facts > span, .app .profile-head .course-facts > span { min-height: 42px; padding: 0.3rem 0.95rem; border-radius: 12px; background: var(--navy); color: #fff; font-weight: 600; }
+.app .course-main > section { margin: 0 0 1.1rem; padding: clamp(1.1rem, 1.8vw, 1.7rem); border-radius: var(--round); background: #fff; }
+.app .course-main > section > p { font-size: 1.1rem; }
+.app .syllabus { display: grid; gap: 0.5rem; border: 0; counter-reset: lesson; }
+.app .syllabus li { padding: 0.95rem 1.1rem; border: 0; border-radius: 14px; background: #eef2f8; font-weight: 600; counter-increment: lesson; }
+.app .syllabus li > svg:first-child { display: none; }
+.app .syllabus li::before { content: counter(lesson); min-width: 1.6rem; color: var(--red); font-size: 1.7rem; font-weight: var(--big); font-stretch: 75%; line-height: 1; }
+.app .buy-box { position: sticky; top: var(--pad); z-index: 1; padding: 0; box-shadow: 0 24px 50px rgb(24 34 48 / 0.18); }
+.app .buy-body { padding: 1.5rem; }
+.app .buy-body .shelf-price { font-size: 4rem; font-weight: var(--big); }
+.app .review-form { margin-block: 1rem; padding: 1.4rem; border-radius: 16px; background: var(--peach); }
+.app .review-form textarea { background: #fff; }
+.app .review-form .stars-input button { color: #fff; }
+.app .review-form .stars-input .on { color: var(--red); }
+.app .reviews ul, .app ul.reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0.7rem; margin: 0; }
+.app .reviews li { padding: 1.1rem; border: 0; border-radius: 16px; background: #eef2f8; }
+
+/* The page of an instructor */
+.app .panel.profile-head { grid-template-columns: auto 1fr; align-items: center; gap: 1.6rem; margin-bottom: var(--pad); padding: 1.75rem min(44%, 500px) 1.75rem var(--pad); border-radius: 0; }
+.app .profile-head .stars span { color: inherit; }
+.app .profile-avatar { width: 120px; height: 120px; background: #fff; color: var(--navy); font-size: 2.6rem; font-weight: var(--big); font-stretch: 80%; }
+.app .profile-head .tag { display: none; }
+.app .panel .course-card { background: #eef2f8; }
+
+/* Payment */
+.app .payment { max-width: none; }
+.app .payment-box { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1rem 1.6rem; margin: 0 0 1.1rem; padding: 0; overflow: hidden; }
+.app .payment-box > * { margin-inline: 0 1.6rem; }
+.app .payment-box .my-course-cover { grid-row: 1 / 7; min-height: 420px; margin: 0; }
+.app .payment-box > div:nth-child(2) { margin-top: 1.6rem; }
+.app .payment-box > :last-child { margin-bottom: 1.6rem; }
+.app .payment-box h2 { font-size: 2.1rem; line-height: 1; }
+.app .payment-receipt { width: auto; border-radius: 14px; background: #eef2f8; }
+.app .result { padding: 2rem 1rem; border-radius: var(--round); background: #10b981; }
+
+/* ---------- Progress and badges ---------- */
+
+.lr-overview { grid-template-columns: 1.6fr repeat(3, 1fr); }
+.lr-overview article:nth-child(2) { --tile: #10b981; --tile-ink: #182230; }
+.lr-overview article:nth-child(3) { --tile: var(--peach); --tile-ink: var(--navy); }
+.lr-overview article:nth-child(4) { --tile: var(--crimson); --tile-ink: #fff; }
+.lr-overview article :is(svg, small) { color: inherit !important; }
+.lr-overview article > svg { width: 30px; height: 30px; }
+.lr-overview article h3 { margin: 0; font-size: 1.08rem; }
+.lr-hero { min-height: 190px; border-radius: var(--round); background: var(--navy); }
+.lr-ring { width: 136px; font-size: 2.3rem; font-weight: var(--big); font-stretch: 75%; background: radial-gradient(closest-side, var(--navy) 76%, transparent 78%), conic-gradient(#10b981 var(--percent), #3a4b66 0); }
+.lr-section { margin: 1.6rem 0 0.9rem; }
+.lr-section select { background: #fff; font-weight: 600; }
+.lr-course { grid-template-columns: auto minmax(0, 1fr) 38% 7.5rem; padding: 1.2rem 1.4rem; border: 0; border-radius: var(--round); box-shadow: none; }
+.lr-course h3 { font-size: 1.3rem; font-weight: 800; font-stretch: 84%; }
+.lr-icon { width: 58px; height: 58px; border-radius: 16px; background: var(--blue); color: #fff; }
+.lr-complete .lr-icon { background: #10b981; color: #182230; }
+:is(.lr-track, .lr-badge, .lr-collection) progress { height: 12px; }
+.lr-track b { min-width: 3.4rem; font-size: 1.15rem; white-space: nowrap; }
+.lr-badge { border: 0; border-radius: var(--round); box-shadow: none; }
+.lr-badge.lr-earned { background: var(--peach); }
+.lr-badge.lr-earned p, .lr-badge.lr-earned .lr-badge-bottom, .lr-badge.lr-earned .lr-badge-bottom b { color: var(--navy); }
+.lr-badge h3 { font-size: 1.5rem; font-weight: 820; font-stretch: 80%; }
+.lr-medal { width: 84px; }
+.lr-badges { gap: 1.1rem; }
+/* Three in a row, and the last two share the row */
+@media (min-width: 961px) {
+  .lr-badges { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .lr-badges > li { grid-column: span 2; }
+  .lr-badges > li:nth-child(3n + 1):nth-last-child(2), .lr-badges > li:nth-child(3n + 2):last-child { grid-column: span 3; }
+}
+.lr-rewards h2 { font-size: clamp(2.4rem, 4vw, 3.6rem) !important; font-weight: var(--big) !important; font-stretch: 75% !important; line-height: 1; }
+
+/* ---------- Course player ---------- */
+
+.player { background: var(--page); }
+.player .player-bar { min-height: 72px; }
+.player .player-bar b { font-size: 1.15rem; font-weight: 780; font-stretch: 88%; }
+.player .player-bar .btn-ghost { background: var(--navy-2); color: #fff; box-shadow: none; }
+.player .player-progress { width: min(360px, 34%); }
+.player .player-progress .progress { height: 12px; }
+.player .player-body { grid-template-columns: 290px minmax(0, 1fr); }
+.player .player-list { top: 72px; height: calc(100dvh - 72px); padding: 1.3rem 0.9rem; border: 0; background: #fff; }
+.player .player-list h2 { font-size: 1.3rem; }
+.player .player-list > button { padding: 0.9rem; border-radius: 14px; font-weight: 600; }
+.player .player-list > .on, .player .player-list > .on:hover { background: var(--blue); color: #fff; }
+.player .player-list > .on :is(small, svg) { color: inherit; }
+.player .player-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 430px); gap: 1.1rem; align-items: start; align-content: start; width: 100%; max-width: none; margin: 0; padding: 1.1rem; }
+.player .player-main > :is(.lesson, .page-state) { border-radius: var(--round); background: #fff; overflow: hidden; }
+.player .lesson > * { margin-inline: clamp(1.2rem, 2.6vw, 2.2rem); }
+.player .lesson > h1 { position: relative; display: grid; align-items: center; min-height: 210px; margin: 0 0 1.6rem; padding: 1.5rem 260px 1.5rem clamp(1.2rem, 2.6vw, 2.2rem); background: var(--blue); color: #fff; font-size: clamp(2.2rem, 3.6vw, 3.4rem); font-weight: var(--big); font-stretch: 75%; line-height: 0.95; }
+.player .lesson > h1::after { content: ''; position: absolute; right: 1.5rem; bottom: 0; width: 230px; height: 196px; background: url('../assets/scenes/learner.webp') right bottom / contain no-repeat; }
+.player .student-lesson-reading { max-width: 68ch; font-size: 1.2rem; line-height: 1.7; }
+.player .lesson footer { margin-bottom: 1.5rem; border-top-width: 2px; }
+.player .sq-courses { grid-column: 1; max-width: none; margin: 0; padding: clamp(1.1rem, 1.8vw, 1.7rem); border-radius: var(--round); background: #fff; }
+.player .sq-courses .sq-card { background: #eef2f8; }
+.player .course-help { grid-column: 2; grid-row: 1 / 4; position: sticky; top: calc(72px + 1.1rem); display: flex; flex-direction: column; height: calc(100dvh - 72px - 2.2rem); min-height: 480px; margin: 0; padding: 0.5rem 1.2rem 1.2rem; border-radius: var(--round); background: #fff; }
+.player .course-help .tabs { flex: none; margin-bottom: 0.9rem; }
+.player .course-help .tabs button { flex: 1; justify-content: center; }
+.player .course-help > [role='tabpanel']:not([hidden]) { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; }
+.player .course-help .assistant { flex: 1; height: auto; padding: 0; border: 0; border-radius: 0; }
+.player .chat-start img { animation: float 3.5s ease-in-out infinite alternate; }
+.player .chat-start h3 { margin-top: 0.6rem; font-size: 1.5rem; font-weight: 820; font-stretch: 80%; }
+.player .chat-start .chips button { width: 100%; border-radius: 12px; background: #eef2f8; text-align: left; }
+.player .board .inline-form { flex-wrap: wrap; }
+.player .board .inline-form input { flex: 1 1 100%; }
+.app .board > ul > li { border-color: var(--line); }
+@keyframes float { to { translate: 0 -9px; } }
+
+/* ---------- Quiz ---------- */
+
+.sq-page { --band: var(--blue); --scene: url('../assets/scenes/quiz.webp'); background: var(--page); }
+.sq-page .sq-wrap { width: min(100% - 2 * var(--pad), 1280px); }
+.sq-page .sq-bar .btn-ghost { background: var(--navy-2); color: #fff; box-shadow: none; }
+.sq-page .sq-content { padding-block: 0 3rem; }
+.sq-page .sq-heading { margin: 0 0 1.1rem; padding-left: 0; }
+.sq-page .sq-heading::before { content: ''; position: absolute; z-index: -1; inset: 0 -50vw; background: var(--band); }
+.sq-page .sq-heading::after { right: 0; }
+.sq-page .sq-heading { z-index: 0; background: none; }
+.sq-page { overflow-x: clip; }
+.sq-page .sq-heading .sq-label { color: inherit; }
+.sq-page .sq-label { font-size: 1rem; text-transform: none; letter-spacing: 0; }
+.sq-page .sq-heading .btn-ghost { background: var(--navy); color: #fff; box-shadow: none; }
+.sq-page :is(.sq-question h2, .sq-review h3) { font-size: 1.6rem; font-weight: 800; font-stretch: 84%; line-height: 1.2; }
+.sq-option { padding: 1rem 1.1rem; border: 2px solid transparent; border-radius: 14px; background: #eef2f8; }
+.sq-option span, .sq-progress a { background: #fff; }
+.sq-option:has(:checked) { border-color: var(--blue); }
+.sq-progress progress { height: 12px; }
+.sq-summary { border-radius: var(--round); }
+
+/* ---------- Grading, questions and tests of the instructor ---------- */
+
+.app .grade > .btn, .app .grade .btn-primary { min-width: 160px; }
+.app .grade blockquote { border-radius: 6px 18px 18px 18px; background: var(--peach); font-size: 1.1rem; }
+.app .grade-answer { border-top: 2px solid var(--page); }
+.app .edit-list li { padding: 0.8rem 1rem; margin-bottom: 0.5rem; border: 0; border-radius: 14px; background: #eef2f8; }
+.app .generator { background: var(--navy); color: #fff; }
+.app .generator .muted { color: #c6d0dd; }
+.app .generator :is(input, select) { color: var(--navy); }
+.app .notice { border-radius: var(--round); background: var(--peach); }
+.app .option-edit .on { background: #c9f0e0; }
+.app .questions-course { max-width: none; }
+
+/* ---------- Admin ---------- */
+
+.floor-admin .admin-page-heading .admin-button { margin: 0; border: 0; background: var(--navy); color: #fff; }
+.floor-admin .admin-report-toolbar { margin-bottom: 1.1rem; }
+.floor-admin .admin-report-presets button { min-height: 44px; border: 0; border-radius: 14px; }
+.floor-admin .admin-toolbar-button { border: 0; }
+.floor-admin .admin-bar-track { height: 14px; border-radius: 7px; background: #e4eaf3; }
+.floor-admin :is(.admin-approval-notice, .admin-application-details blockquote) { border-radius: var(--round); background: var(--peach); }
+.floor-admin .admin-status-badge { border-radius: 8px; font-weight: 640; }
+.floor-admin .admin-status-badge:not([class*='admin-status-active'], [class*='admin-status-blocked'], [class*='admin-status-rejected']) { background: var(--peach); color: var(--navy); }
+.floor-admin .admin-sidebar .admin-account-identity span { color: #c6d0dd; }
+.floor-admin .admin-panel[aria-label='Revenue by month']:not(:has(.admin-column-chart)) { display: flex; flex-direction: column; }
+.floor-admin .admin-panel[aria-label='Revenue by month']:not(:has(.admin-column-chart))::after { content: ''; flex: 1; min-height: 180px; max-height: 300px; margin: auto 0; background: url('../assets/scenes/catalog.webp') center / contain no-repeat; }
+.floor-admin .admin-recent-users li { padding-block: 0.85rem; }
+.floor-admin .admin-approvals-empty { padding-block: 2.5rem; }
+.floor-admin .admin-approvals-empty svg { display: none; }
+.floor-admin .admin-approvals-empty::before, .app .app-main :is(section, div).page-state:not([role='status'], [role='alert'])::before {
+  content: '';
+  width: 300px;
+  max-width: 100%;
+  height: 170px;
+  background: url('../assets/scenes/crew.webp') center / contain no-repeat;
+}
+.app .page-state:not([role='status']) > svg { display: none; }
+.floor-admin .admin-insights > section > h2, .floor-admin .admin-insights > div > h2 { margin-bottom: 0.8rem; }
+
+/* ---------- Login and register ---------- */
+
+.floor-site.auth { grid-template-columns: 1fr 1fr; background: var(--blue); }
+.floor-site.auth .auth-side { background: none; }
+.floor-site.auth .hanger { z-index: 1; width: min(310px, 60%); margin-top: 9vh; transform-origin: 50% -9vh; }
+.floor-site.auth .hanger::before { background: var(--navy); }
+.floor-site.auth .hanger-hole { background: var(--blue); }
+.floor-site.auth .auth-side::after { content: ''; position: absolute; inset: auto 6% 0; height: 50%; background: url('../assets/scenes/crew.webp') center bottom / contain no-repeat; }
+.floor-site.auth .auth-form { display: grid; align-content: center; align-self: stretch; width: 100%; min-height: 100dvh; margin: 0; padding: 2.5rem max(2rem, calc(50% - 250px)); border-radius: 40px 0 0 40px; background: #fff; }
+.floor-site.auth .auth-form h1 { margin-top: 2rem; font-size: clamp(2.6rem, 4.6vw, 4rem); font-weight: 850; font-stretch: 75%; line-height: 0.95; }
+.floor-site.auth .auth-form > .muted { margin-top: 0.5rem; font-size: 1.1rem; }
+.floor-site.auth .field :is(input, textarea) { border: 2px solid transparent; border-radius: 12px; background: #eef2f8; min-height: 52px; }
+.floor-site.auth .field :is(input, textarea):focus { border-color: var(--blue); background: #fff; }
+.floor-site.auth .role-choice label { border-color: transparent; border-radius: 16px; background: #eef2f8; }
+.floor-site.auth .role-choice .on { border-color: var(--red); background: #fff0f1; }
+.floor-site.auth.auth-admin { background: #10b981; }
+.floor-site.auth.auth-admin .auth-side { background: none; }
+.floor-site.auth.auth-admin .hanger-hole { background: #10b981; }
+.floor-site.auth.auth-admin .auth-side::after { background-image: url('../assets/scenes/admin.webp'); }
+.floor-site.page-state { background: var(--peach); }
+.floor-site.page-state:not([role='status']) > svg { display: none; }
+.floor-site.page-state::before { content: ''; width: min(420px, 90%); height: 260px; background: url('../assets/scenes/crew.webp') center / contain no-repeat; }
+.floor-site.page-state h1 { max-width: 14ch; font-size: clamp(2.6rem, 5.5vw, 4.6rem); font-weight: 850; font-stretch: 75%; line-height: 0.95; }
+.floor-site.page-state p { color: inherit; font-size: 1.15rem; }
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1240px) {
+  .player .player-main { grid-template-columns: minmax(0, 1fr); }
+  .player .course-help { grid-column: 1; grid-row: auto; position: static; height: 620px; }
+  .lr-overview { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 960px) {
+  .app, .floor-admin.admin-shell { grid-template-columns: minmax(0, 1fr); }
+  .app .course-page, .app .payment-box { grid-template-columns: minmax(0, 1fr); }
+  .app .course-hero { min-height: 0; margin-right: calc(var(--pad) * -1); padding-right: var(--pad); }
+  .app .course-page { display: block; }
+  /* The price and the button stay at the bottom of the screen */
+  .app .buy-box { bottom: 0.6rem; top: auto; box-shadow: 0 10px 40px rgb(24 34 48 / 0.35); }
+  .app .buy-body { grid-template-columns: auto 1fr; align-items: center; padding: 0.8rem 1rem; }
+  .app .buy-body .shelf-price { font-size: 2.2rem; }
+  .app .buy-body [role='alert'] { grid-column: 1 / -1; }
+  .app .payment-box > * { margin-inline: 1.2rem; }
+  .app .payment-box .my-course-cover { grid-row: auto; min-height: 220px; }
+  .player .player-body { grid-template-columns: minmax(0, 1fr); }
+  .player .player-list { position: static; height: auto; max-height: 280px; }
+  .app .sidebar nav { margin-top: 0; }
+  .floor-admin .admin-sidebar nav { margin-top: 0; }
+}
+@media (max-width: 820px) {
+  .floor-site.auth { grid-template-columns: minmax(0, 1fr); }
+  .floor-site.auth .auth-form { min-height: calc(100dvh - 150px); margin-top: 150px; padding: 2rem 1.4rem; align-content: start; border-radius: 30px 30px 0 0; }
+  .floor-site.auth::before { content: ''; position: absolute; top: 0; left: 50%; width: 270px; height: 150px; translate: -50%; background: url('../assets/scenes/crew.webp') center bottom / contain no-repeat; }
+  .floor-site.auth.auth-admin::before { background-image: url('../assets/scenes/admin.webp'); }
+}
+@media (max-width: 640px) {
+  .app :is(.page-header, .lr-header, .catalog-page-header, .payment > h1, .profile-head),
+  .floor-admin :is(.admin-page-heading, .admin-approvals-header, .admin-report-header), .sq-page .sq-heading { min-height: 0; padding: 1.6rem var(--pad) 138px; }
+  .app :is(.page-header, .lr-header, .catalog-page-header, .payment > h1, .profile-head)::after,
+  .floor-admin :is(.admin-page-heading, .admin-approvals-header, .admin-report-header)::after, .sq-page .sq-heading::after { width: 190px; height: 128px; }
+  .sq-page .sq-heading { padding-inline: 0; }
+  .app .panel.profile-head { grid-template-columns: 1fr; gap: 1rem; padding: 1.6rem var(--pad) 150px; }
+  .app .picks .pick-reason { padding-right: 6rem; }
+  .lr-overview article:last-child { grid-column: 1 / -1; }
+  .app .profile-avatar { width: 84px; height: 84px; font-size: 1.9rem; }
+  .app .filters { grid-template-columns: minmax(0, 1fr); }
+  .app .stats, .floor-admin .admin-stats, .lr-overview { grid-template-columns: 1fr 1fr; }
+  .lr-overview .lr-hero { grid-column: 1 / -1; }
+  .app .stat, .floor-admin .admin-stat, .lr-overview article { min-height: 120px; }
+  .app .my-course, .app .student-course-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding: 0; }
+  .app .my-course-cover, .app .student-course-row .my-course-cover { grid-row: auto; height: 150px; }
+  .app .my-course > div:not(.my-course-cover) { padding: 1rem 1.2rem 0; }
+  .app .my-course > .row:last-child { padding: 0.4rem 1.2rem 1rem; }
+  .app .student-course-row > .btn { display: inline-flex; grid-column: 1; margin: 0.6rem 1.2rem 1.2rem; }
+  .app .picks .course-card { display: flex; }
+  .app .picks .course-cover { min-height: 150px; }
+  .lr-course { grid-template-columns: minmax(0, 1fr) auto; }
+  .lr-ring { width: 104px; font-size: 1.8rem; }
+  .explain-numbers { padding: 1.2rem 1.2rem 1.2rem; }
+  .explain-numbers > p { padding-right: 90px; }
+  .explain-numbers::after { right: 1rem; width: 84px; height: 90px; }
+  .explain-numbers .findings { width: 100%; }
+  .player .player-main { padding: 0.8rem; }
+  .player .lesson > h1 { min-height: 0; padding: 1.4rem 1.2rem 130px; }
+  .player .lesson > h1::after { width: 170px; height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { .player .chat-start img { animation: none; } }
+@media print {
+  .floor-admin .admin-report-header { min-height: 0; margin: 0; padding: 0; background: none; color: #000; }
+  .floor-admin .admin-report-header::after { display: none; }
+  .floor-admin .admin-stat { border: 1px solid #999; background: none; color: #000; }
+}
