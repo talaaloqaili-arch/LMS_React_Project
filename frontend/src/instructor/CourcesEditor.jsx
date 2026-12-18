@@ -289,7 +289,9 @@ function EditorContent({ id, data, reload }) {
             </section>
 
             <section className="panel">
-              <div className="panel-head"><h2>Assessments <span className="tag">{quizzes.length}</span></h2></div>
+              <div className="panel-head"><h2>Assessments <span className="tag">{quizzes.length}</span></h2>
+              <Link className="btn btn-ghost" to={`/instructor/courses/${id}/quiz`}><Plus size={16} /> Add test</Link>
+              </div>
               {quizzes.length === 0 ? (
                 <p className="muted">No assessments have been added to this course.</p>
               ) : (
@@ -298,14 +300,19 @@ function EditorContent({ id, data, reload }) {
                     <li key={quiz.id}>
                       <BookOpen aria-hidden="true" />
                       <div><strong>{quiz.title}</strong><small>{quiz.questions_count} questions · {quiz.attempts_count} attempts</small></div>
+                      <Link className="btn btn-ghost" to={`/instructor/courses/${id}/quiz`}><Plus size={16} /> Add test</Link>
+                      <Link className="btn btn-ghost" to={`/instructor/courses/${id}/quiz/${quiz.id}`}>Edit</Link>
+
                     </li>
                   ))}
                 </ul>
               )}
             </section>
+            
           </div>
         )}
       </div>
+      
     </>
   )
 }

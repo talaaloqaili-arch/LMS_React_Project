@@ -15,6 +15,7 @@ import InstructorDashboard from './instructor/InstructorDashboard'
 import InstructorLayout from './instructor/InstructorLayout'
 import Students from './instructor/Students'
 import TeachingCourses from './instructor/TeachingCources'
+import QuizEditor from './instructor/QuizEditor'
 import InstructorProfile from './pages/public/landing/InstructorProfile'
 import { CatalogPage } from './pages/student/CourseList'
 import CourseDetails from './pages/student/CourseDetails'
@@ -23,8 +24,10 @@ import Payment from './pages/student/Payment'
 import PaymentSuccess from './pages/student/PaymentSuccess'
 import './styles/site.css'
 import Grading from './instructor/Grading'
+import PublicLayout from './layouts/PublicLayout'
+import Landing from './pages/public/Landing'
 
-export default function App() {
+export default function App({ initialCatalog }) {
   return (
     // SessionGate brings the user back and protects the admin and instructor pages
     <SessionGate>
@@ -36,8 +39,11 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
         </Route>
         <Route path="/password-reset/:token" element={<ResetPassword />} />
-        <Route path="/waiting" element={<Waiting />} />
-
+        <Route path="/waiting" element={<Waiting />} />  <Route element={<PublicLayout />}>
+   <Route path="/" element={<Landing />} />  </Route> 
+   <Route element={<PublicLayout />}>
+  <Route path="/" element={<Landing />} />
+  </Route> 
         {/* Public pages */}
         <Route path="/courses" element={<CatalogPage />} />
         <Route path="/courses/:id" element={<CourseDetails />} />
@@ -56,6 +62,8 @@ export default function App() {
           <Route path="courses" element={<TeachingCourses />} />
           <Route path="courses/new" element={<CourseEditor />} />
           <Route path="courses/:id" element={<CourseEditor />} />
+          <Route path="courses/:courseId/quiz" element={<QuizEditor key="new" />} />
+          <Route path="courses/:courseId/quiz/:quizId" element={<QuizEditor key="edit" />} />
           <Route path="students" element={<Students />} />
            <Route path="grading" element={<Grading />} /> 
         </Route>
