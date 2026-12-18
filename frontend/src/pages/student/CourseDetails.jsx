@@ -68,10 +68,7 @@ export default function CourseDetails() {
   return (
     <main className="container page course-page student-course-details">
       <div className="course-main">
-        <div className="student-course-details-nav">
-          <Link className="course-area" to="/courses">Courses</Link>
-          <StudentLogout />
-        </div>
+        <header className="course-hero">
         <span className="student-course-category">{course.category.name}</span>
         <h1>{course.title}</h1>
         {summary && summary !== course.description && <p className="lead">{summary}</p>}
@@ -80,6 +77,7 @@ export default function CourseDetails() {
           <span><Clock size={18} aria-hidden="true" /> {minutes} min</span>
           <span className="capital">{course.level}</span>
         </div>
+        </header>
 
         <section>
           <h2>About this course</h2>

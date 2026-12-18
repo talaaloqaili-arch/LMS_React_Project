@@ -35,6 +35,8 @@ import Grading from './instructor/Grading'
 import Questions from './instructor/Questions.jsx'
 import PublicLayout from './layouts/PublicLayout'
 import Landing from './pages/public/Landing'
+import StudentLayout from './layouts/StudentLayout'
+import './styles/theme.css'
 
 export default function App() {
   return (
@@ -57,23 +59,27 @@ export default function App() {
         </Route>
 
         {/* Public pages */}
-        <Route path="/courses" element={<CatalogPage />} />
-        <Route path="/courses/:id" element={<CourseDetails />} />
-        <Route path="/instructors/:id" element={<InstructorProfile />} />
+        <Route element={<StudentLayout />}>
+          <Route path="/courses" element={<CatalogPage />} />
+          <Route path="/courses/:id" element={<CourseDetails />} />
+          <Route path="/instructors/:id" element={<InstructorProfile />} />
+        </Route>
 
         {/* Student pages */}
         <Route element={<RequireRole roles={['student']} />}>
-          <Route path="/my-courses" element={<MyCourses />} />
-          <Route path="/progress" element={<Progress />} />
-          <Route path="/achievements" element={<Achievements />} />
+          <Route element={<StudentLayout />}>
+            <Route path="/my-courses" element={<MyCourses />} />
+            <Route path="/progress" element={<Progress />} />
+            <Route path="/achievements" element={<Achievements />} />
+            <Route path="/payment/:id" element={<Payment />} />
+            <Route path="/payment/success" element={<PaymentSuccess />} />
+          </Route>
           <Route path="/learn/:id" element={<CoursePlayer />} />
           <Route path="/quizzes/:quizId" element={<QuizLayout />}>
             <Route index element={<TakeQuiz />} />
             <Route path="attempts" element={<QuizHistory />} />
             <Route path="attempts/:attemptId" element={<QuizResult />} />
           </Route>
-          <Route path="/payment/:id" element={<Payment />} />
-          <Route path="/payment/success" element={<PaymentSuccess />} />
         </Route>
 
         {/* Instructor pages */}
