@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import ExplainNumbers from '../../ai/ExplainNumbers.jsx'
 import AdminDataState from '../components/AdminDataState.jsx'
 import AdminStats from '../components/AdminStats.jsx'
 import BarList from '../components/BarList.jsx'
@@ -104,6 +105,7 @@ function InsightsContent({ data }) {
 
   return (
     <div className="admin-dashboard admin-insights">
+      <ExplainNumbers />
       <section>
         <h2>Learners</h2>
         <AdminStats items={stats} />
