@@ -32,6 +32,7 @@ import Payment from './pages/student/Payment'
 import PaymentSuccess from './pages/student/PaymentSuccess'
 import './styles/site.css'
 import Grading from './instructor/Grading'
+import Questions from './instructor/Questions'
 import PublicLayout from './layouts/PublicLayout'
 import Landing from './pages/public/Landing'
 
@@ -85,6 +86,7 @@ export default function App() {
           <Route path="courses/:courseId/quiz/:quizId" element={<QuizEditor key="edit" />} />
           <Route path="students" element={<Students />} />
            <Route path="grading" element={<Grading />} /> 
+          <Route path="questions" element={<Questions />} />
         </Route>
 
         {/* Admin pages, with their own store. Any unknown address goes to the home of the user */}

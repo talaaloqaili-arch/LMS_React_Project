@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import PageState from '../../components/PageState'
 import CatalogCourseCover from './CatalogCourseCover'
 import LearningHeader from './learning/LearningHeader'
+import PickedForYou from './PickedForYou'
 import { useStudentResource } from './studentCoursesApi'
 import './student-courses.css'
 
@@ -55,6 +56,7 @@ export default function MyCourses() {
           {courses.map(({ id, course, progress }) => <EnrolledCourse key={id} course={course} progress={progress} />)}
         </ul>
       ))}
+      <PickedForYou />
     </main>
   )
 }
