@@ -19,6 +19,7 @@ require __DIR__.'/ai.php';
 require __DIR__.'/teaching.php';
 require __DIR__.'/payments.php';
 require __DIR__.'/student-learning.php';
+require __DIR__.'/community.php';
 
 Route::get('/user', function (Request $request) {
     return $request->user();
