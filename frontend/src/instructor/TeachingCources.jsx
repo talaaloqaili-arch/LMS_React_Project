@@ -1,10 +1,13 @@
 import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { Link } from 'react-router-dom'
-import { apiErrorMessage, instructorApi, useApiResource } from './instructorApi'
+import { deleteCourse } from '../store/coursesSlice'
+import { useCourseData } from '../store/useCourseData'
 
 export default function TeachingCourses() {
-  const { data: courses, loading, error, reload } = useApiResource('/instructor/courses')
+  const dispatch = useDispatch()
+  const { data: courses, loading, error, reload } = useCourseData('/instructor/courses')
   const [actionError, setActionError] = useState('')
   const [deletingId, setDeletingId] = useState(null)
   const courseList = Array.isArray(courses) ? courses : []
@@ -15,10 +18,10 @@ export default function TeachingCourses() {
     setDeletingId(course.id)
     setActionError('')
     try {
-      await instructorApi.delete(`/instructor/courses/${course.id}`)
+      await dispatch(deleteCourse(course.id)).unwrap()
       reload()
     } catch (requestError) {
-      setActionError(apiErrorMessage(requestError))
+      setActionError(requestError.message)
     } finally {
       setDeletingId(null)
     }
