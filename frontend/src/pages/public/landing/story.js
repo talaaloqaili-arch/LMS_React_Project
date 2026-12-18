@@ -6,6 +6,8 @@ export const CHAPTERS = [
   { id: 'test', name: 'Test', title: ['Now show', 'what you know.'], text: 'Choose the right answer, or write what you would do when the queue is long and the customer is not happy.', color: '#111925', dark: true },
   { id: 'grade', name: 'Grade', title: ['Graded by', 'a person.'], text: 'The AI can suggest points and feedback. Your instructor reads your answer and always decides.', color: '#eef3fb' },
   { id: 'scenario', name: 'Customer', title: ['The customer', 'is waiting.'], color: '#2563eb', dark: true },
+  { id: 'courses', name: 'Popular', title: ['Courses to', 'start today.'], color: '#ffd9a0' },
+  { id: 'instructors', name: 'Trainers', title: ['Meet your', 'instructors.'], color: '#c81f30', dark: true },
   { id: 'badge', name: 'Badge', title: ['Pick up', 'your badge.'], text: 'Learn a shift, teach one, or run the whole floor.', color: '#10b981' },
 ]
 

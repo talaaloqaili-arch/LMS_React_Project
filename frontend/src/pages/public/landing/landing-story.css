@@ -26,7 +26,7 @@
 .line:last-child { color: var(--red); font-style: italic; }
 .story-dark .line:last-child { color: #ff6b79; }
 .on-scenario .line:last-child { color: #fff; }
-.on-badge .line:last-child { color: #fff; }
+.on-badge .line:last-child, .on-instructors .line:last-child { color: #fff; }
 .chapter.on .line > span { translate: 0; rotate: 0deg; transition: translate 0.75s 0.12s cubic-bezier(0.16, 1, 0.3, 1), rotate 0.75s 0.12s cubic-bezier(0.16, 1, 0.3, 1); }
 .chapter.on .line:last-child > span { transition-delay: 0.22s; }
 .chapter-more { opacity: 0; translate: 0 14px; transition: opacity 0.25s, translate 0.25s; }
@@ -47,36 +47,49 @@
 .story-replies > .bad, .story-replies > .bad:hover { background: #fff; color: var(--error); }
 .reply-note { display: grid; justify-items: start; align-content: start; gap: 0.8rem; min-height: 7.8rem; padding-top: 0.4rem; }
 .story :focus-visible { outline-color: currentColor; }
-.bubble { position: absolute; top: 0; left: 0; z-index: 1; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; pointer-events: none; }
-.bubble.on { opacity: 1; visibility: visible; transition-delay: 0.5s; }
-.bubble p { position: absolute; left: 0; bottom: 0.4rem; width: max-content; max-width: min(330px, 80vw); padding: 0.95rem 1.3rem; border-radius: 22px; background: #fff; color: var(--navy); font-size: 1.15rem; font-weight: 680; line-height: 1.3; text-align: center; translate: -50%; animation: bubble-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.bubble p::after { content: ''; position: absolute; left: 50%; bottom: -13px; border: solid transparent; border-width: 15px 12px 0; border-top-color: #fff; translate: -50%; }
+.story .bubble { position: absolute; top: 0; left: 0; z-index: 1; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; pointer-events: none; }
+.story .bubble.on { opacity: 1; visibility: visible; transition-delay: 0.5s; }
+.story .bubble p { position: absolute; left: 0; bottom: 0.4rem; width: max-content; max-width: min(330px, 80vw); padding: 0.95rem 1.3rem; border-radius: 22px; background: #fff; color: var(--navy); font-size: 1.15rem; font-weight: 680; line-height: 1.3; text-align: center; translate: -50%; animation: bubble-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.story .bubble p::after { content: ''; position: absolute; left: 50%; bottom: -13px; border: solid transparent; border-width: 15px 12px 0; border-top-color: #fff; translate: -50%; }
 @keyframes bubble-pop { from { opacity: 0; scale: 0.6; } }
 
+/* The lists of courses and instructors */
+.story-list { display: grid; gap: 0.55rem; max-width: 520px; margin-top: 1.5rem; }
+.chapter.on .story-list a { pointer-events: auto; }
+.story-list a { display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem 1.1rem; border-radius: 14px; background: #fff; color: var(--navy); text-decoration: none; transition: translate 0.2s; }
+.story-list a:hover { translate: 6px 0; }
+.story-list a > span:not(.story-initials) { display: grid; flex: 1; min-width: 0; }
+.story-list b { font-size: 1.1rem; font-weight: 720; line-height: 1.25; }
+.story-list small { color: var(--text-2); }
+.story-list strong { font-size: 1.25rem; font-weight: 820; font-stretch: 78%; }
+.story-initials { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; }
+.story-list .story-list-all { justify-self: start; padding: 0.4rem 0; background: none; color: inherit; font-weight: 680; text-decoration: underline; }
+
 /* Links of the chapters, beside the logo */
-.chapter-links { position: absolute; top: 1.4rem; left: calc(clamp(1.25rem, 3.4vw, 3.5rem) + 200px); z-index: 21; display: flex; align-items: center; gap: clamp(0.9rem, 1.7vw, 1.7rem); height: 44px; }
+.chapter-links { position: absolute; top: 1.4rem; left: calc(clamp(1.25rem, 3.4vw, 3.5rem) + 200px); z-index: 21; display: flex; align-items: center; gap: clamp(0.8rem, 1.5vw, 1.6rem); height: 44px; }
 .chapter-links a { position: relative; padding-block: 0.4rem; color: inherit; font-weight: 640; text-decoration: none; opacity: 0.72; transition: opacity 0.2s; }
 .chapter-links a::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; border-radius: 3px; background: var(--red); scale: 0 1; transform-origin: 0 50%; transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 .chapter-links a:hover, .chapter-links [aria-current] { opacity: 1; }
 .chapter-links [aria-current]::after { scale: 1; }
-.on-scenario .chapter-links a::after, .on-badge .chapter-links a::after { background: #fff; }
+.on-scenario .chapter-links a::after, .on-instructors .chapter-links a::after, .on-badge .chapter-links a::after { background: #fff; }
 .story .sound-btn { position: absolute; left: auto; right: clamp(1.25rem, 3.4vw, 3.5rem); bottom: 1.3rem; }
 
 /* Small screens have no place for the links, so the visitor scrolls */
-@media (max-width: 1120px) { .chapter-links { display: none; } }
+@media (max-width: 1200px) { .chapter-links { display: none; } }
 @media (max-width: 1000px), (max-aspect-ratio: 95/100) {
   .chapter { inset: 0 1.25rem; justify-content: flex-start; width: auto; padding-block: 5.2rem 6rem; }
   .chapter :is(h1, h2) { font-size: clamp(2.6rem, min(13.4vw, 9vh), 6rem); }
   .chapter-more > p { max-width: 42ch; margin: 0.8rem 0 1rem; font-size: 1.02rem; }
   .story-header { padding-block: 1rem; }
   /* The replies are under the customer */
-  .chapter-scenario .chapter-more { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; }
-  .chapter-scenario { padding-bottom: 5rem; }
+  .chapter:is(.chapter-scenario, .chapter-courses, .chapter-instructors) .chapter-more { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; }
+  .chapter:is(.chapter-scenario, .chapter-courses, .chapter-instructors) { padding-bottom: 5rem; }
+  .story-list { max-width: none; }
   .story-replies { gap: 0.4rem; max-width: none; }
   .story-replies > button { background: #4a7df0; }
   .reply-note { width: 100%; padding: 0.6rem 0.9rem; border-radius: 16px; background: #1d51c9; }
   .story-replies > button { padding: 0.6rem 0.9rem; font-size: 0.95rem; }
   .reply-note { min-height: 6.6rem; font-size: 0.95rem; gap: 0.5rem; }
-  .bubble p { font-size: 1rem; max-width: 250px; padding: 0.7rem 1rem; }
+  .story .bubble p { font-size: 1rem; max-width: 250px; padding: 0.7rem 1rem; }
 }
 @media (max-width: 480px) { .story-header nav > a[href='/courses'] { display: none; } .story-header .btn { padding-inline: 0.8rem; } .story-header .logo { font-size: 1.05rem; } }
