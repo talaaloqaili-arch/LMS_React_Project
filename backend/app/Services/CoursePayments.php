@@ -70,7 +70,7 @@ class CoursePayments
 
             $session = $stripe->checkout->sessions->create([
                 'mode' => 'payment',
-                'payment_method_types' => ['card'],
+                'allowed_payment_method_types' => ['card'],
                 'adaptive_pricing' => ['enabled' => false],
                 'success_url' => $frontend.'/payment/success?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => $frontend.'/payment/'.$course->id.'?canceled=1',
