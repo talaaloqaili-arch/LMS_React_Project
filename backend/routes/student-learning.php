@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\StudentLearningController;
+use App\Http\Controllers\StudentQuizController;
 use App\Http\Middleware\EnsureActiveRole;
 use Illuminate\Support\Facades\Route;
 
@@ -16,3 +17,12 @@ Route::prefix('v1')->controller(StudentLearningController::class)->group(functio
         Route::put('/courses/{course}/lessons/{lesson}/progress', 'complete')->whereNumber(['course', 'lesson']);
     });
 });
+
+Route::prefix('v1')->middleware(['auth:sanctum', EnsureActiveRole::class.':student'])
+    ->controller(StudentQuizController::class)->group(function (): void {
+        Route::get('courses/{course}/quizzes', 'index')->whereNumber('course');
+        Route::get('quizzes/{quiz}', 'show')->whereNumber('quiz');
+        Route::post('quizzes/{quiz}/submit', 'submit')->whereNumber('quiz');
+        Route::get('quizzes/{quiz}/attempts', 'history')->whereNumber('quiz');
+        Route::get('attempts/{attempt}', 'result')->whereNumber('attempt');
+    });
