@@ -150,7 +150,7 @@ export default function AdminUsers() {
 
   return (
     <>
-      <h1>Users</h1>
+      <header className="admin-page-heading"><h1>Users</h1></header>
       <section className="admin-panel" aria-label="Manage users">
         <div className="admin-user-filters">
           <input ref={searchInput} type="search" aria-label="Search by name or email" placeholder="Search by name or email" maxLength={100} value={search} onChange={(event) => setSearch(event.target.value)} />

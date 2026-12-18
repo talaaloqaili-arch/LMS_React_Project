@@ -22,6 +22,7 @@ export default function ExplainNumbers() {
 
   return (
     <div className="explain-numbers">
+      <p>Not sure what the numbers say? The assistant reads them and tells you what to do next.</p>
       <button className="btn btn-blue" type="button" onClick={explain} disabled={busy}>
         <Sparkles size={18} aria-hidden="true" /> {busy ? 'Reading the numbers…' : 'Explain these numbers with AI'}
       </button>

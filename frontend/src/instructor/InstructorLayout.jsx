@@ -1,21 +1,22 @@
-import { BookOpen, ClipboardCheck, GraduationCap, LayoutDashboard, Menu, MessagesSquare, Users, X } from 'lucide-react'
+import { BookOpen, ClipboardCheck, LayoutDashboard, Menu, MessagesSquare, Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import LogoutButton from '../auth/LogoutButton'
+import Logo from '../components/Logo'
+import { sceneOf } from '../utils/scenes'
 
 export default function InstructorLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const user = useSelector((state) => state.auth.user)
+  const { pathname } = useLocation()
 
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <div className="app">
+    <div className="app" data-scene={sceneOf(pathname)}>
       <header className="app-mobile-bar">
-        <NavLink className="logo logo-light" to="/instructor" onClick={closeMenu}>
-          <GraduationCap size={24} aria-hidden="true" /> Floor Ready
-        </NavLink>
+        <Logo light />
         <button
           className="icon-btn menu-btn"
           type="button"
@@ -28,9 +29,7 @@ export default function InstructorLayout() {
         </button>
       </header>
       <aside id="instructor-sidebar" className={`sidebar${menuOpen ? ' open' : ''}`}>
-        <NavLink className="logo logo-light" to="/instructor" onClick={closeMenu}>
-          <GraduationCap size={24} aria-hidden="true" /> Floor Ready
-        </NavLink>
+        <Logo light />
         <nav aria-label="Instructor navigation">
           <NavLink to="/instructor" end className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
             <LayoutDashboard size={19} aria-hidden="true" /> Dashboard
