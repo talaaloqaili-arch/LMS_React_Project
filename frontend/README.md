@@ -2,14 +2,14 @@
 
 ## Local development
 
-The Vite development server proxies `/api` requests to `http://127.0.0.1:8003`
+The Vite development server proxies `/api` requests to `http://127.0.0.1:8000`
 by default. Start the Laravel backend from `backend/` in PowerShell:
 
 ```powershell
 $env:DB_CONNECTION = 'mysql'
 $env:SESSION_DRIVER = 'file'
 $env:CACHE_STORE = 'file'
-php artisan serve --host 127.0.0.1 --port 8003
+php artisan serve --host 127.0.0.1 --port 8000
 ```
 
 Then start the frontend from `frontend/`:

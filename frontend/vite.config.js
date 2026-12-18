@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': env.BACKEND_URL || 'http://127.0.0.1:8003',
+      '/api': env.BACKEND_URL || 'http://127.0.0.1:8000',
     },
   },
 })
