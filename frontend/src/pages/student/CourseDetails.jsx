@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { readError } from '../../auth/api'
 import PageState from '../../components/PageState'
 import CatalogCourseCover from './CatalogCourseCover'
+import StudentLogout from './StudentLogout'
 import { coursePrice, joinFreeCourse, useStudentResource } from './studentCoursesApi'
 import './student-courses.css'
 
@@ -56,6 +57,7 @@ export default function CourseDetails() {
       {error && <p role="alert">{error}</p>}
       {validId && <button className="btn btn-ghost" type="button" onClick={reload}>Try again</button>}
       <Link to="/courses">Back to courses</Link>
+      <StudentLogout />
     </main>
   )
 
@@ -65,7 +67,10 @@ export default function CourseDetails() {
   return (
     <main className="container page course-page student-course-details">
       <div className="course-main">
-        <Link className="course-area" to="/courses">Courses</Link>
+        <div className="student-course-details-nav">
+          <Link className="course-area" to="/courses">Courses</Link>
+          <StudentLogout />
+        </div>
         <span className="student-course-category">{course.category.name}</span>
         <h1>{course.title}</h1>
         {summary && summary !== course.description && <p className="lead">{summary}</p>}

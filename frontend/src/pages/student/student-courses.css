@@ -24,3 +24,12 @@
 @media (max-width: 480px) {
   .student-course-details .syllabus li { gap: .5rem; }
 }
+
+.student-course-details-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: .75rem;
+  margin-bottom: .5rem;
+}

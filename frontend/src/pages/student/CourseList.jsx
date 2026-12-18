@@ -4,6 +4,7 @@ import PageState from '../../components/PageState'
 import { coursePrice, useStudentResource } from './studentCoursesApi'
 import { emptyFilters, loadCatalog, loadCategories } from './catalogApi'
 import CatalogCourseCover from './CatalogCourseCover'
+import StudentLogout from './StudentLogout'
 import './course-list.css'
 
 function CourseCard({ course }) {
@@ -74,7 +75,10 @@ function CourseList({ initialCatalog }) {
     <main className="container page course-catalog">
       <header className="catalog-page-header">
         <h1>Find your next course</h1>
-        <Link className="btn btn-ghost" to="/my-courses">My courses</Link>
+        <div className="row">
+          <Link className="btn btn-ghost" to="/my-courses">My courses</Link>
+          <StudentLogout />
+        </div>
       </header>
       <fieldset className="filters" aria-label="Course filters" disabled={loading}>
         <div className="chips" role="group" aria-label="Training area">
