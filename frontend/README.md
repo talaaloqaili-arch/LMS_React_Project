@@ -1,5 +1,25 @@
 # React + Vite
 
+## Local development
+
+The Vite development server proxies `/api` requests to `http://127.0.0.1:8003`
+by default. Start the Laravel backend from `backend/` in PowerShell:
+
+```powershell
+$env:DB_CONNECTION = 'mysql'
+$env:SESSION_DRIVER = 'file'
+$env:CACHE_STORE = 'file'
+php artisan serve --host 127.0.0.1 --port 8003
+```
+
+Then start the frontend from `frontend/`:
+
+```powershell
+npm run dev -- --host 127.0.0.1 --port 5174
+```
+
+Set `BACKEND_URL` before starting Vite if the backend uses another address.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

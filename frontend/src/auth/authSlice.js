@@ -26,7 +26,11 @@ export const resetPassword = createRequest('auth/resetPassword', (form) => post(
 
 const openSession = (state, { payload }) => {
   state.ready = true
-  if (!payload) return
+  if (!payload) {
+    state.token = null
+    state.user = null
+    return
+  }
   state.token = payload.access_token
   state.user = payload.user
 }

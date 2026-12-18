@@ -1,6 +1,5 @@
 import { BookOpen, Star, Users } from 'lucide-react'
 import { useParams } from 'react-router-dom'
-import LogoutButton from '../../../auth/LogoutButton.jsx'
 import { useApiResource } from '../../../instructor/instructorApi'
 
 function initials(name = '') {
@@ -44,7 +43,6 @@ export default function InstructorProfile() {
             <span className="stars"><Star size={16} fill="currentColor" /> <span>{instructor.rating ?? 'New'} {instructor.reviews_count > 0 && `(${instructor.reviews_count})`}</span></span>
           </div>
           {instructor.bio && <p>{instructor.bio}</p>}
-          <LogoutButton className="btn btn-ghost">Log out</LogoutButton>
         </div>
       </section>
 

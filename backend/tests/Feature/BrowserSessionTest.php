@@ -41,7 +41,7 @@ class BrowserSessionTest extends TestCase
         $new = $this->refresh($old)->assertOk()->assertJsonMissingPath('refresh_token')->getCookie('refresh_token', false)->getValue();
 
         $this->assertNotSame($old, $new);
-        $this->refresh($old)->assertUnauthorized();
+        $this->refresh($old)->assertNoContent()->assertCookieExpired('refresh_token');
         $this->refresh($new)->assertOk();
     }
 
