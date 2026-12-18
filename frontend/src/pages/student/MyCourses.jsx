@@ -2,6 +2,7 @@ import { BookOpen } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import PageState from '../../components/PageState'
 import CatalogCourseCover from './CatalogCourseCover'
+import StudentLogout from './StudentLogout'
 import { useStudentResource } from './studentCoursesApi'
 import './student-courses.css'
 
@@ -11,7 +12,7 @@ function EnrolledCourse({ course, progress }) {
 
   return (
     <li>
-      <Link className="my-course student-course-row" to={`/courses/${course.id}`}>
+      <Link className="my-course student-course-row" to={`/learn/${course.id}`}>
         <div className="my-course-cover"><CatalogCourseCover course={course} /></div>
         <div>
           <span className="course-area">{course.category.name}</span>
@@ -22,7 +23,7 @@ function EnrolledCourse({ course, progress }) {
           </div>
           <small>{progressText}</small>
         </div>
-        <span className="btn btn-ghost">View course</span>
+        <span className="btn btn-ghost">{percent === 100 ? 'Review' : percent === 0 ? 'Start' : 'Continue'}</span>
       </Link>
     </li>
   )
@@ -36,7 +37,10 @@ export default function MyCourses() {
     <main className="container page">
       <header className="student-courses-header">
         <h1>My courses</h1>
-        <Link to="/courses" className="btn btn-primary">Find a course</Link>
+        <div className="row">
+          <Link to="/courses" className="btn btn-primary">Find a course</Link>
+          <StudentLogout />
+        </div>
       </header>
       {loading && <PageState text="Loading your courses" />}
       {error && (

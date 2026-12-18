@@ -20,7 +20,10 @@ import QuizEditor from './instructor/QuizEditor'
 import InstructorProfile from './pages/public/landing/InstructorProfile'
 import { CatalogPage } from './pages/student/CourseList'
 import CourseDetails from './pages/student/CourseDetails'
+import CoursePlayer from './pages/student/CoursePlayer'
 import MyCourses from './pages/student/MyCourses'
+import Payment from './pages/student/Payment'
+import PaymentSuccess from './pages/student/PaymentSuccess'
 import './styles/site.css'
 import Grading from './instructor/Grading'
 import PublicLayout from './layouts/PublicLayout'
@@ -54,6 +57,9 @@ export default function App() {
         {/* Student pages */}
         <Route element={<RequireRole roles={['student']} />}>
           <Route path="/my-courses" element={<MyCourses />} />
+          <Route path="/learn/:id" element={<CoursePlayer />} />
+          <Route path="/payment/:id" element={<Payment />} />
+          <Route path="/payment/success" element={<PaymentSuccess />} />
         </Route>
 
         {/* Instructor pages */}

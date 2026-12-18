@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { readError } from '../../auth/api'
 import PageState from '../../components/PageState'
 import CatalogCourseCover from './CatalogCourseCover'
+import StudentLogout from './StudentLogout'
 import { coursePrice, joinFreeCourse, useStudentResource } from './studentCoursesApi'
 import './student-courses.css'
 
@@ -25,8 +26,10 @@ function CourseAction({ course, isEnrolled, signedIn, canEnroll }) {
     }
   }
 
-  if (joined) return <Link className="btn btn-primary btn-big" to="/my-courses">Go to My courses</Link>
-  if (course.price_minor > 0) return <p className="muted">Paid enrollment is not available yet.</p>
+  if (joined) return <Link className="btn btn-primary btn-big" to={`/learn/${course.id}`}>Open course</Link>
+  if (course.price_minor > 0 && (!signedIn || canEnroll)) {
+    return <Link className="btn btn-primary btn-big" to={`/payment/${course.id}`}>Buy this course</Link>
+  }
   if (!signedIn) {
     return <Link className="btn btn-primary btn-big" to="/login" state={{ from: `/courses/${course.id}` }}>Log in to join</Link>
   }
@@ -54,6 +57,7 @@ export default function CourseDetails() {
       {error && <p role="alert">{error}</p>}
       {validId && <button className="btn btn-ghost" type="button" onClick={reload}>Try again</button>}
       <Link to="/courses">Back to courses</Link>
+      <StudentLogout />
     </main>
   )
 
@@ -63,7 +67,10 @@ export default function CourseDetails() {
   return (
     <main className="container page course-page student-course-details">
       <div className="course-main">
-        <Link className="course-area" to="/courses">Courses</Link>
+        <div className="student-course-details-nav">
+          <Link className="course-area" to="/courses">Courses</Link>
+          <StudentLogout />
+        </div>
         <span className="student-course-category">{course.category.name}</span>
         <h1>{course.title}</h1>
         {summary && summary !== course.description && <p className="lead">{summary}</p>}
