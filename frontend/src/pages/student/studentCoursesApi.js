@@ -18,3 +18,8 @@ export function coursePrice(course) {
   return new Intl.NumberFormat('en', { style: 'currency', currency: course.currency })
     .format(course.price_minor / 100)
 }
+
+export async function finishLesson(course, lesson) {
+  const response = await client.put(`/v1/courses/${course}/lessons/${lesson}/progress`)
+  return response.data.data
+}

@@ -33,3 +33,21 @@
   column-gap: .75rem;
   margin-bottom: .5rem;
 }
+
+.student-player .player-bar { flex-wrap: wrap; }
+.student-player .player-bar > div:nth-child(2) { min-width: min(11rem, 45%); }
+.student-player .player-main { padding-top: 1.5rem; }
+.student-lesson-reading { white-space: pre-wrap; overflow-wrap: anywhere; }
+.student-lesson-video { margin-block: 1rem; }
+.student-lesson-video > :is(video, iframe) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 10px;
+  background: var(--navy);
+}
+
+@media (max-width: 480px) {
+  .student-player .player-progress { order: 2; width: 100%; }
+}

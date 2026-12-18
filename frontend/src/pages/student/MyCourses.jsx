@@ -12,7 +12,7 @@ function EnrolledCourse({ course, progress }) {
 
   return (
     <li>
-      <Link className="my-course student-course-row" to={`/courses/${course.id}`}>
+      <Link className="my-course student-course-row" to={`/learn/${course.id}`}>
         <div className="my-course-cover"><CatalogCourseCover course={course} /></div>
         <div>
           <span className="course-area">{course.category.name}</span>
@@ -23,7 +23,7 @@ function EnrolledCourse({ course, progress }) {
           </div>
           <small>{progressText}</small>
         </div>
-        <span className="btn btn-ghost">View course</span>
+        <span className="btn btn-ghost">{percent === 100 ? 'Review' : percent === 0 ? 'Start' : 'Continue'}</span>
       </Link>
     </li>
   )

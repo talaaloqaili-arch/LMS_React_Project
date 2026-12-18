@@ -1,134 +1,153 @@
-import { ArrowLeft, BookOpenText, Check, CircleCheckBig, CirclePlay, ClipboardCheck, MessagesSquare, NotebookText, Sparkles } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
-import PageState, { Empty } from '../../components/PageState'
-import ProgressBar from '../../components/ProgressBar'
-import RichText from '../../components/RichText'
-import VideoPlayer from '../../components/VideoPlayer'
-import { chatCleared } from '../../store/communitySlice'
-import { completeLesson, loadPlayer } from '../../store/learningSlice'
-import { homeOf } from '../../utils/constants'
-import { useAction, useLoad, useTitle } from '../../utils/hooks'
-import Assistant from './Assistant'
-import Board from './Board'
+import { ArrowLeft, BookOpenText, CircleCheckBig, CirclePlay } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { readError } from '../../auth/api'
+import PageState from '../../components/PageState'
+import { lessonEmbedUrl } from './lessonMedia'
+import StudentLogout from './StudentLogout'
+import { finishLesson, useStudentResource } from './studentCoursesApi'
+import './student-courses.css'
 
-export default function CoursePlayer() {
-  const { id } = useParams()
-  const load = useLoad(loadPlayer, (state) => state.learning.player, id)
-  useTitle(load.data?.course.title)
-  return <PageState {...load}>{(data) => <Player key={id} data={data} />}</PageState>
-}
+function LessonVideo({ url, title }) {
+  if (!url) return <p className="muted">No video is available for this lesson.</p>
 
-function Player({ data }) {
-  const { course, lessons, quizzes, completed_lessons: done, is_enrolled: isEnrolled } = data
-  const user = useSelector((state) => state.auth.user)
-  const dispatch = useDispatch()
-  const { run, busy } = useAction()
-  const [params, setParams] = useSearchParams()
-  const [tab, setTab] = useState('lesson')
-
-  // Open the lesson from the link, or the first one that is not finished
-  const asked = lessons.find((l) => l.id === Number(params.get('lesson')))
-  const [firstOpen] = useState(() => lessons.find((l) => !done.includes(l.id)) || lessons[0])
-  const lesson = asked || firstOpen
-  const index = lessons.indexOf(lesson)
-  const next = lessons[index + 1]
-
-  useEffect(() => () => dispatch(chatCleared()), [dispatch])
-
-  const open = (id) => {
-    setParams({ lesson: id }, { replace: true })
-    setTab('lesson')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const finish = async () => {
-    const isNew = !done.includes(lesson.id)
-    if (isNew && !(await run(completeLesson(lesson.id), 'Lesson finished, +10 points'))) return
-    if (next) open(next.id)
-  }
-
-  const isDone = lesson && done.includes(lesson.id)
-
+  const embed = lessonEmbedUrl(url)
   return (
-    <div className="player">
-      <header className="player-bar">
-        <Link to={homeOf(user)} className="icon-btn" aria-label="Back"><ArrowLeft /></Link>
-        <div><b>{course.title}</b><span>{course.instructor.name}</span></div>
-        {isEnrolled && (
-          <div className="player-progress">
-            <ProgressBar value={data.progress} label="Course progress" />
-            <span>{data.progress}%</span>
-          </div>
-        )}
-      </header>
-
-      <div className="player-body">
-        <nav className="player-list" aria-label="Course content">
-          <h2>Lessons</h2>
-          {lessons.map((item) => (
-            <button key={item.id} className={item === lesson ? 'on' : ''} onClick={() => open(item.id)}>
-              {done.includes(item.id) ? <CircleCheckBig size={20} className="green" /> : item.type === 'video' ? <CirclePlay size={20} /> : <BookOpenText size={20} />}
-              <span>{item.title}<small>{item.minutes} min</small></span>
-            </button>
-          ))}
-          {quizzes.length > 0 && <h2>Practical tests</h2>}
-          {quizzes.map((quiz) => <QuizLink key={quiz.id} quiz={quiz} isEnrolled={isEnrolled} />)}
-        </nav>
-
-        <div className="player-main">
-          <div className="tabs" role="tablist">
-            {[['lesson', 'Lesson', NotebookText], ['board', 'Q&A board', MessagesSquare], ['assistant', 'Study assistant', Sparkles]].map(([key, label, Icon]) => (
-              <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>
-                <Icon size={18} /> {label}
-                {tab === key && <motion.i layoutId="tab-line" />}
-              </button>
-            ))}
-          </div>
-
-          {tab === 'board' && <Board courseId={course.id} />}
-          {tab === 'assistant' && <Assistant courseId={course.id} lesson={lesson} />}
-          {tab === 'lesson' && !lesson && <Empty icon={BookOpenText} title="This course has no lessons yet" />}
-          {tab === 'lesson' && lesson && (
-            <AnimatePresence mode="wait">
-              <motion.article key={lesson.id} className="lesson" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.18 }}>
-                <h1>{lesson.title}</h1>
-                {lesson.type === 'video' && <VideoPlayer url={lesson.video_url} title={lesson.title} onEnded={() => isEnrolled && !isDone && run(completeLesson(lesson.id), 'Lesson finished, +10 points')} />}
-                <RichText text={lesson.content} />
-                {isEnrolled && (
-                  <footer>
-                    {isDone && <span className="done-note"><Check size={18} /> Finished</span>}
-                    {(!isDone || next) && (
-                      <button className="btn btn-primary" onClick={finish} disabled={busy}>
-                        {isDone ? `Next: ${next.title}` : next ? 'Finish and continue' : 'Finish lesson'}
-                      </button>
-                    )}
-                    {isDone && !next && quizzes[0] && !quizzes[0].passed && <Link className="btn btn-primary" to={`/quiz/${quizzes[0].id}`}>Take the test</Link>}
-                  </footer>
-                )}
-              </motion.article>
-            </AnimatePresence>
-          )}
-        </div>
-      </div>
+    <div className="student-lesson-video">
+      {embed ? (
+        <iframe src={embed} title={title} allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen />
+      ) : (
+        <video controls preload="metadata" src={url} aria-label={title} />
+      )}
     </div>
   )
 }
 
-function QuizLink({ quiz, isEnrolled }) {
-  const note = quiz.passed
-    ? `Passed with ${quiz.best_score}%`
-    : quiz.waiting
-      ? 'Waiting for your instructor'
-      : quiz.best_score != null ? `Best score ${quiz.best_score}%` : `${quiz.questions_count} questions`
-  const content = (
-    <>
-      {quiz.passed ? <CircleCheckBig size={20} className="green" /> : <ClipboardCheck size={20} />}
-      <span>{quiz.title}<small>{note}</small></span>
-    </>
+function LessonContent({ courseId, lesson, completed, saving, saveError, onFinish, next, onNext }) {
+  const { data, loading, error, reload } = useStudentResource(`/v1/courses/${courseId}/lessons/${lesson.id}`)
+  if (loading) return <PageState text="Loading lesson" />
+  if (error || !data?.data) return (
+    <section className="page-state">
+      <p role="alert">{error || 'This lesson is unavailable.'}</p>
+      <button type="button" className="btn btn-ghost" onClick={reload}>Try again</button>
+    </section>
   )
-  if (!isEnrolled) return <div className="player-item">{content}</div>
-  return <Link to={quiz.waiting ? `/attempts/${quiz.last_attempt_id}` : `/quiz/${quiz.id}`}>{content}</Link>
+
+  const { content, video_url } = data.data
+
+  return (
+    <article className="lesson">
+      <h1>{lesson.title}</h1>
+      {lesson.type === 'video' && <LessonVideo url={video_url} title={lesson.title} />}
+      {content && <p className="student-lesson-reading">{content}</p>}
+      {lesson.type === 'reading' && !content && <p className="muted">There is no reading content for this lesson yet.</p>}
+      <footer>
+        {completed ? (
+          <>
+            <span className="done-note" role="status"><CircleCheckBig size={18} aria-hidden="true" /> Lesson completed</span>
+            {next && <button type="button" className="btn btn-ghost" onClick={() => onNext(next.id)}>Next lesson</button>}
+          </>
+        ) : (
+          <button type="button" className="btn btn-primary" disabled={saving} onClick={onFinish}>
+            {saving ? 'Saving…' : 'Mark lesson complete'}
+          </button>
+        )}
+        {saveError && <p role="alert">{saveError}</p>}
+      </footer>
+    </article>
+  )
+}
+
+function Player({ data }) {
+  const { course, lessons } = data
+  const [progress, setProgress] = useState(data)
+  const [selected, setSelected] = useState(() => (
+    lessons.find((lesson) => !data.completed_lessons[lesson.id])?.id ?? lessons[0]?.id
+  ))
+  const index = lessons.findIndex((lesson) => lesson.id === selected)
+  const lesson = lessons[index]
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+
+  function selectLesson(id) {
+    setSaveError('')
+    setSelected(id)
+  }
+
+  async function finish() {
+    setSaveError('')
+    setSaving(true)
+    try {
+      setProgress(await finishLesson(course.id, lesson.id))
+    } catch (error) {
+      setSaveError(readError(error).message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <main className="player student-player">
+      <header className="player-bar">
+        <Link className="icon-btn" to="/my-courses" aria-label="Back to My courses"><ArrowLeft aria-hidden="true" /></Link>
+        <div><b>{course.title}</b><span>Course player</span></div>
+        <div className="player-progress">
+          <div className={progress.progress === 100 ? 'progress done' : 'progress'} role="progressbar"
+            aria-label="Course progress" aria-valuenow={progress.progress} aria-valuemin={0} aria-valuemax={100}>
+            <span style={{ width: `${progress.progress}%` }} />
+          </div>
+          <span>{progress.progress}%</span>
+        </div>
+        <StudentLogout />
+      </header>
+      {lesson ? (
+        <div className="player-body">
+          <nav className="player-list" aria-label="Lessons">
+            <h2>Lessons</h2>
+            {lessons.map((item) => {
+              const done = Boolean(progress.completed_lessons[item.id])
+              const Icon = done ? CircleCheckBig : item.type === 'video' ? CirclePlay : BookOpenText
+              return (
+                <button key={item.id} type="button" className={item.id === selected ? 'on' : ''}
+                  aria-current={item.id === selected ? 'true' : undefined} disabled={saving} onClick={() => selectLesson(item.id)}>
+                  <Icon size={20} className={done ? 'green' : undefined} aria-hidden="true" />
+                  <span>{item.title}<small>{done ? 'Completed' : `${item.minutes} min`}</small></span>
+                </button>
+              )
+            })}
+          </nav>
+          <div className="player-main">
+            <LessonContent key={lesson.id} courseId={course.id} lesson={lesson}
+              completed={Boolean(progress.completed_lessons[lesson.id])} saving={saving} saveError={saveError} onFinish={finish}
+              next={lessons[index + 1]} onNext={selectLesson} />
+          </div>
+        </div>
+      ) : (
+        <div className="page-state">
+          <h1>No lessons yet</h1>
+          <p>The instructor hasn’t added any lessons to this course.</p>
+          <Link to="/my-courses">Back to My courses</Link>
+        </div>
+      )}
+    </main>
+  )
+}
+
+export default function CoursePlayer() {
+  const { id } = useParams()
+  const valid = /^[1-9][0-9]*$/.test(id)
+  const { data, loading, error, reload } = useStudentResource(valid ? `/v1/courses/${id}/player` : null)
+
+  if (loading) return <PageState text="Loading course" />
+  if (!data?.data) return (
+    <main className="container page page-state">
+      <h1>Course player unavailable</h1>
+      {error && <p role="alert">{error}</p>}
+      {valid && <button type="button" className="btn btn-ghost" onClick={reload}>Try again</button>}
+      <Link to="/my-courses">Back to My courses</Link>
+      <StudentLogout />
+    </main>
+  )
+
+  return <Player key={id} data={data.data} />
 }
