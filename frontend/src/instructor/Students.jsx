@@ -1,6 +1,5 @@
 import { Users } from 'lucide-react'
 import { useState } from 'react'
-import { formatDate } from '../admin/format.js'
 import { useTitle } from '../utils/hooks.js'
 import { useApiResource } from './instructorApi'
 import StudentDetails from './StudentDetails'
