@@ -1,10 +1,11 @@
 import { ChevronUp, LogOut, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { AdminNotifications } from "./components/AdminNotifications.jsx";
 import { initialsOf } from "./format.js";
 import LogoutButton from "../auth/LogoutButton.jsx";
+import { sceneOf } from "../utils/scenes.js";
 
 function Brand() {
   return (
@@ -31,6 +32,7 @@ function Brand() {
 
 export default function AdminLayout({ pages }) {
   const user = useSelector((state) => state.admin.session.user);
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
   const profile = useRef(null);
@@ -71,7 +73,7 @@ export default function AdminLayout({ pages }) {
   }
 
   return (
-    <div className="floor-admin admin-shell" onKeyDown={dismissMenu}>
+    <div className="floor-admin admin-shell" data-scene={sceneOf(pathname)} onKeyDown={dismissMenu}>
       <header className="admin-mobile-bar">
         <Brand />
         <button

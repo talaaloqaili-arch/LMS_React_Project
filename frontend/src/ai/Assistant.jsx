@@ -1,6 +1,7 @@
-import { Send, Sparkles } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useDispatch } from 'react-redux'
+import robot from '../assets/scenes/robot.webp'
 import { askAssistant } from './aiRequests.js'
 
 // The AI study assistant. It answers only from the lessons of this course.
@@ -43,7 +44,7 @@ export default function Assistant({ courseId, lessonTitle }) {
       <div className="chat" aria-live="polite" ref={box}>
         {chat.length === 0 && (
           <div className="chat-start">
-            <Sparkles size={32} aria-hidden="true" />
+            <img src={robot} alt="" width="120" />
             <h3>Stuck on something?</h3>
             <p>Ask about any lesson in this course.</p>
             <div className="chips">{ideas.map((idea) => <button key={idea} type="button" disabled={busy} onClick={() => ask(idea)}>{idea}</button>)}</div>
