@@ -22,14 +22,28 @@ class RefreshTokenCookie
     public function handle(Request $request, Closure $next): Response
     {
         $useCookie = $request->hasHeader('X-Refresh-Cookie');
+        $cookieRefresh = false;
 
         // The refresh route reads a bearer token, so put the cookie there
-        if ($request->is('api/refresh') && ! $request->bearerToken() && is_string($request->cookie(self::COOKIE))) {
-            $request->headers->set('Authorization', 'Bearer '.$request->cookie(self::COOKIE));
+        if ($request->is('api/refresh') && ! $request->bearerToken()) {
+            $refreshToken = $request->cookie(self::COOKIE);
+
+            // A missing browser refresh cookie means the visitor is signed out.
+            if (! is_string($refreshToken) || $refreshToken === '') {
+                return response()->noContent();
+            }
+
+            $request->headers->set('Authorization', 'Bearer '.$refreshToken);
             $useCookie = true;
+            $cookieRefresh = true;
         }
 
         $response = $next($request);
+
+        if ($cookieRefresh && $response->getStatusCode() === 401) {
+            $response = response()->noContent();
+            $response->headers->setCookie(Cookie::make(self::COOKIE, '', -1, '/api', null, $request->isSecure(), true, false, 'lax'));
+        }
 
         if ($request->is('api/logout') && $response->isSuccessful()) {
             $response->headers->setCookie(Cookie::make(self::COOKIE, '', -1, '/api', null, $request->isSecure(), true, false, 'lax'));

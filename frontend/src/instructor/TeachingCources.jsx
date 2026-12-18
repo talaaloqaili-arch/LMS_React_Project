@@ -1,7 +1,6 @@
 import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import LogoutButton from '../auth/LogoutButton.jsx'
 import { apiErrorMessage, instructorApi, useApiResource } from './instructorApi'
 
 export default function TeachingCourses() {
@@ -34,7 +33,6 @@ export default function TeachingCourses() {
         </div>
         <div className="page-actions">
           <Link className="btn btn-primary" to="/instructor/courses/new"><Plus size={18} /> Create a course</Link>
-          <LogoutButton className="btn btn-ghost">Log out</LogoutButton>
         </div>
       </header>
 

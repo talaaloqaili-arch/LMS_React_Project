@@ -63,6 +63,11 @@ class AuthenticationApiTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
+    public function test_refresh_without_a_cookie_or_bearer_token_is_a_signed_out_session(): void
+    {
+        $this->postJson('/api/refresh')->assertNoContent();
+    }
+
     public function test_login_rotation_logout_and_replay(): void
     {
         $this->postJson('/api/register', self::DATA)->assertCreated();

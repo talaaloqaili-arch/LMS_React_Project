@@ -1,7 +1,6 @@
 import { ArrowDown, ArrowLeft, ArrowUp, BookOpen, Plus, Save, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import LogoutButton from '../auth/LogoutButton.jsx'
 import { apiErrorMessage, instructorApi, useApiResource } from './instructorApi'
 
 const emptyCourse = {
@@ -201,7 +200,6 @@ function EditorContent({ id, data, reload }) {
               {course?.is_published ? 'Unpublish' : 'Publish'}
             </button>
           )}
-          <LogoutButton className="btn btn-ghost">Log out</LogoutButton>
         </div>
       </header>
 
