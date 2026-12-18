@@ -2,6 +2,7 @@ import { Provider } from 'react-redux'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AdminRoutes from './admin/AdminRoutes'
 import { store as adminStore } from './admin/store'
+import AdminLogin from './auth/AdminLogin'
 import ForgotPassword from './auth/ForgotPassword'
 import GuestOnly from './auth/GuestOnly'
 import Login from './auth/Login'
@@ -25,7 +26,7 @@ import Grading from './instructor/Grading'
 import PublicLayout from './layouts/PublicLayout'
 import Landing from './pages/public/Landing'
 
-export default function App({ initialCatalog }) {
+export default function App() {
   return (
     // SessionGate brings the user back and protects the admin and instructor pages
     <SessionGate>
@@ -33,15 +34,18 @@ export default function App({ initialCatalog }) {
         {/* Login and register */}
         <Route element={<GuestOnly />}>
           <Route path="/login" element={<Login />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
         </Route>
         <Route path="/password-reset/:token" element={<ResetPassword />} />
-        <Route path="/waiting" element={<Waiting />} />  <Route element={<PublicLayout />}>
-   <Route path="/" element={<Landing />} />  </Route> 
-   <Route element={<PublicLayout />}>
-  <Route path="/" element={<Landing />} />
-  </Route> 
+        <Route path="/waiting" element={<Waiting />} />
+
+        {/* Landing page */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Landing />} />
+        </Route>
+
         {/* Public pages */}
         <Route path="/courses" element={<CatalogPage />} />
         <Route path="/courses/:id" element={<CourseDetails />} />
