@@ -19,7 +19,7 @@ class CoursePayments
         $signingSecret = config('checkout.webhook_secret');
 
         abort_unless(
-            is_string($secret) && str_starts_with($secret, 'sk_test_')
+            is_string($secret) && Str::startsWith($secret, ['sk_test_', 'rk_test_'])
                 && is_string($signingSecret) && str_starts_with($signingSecret, 'whsec_'),
             503,
             'Test checkout is not configured.',

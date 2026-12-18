@@ -32,7 +32,7 @@ import Payment from './pages/student/Payment'
 import PaymentSuccess from './pages/student/PaymentSuccess'
 import './styles/site.css'
 import Grading from './instructor/Grading'
-import Questions from './instructor/Questions'
+import Questions from './instructor/Questions.jsx'
 import PublicLayout from './layouts/PublicLayout'
 import Landing from './pages/public/Landing'
 
