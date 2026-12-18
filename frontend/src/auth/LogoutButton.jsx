@@ -9,8 +9,9 @@ export default function LogoutButton({ className, children = <LogOut size={18} a
   const navigate = useNavigate()
 
   const signOut = async () => {
+    const isAdmin = store.getState().auth.user?.role === 'admin'
     await store.dispatch(logout())
-    navigate('/login', { replace: true })
+    navigate(isAdmin ? '/admin/login' : '/login', { replace: true })
   }
 
   return <button type="button" className={className} onClick={signOut} aria-label="Log out" title="Log out">{children}</button>

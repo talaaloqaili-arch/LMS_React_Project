@@ -81,7 +81,7 @@ class AuthenticationApiTest extends TestCase
     public function test_expiration_and_admin_access(): void
     {
         User::factory()->create(['email' => self::DATA['email'], 'role' => 'admin']);
-        $pair = $this->postJson('/api/login', ['email' => self::DATA['email'], 'password' => 'password'])->assertOk()->json();
+        $pair = $this->postJson('/api/admin/login', ['email' => self::DATA['email'], 'password' => 'password'])->assertOk()->json();
         $this->bearer($pair['access_token'])->getJson('/api/admin/session')->assertOk();
         $this->travel(16)->minutes();
         $this->bearer($pair['access_token'])->getJson('/api/user')->assertUnauthorized();

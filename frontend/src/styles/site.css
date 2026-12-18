@@ -103,3 +103,9 @@
 @media (prefers-reduced-motion: reduce) {
   .floor-site .hanger { animation: none; }
 }
+
+/* The admin login has the colors the other way around */
+.floor-site.auth-admin .auth-side { background: var(--red); }
+.floor-site.auth-admin .hanger { background: var(--navy); }
+.floor-site.auth-admin .hanger::before { background: #fff; }
+.floor-site.auth-admin .hanger-hole { background: var(--red); }

@@ -19,7 +19,7 @@ export function apiErrorMessage(error) {
   return validationMessage || error.response?.data?.message || 'Could not reach the server. Try again.'
 }
 
-export function useApiResource(path) {
+export function useApiResource(path, { api = instructorApi, errorMessage = apiErrorMessage } = {}) {
   const [state, setState] = useState({ key: null, data: null, error: '' })
   const [version, setVersion] = useState(0)
   const key = path ? `${path}:${version}` : null
@@ -31,16 +31,16 @@ export function useApiResource(path) {
 
     const controller = new AbortController()
 
-    instructorApi.get(path, { signal: controller.signal })
+    api.get(path, { signal: controller.signal })
       .then(({ data }) => setState({ key, data, error: '' }))
       .catch((error) => {
         if (!controller.signal.aborted) {
-          setState({ key, data: null, error: apiErrorMessage(error) })
+          setState({ key, data: null, error: errorMessage(error) })
         }
       })
 
     return () => controller.abort()
-  }, [key, path])
+  }, [api, errorMessage, key, path])
 
   const current = state.key === key
   return {

@@ -4,9 +4,11 @@ import { client, refreshSession } from './api.js'
 
 const post = async (url, data, config) => (await client.post(url, data, config)).data
 
-const signIn = ({ email, password }) => post('/login', { email, password }, { headers: { 'X-Refresh-Cookie': '1' } })
+const signIn = ({ email, password }, url = '/login') => post(url, { email, password }, { headers: { 'X-Refresh-Cookie': '1' } })
 
 export const login = createRequest('auth/login', signIn)
+// Admins have their own login page and their own address in the API
+export const adminLogin = createRequest('auth/adminLogin', (form) => signIn(form, '/admin/login'))
 export const logout = createRequest('auth/logout', () => post('/logout'))
 
 // A student goes in directly. An instructor waits for the admin, so he gets no session (null).
@@ -45,6 +47,7 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(login.fulfilled, openSession)
+      .addCase(adminLogin.fulfilled, openSession)
       .addCase(register.fulfilled, openSession)
       .addCase(restoreSession.fulfilled, openSession)
       .addCase(restoreSession.rejected, closeSession)
