@@ -1,6 +1,7 @@
 import { Users } from 'lucide-react'
 import { useState } from 'react'
-import { useTitle } from '../utils/hooks.js'
+import Pagination from '../components/Pagination'
+import { usePages, useTitle } from '../utils/hooks.js'
 import { useApiResource } from './instructorApi'
 import StudentDetails from './StudentDetails'
 import StudentProgress from './StudentProgress'
@@ -47,10 +48,11 @@ function StudentsTable({ students }) {
 
   const courses = [...new Map(students.map((student) => [student.course_id, student.course]))]
   const text = search.trim().toLowerCase()
-  const shown = students.filter((student) =>
+  const found = students.filter((student) =>
     (!courseId || student.course_id === Number(courseId))
     && (student.name.toLowerCase().includes(text) || student.email.toLowerCase().includes(text)),
   )
+  const { shown, pages } = usePages(found, { resetKey: `${courseId} ${text}` })
 
   return (
     <section className="panel" aria-label="Your students">
@@ -62,7 +64,7 @@ function StudentsTable({ students }) {
         </select>
       </div>
 
-      {shown.length === 0 ? (
+      {found.length === 0 ? (
         <p className="muted" role="status">No student matches this search.</p>
       ) : (
         <div className="table-wrap">
@@ -87,6 +89,8 @@ function StudentsTable({ students }) {
           </table>
         </div>
       )}
+
+      <Pagination {...pages} />
 
       {opened && <StudentDetails id={opened.student_id} name={opened.name} onClose={() => setOpened(null)} />}
     </section>

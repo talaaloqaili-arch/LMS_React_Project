@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { readError } from '../../auth/api'
+import Pagination from '../../components/Pagination'
+import { usePages } from '../../utils/hooks.js'
 import { submitQuiz } from './studentQuizApi'
 import QuizQuestion from './quiz/QuizQuestion'
 import QuizProgress from './quiz/QuizProgress'
@@ -12,6 +14,7 @@ export default function TakeQuiz() {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const { questions } = quiz
+  const { shown, start, pages, showItem } = usePages(questions)
   if (!questions.length) return <p className="sq-state">There are no questions in this quiz yet.</p>
 
   const answered = questions.filter(q => q.type === 'scenario' ? values[q.id]?.trim() : Number.isInteger(values[q.id]))
@@ -36,12 +39,13 @@ export default function TakeQuiz() {
   return (
     <form className="sq-grid" onSubmit={submit}>
       <div className="sq-stack">
-        {questions.map((q, index) => (
-          <QuizQuestion key={q.id} question={q} number={index + 1} disabled={sending}
+        {shown.map((q, index) => (
+          <QuizQuestion key={q.id} question={q} number={start + index + 1} disabled={sending}
             value={values[q.id]} onChange={value => setValues(old => ({ ...old, [q.id]: value }))} />
         ))}
+        <Pagination {...pages} />
       </div>
-      <QuizProgress quiz={quiz} answered={answered} sending={sending} error={error} />
+      <QuizProgress quiz={quiz} answered={answered} sending={sending} error={error} onJump={showItem} />
     </form>
   )
 }

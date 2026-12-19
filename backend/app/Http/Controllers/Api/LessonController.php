@@ -104,7 +104,7 @@ class LessonController extends Controller
             'type' => ['required', 'in:video,reading'],
             'minutes' => ['required', 'integer', 'between:1,600'],
             'content' => ['nullable', 'string', 'max:50000', 'required_if:type,reading'],
-            'video_url' => ['nullable', 'url', 'max:2048', 'required_without:video'],
+            'video_url' => ['exclude_if:type,reading', 'nullable', 'url', 'max:2048', 'required_without:video'],
             'video' => ['sometimes', 'nullable', 'file', 'mimes:mp4,webm', 'max:102400'],
         ];
     }

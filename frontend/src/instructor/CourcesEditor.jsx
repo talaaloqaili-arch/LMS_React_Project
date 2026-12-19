@@ -3,7 +3,9 @@ import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { publishCourse, saveCourse } from '../store/coursesSlice'
+import Pagination from '../components/Pagination'
 import { useCourseData } from '../store/useCourseData'
+import { usePages } from '../utils/hooks.js'
 import { apiErrorMessage, instructorApi } from './instructorApi'
 
 const emptyCourse = {
@@ -35,7 +37,7 @@ function Field({ label, className = '', as, ...props }) {
 export default function CourseEditor() {
   const { id } = useParams()
   const editing = Boolean(id)
-  const { data, loading, error, reload } = useCourseData(editing ? `/instructor/courses/${id}` : null)
+  const { data, loading, error, refresh } = useCourseData(editing ? `/instructor/courses/${id}` : null)
   if (editing && loading) return <section className="page-state" role="status">Loading course…</section>
   if (editing && error) {
     return (
@@ -47,7 +49,7 @@ export default function CourseEditor() {
     )
   }
 
-  return <EditorContent key={id || 'new'} id={id} data={data} reload={reload} />
+  return <EditorContent key={id || 'new'} id={id} data={data} reload={refresh} />
 }
 
 function EditorContent({ id, data, reload }) {
@@ -120,16 +122,17 @@ function EditorContent({ id, data, reload }) {
     for (const [key, value] of Object.entries(lessonForm)) {
       if (value !== '') body.append(key, value)
     }
-    if (editingLesson) body.append('_method', 'PUT')
+    if (editingLesson.id) body.append('_method', 'PUT')
 
     try {
       await instructorApi.post(
-        editingLesson ? `/instructor/lessons/${editingLesson.id}` : `/instructor/courses/${id}/lessons`,
+        editingLesson.id ? `/instructor/lessons/${editingLesson.id}` : `/instructor/courses/${id}/lessons`,
         body,
       )
+      if (!editingLesson.id) lessonPages.showItem(lessons.length) // The new lesson is the last one
       setEditingLesson(null)
       setLessonForm(emptyLesson)
-      setNotice(editingLesson ? 'Lesson updated.' : 'Lesson added.')
+      setNotice(editingLesson.id ? 'Lesson updated.' : 'Lesson added.')
       reload()
     } catch (requestError) {
       setActionError(apiErrorMessage(requestError))
@@ -172,6 +175,7 @@ function EditorContent({ id, data, reload }) {
     setActionError('')
     try {
       await instructorApi.patch(`/instructor/courses/${id}/lessons/order`, { lessons: orderedIds })
+      lessonPages.showItem(index + step)
       reload()
     } catch (requestError) {
       setActionError(apiErrorMessage(requestError))
@@ -184,6 +188,8 @@ function EditorContent({ id, data, reload }) {
   const course = data?.course
   const lessons = data?.lessons || []
   const quizzes = data?.quizzes || []
+  const lessonPages = usePages(lessons)
+  const quizPages = usePages(quizzes)
 
   return (
     <>
@@ -248,7 +254,9 @@ function EditorContent({ id, data, reload }) {
               {lessons.length === 0 && !editingLesson && <p className="muted">No lessons added yet.</p>}
               {lessons.length > 0 && (
                 <ul className="edit-list">
-                  {lessons.map((lesson, index) => (
+                  {lessonPages.shown.map((lesson, position) => {
+                    const index = lessonPages.start + position
+                    return (
                     <li key={lesson.id}>
                       <div><strong>{index + 1}. {lesson.title}</strong><small>{lesson.type === 'video' ? 'Video' : 'Reading'} · {lesson.minutes} min</small></div>
                       <button className="icon-btn" type="button" onClick={() => moveLesson(index, -1)} disabled={busy || index === 0} aria-label="Move lesson up"><ArrowUp size={16} /></button>
@@ -256,9 +264,11 @@ function EditorContent({ id, data, reload }) {
                       <button className="icon-btn" type="button" onClick={() => editLesson(lesson)} disabled={busy} aria-label={`Edit ${lesson.title}`}>Edit</button>
                       <button className="icon-btn" type="button" onClick={() => removeLesson(lesson)} disabled={busy} aria-label={`Delete ${lesson.title}`}><Trash2 size={16} /></button>
                     </li>
-                  ))}
+                    )
+                  })}
                 </ul>
               )}
+              <Pagination {...lessonPages.pages} />
 
               {editingLesson && (
                 <form className="lesson-form" onSubmit={saveLesson}>
@@ -293,7 +303,7 @@ function EditorContent({ id, data, reload }) {
                 <p className="muted">No assessments have been added to this course.</p>
               ) : (
                 <ul className="edit-list">
-                  {quizzes.map((quiz) => (
+                  {quizPages.shown.map((quiz) => (
                     <li key={quiz.id}>
                       <BookOpen aria-hidden="true" />
                       <div><strong>{quiz.title}</strong><small>{quiz.questions_count} questions · {quiz.attempts_count} attempts</small></div>
@@ -304,6 +314,7 @@ function EditorContent({ id, data, reload }) {
                   ))}
                 </ul>
               )}
+              <Pagination {...quizPages.pages} />
             </section>
             
           </div>

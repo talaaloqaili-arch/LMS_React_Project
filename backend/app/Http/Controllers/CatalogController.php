@@ -8,6 +8,7 @@ use App\Http\Resources\CatalogInstructorResource;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\User;
+use App\Support\PageSize;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class CatalogController extends Controller
         };
 
         return CatalogCourseResource::collection(
-            $courses->paginate((int) ($filters['per_page'] ?? 12))->appends($filters),
+            $courses->paginate((int) ($filters['per_page'] ?? PageSize::for($courses->count())))->appends($filters),
         );
     }
 

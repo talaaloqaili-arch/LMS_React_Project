@@ -3,7 +3,9 @@ import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { deleteCourse } from '../store/coursesSlice'
+import Pagination from '../components/Pagination'
 import { useCourseData } from '../store/useCourseData'
+import { usePages } from '../utils/hooks.js'
 
 export default function TeachingCourses() {
   const dispatch = useDispatch()
@@ -11,6 +13,7 @@ export default function TeachingCourses() {
   const [actionError, setActionError] = useState('')
   const [deletingId, setDeletingId] = useState(null)
   const courseList = Array.isArray(courses) ? courses : []
+  const { shown, pages } = usePages(courseList)
 
   const removeCourse = async (course) => {
     if (!window.confirm(`Delete "${course.title}" and its lessons? This cannot be undone.`)) return
@@ -57,7 +60,7 @@ export default function TeachingCourses() {
         </section>
       ) : (
         <section className="my-courses" aria-label="Your courses">
-          {courseList.map((course) => (
+          {shown.map((course) => (
             <article className="my-course" key={course.id}>
               <Link className="my-course-cover" to={`/instructor/courses/${course.id}`} aria-label={`Edit ${course.title}`}>
                 {course.thumbnail ? <img className="cover" src={`/storage/${course.thumbnail}`} alt="" /> : <BookOpen size={30} aria-hidden="true" />}
@@ -93,6 +96,7 @@ export default function TeachingCourses() {
           ))}
         </section>
       )}
+      <Pagination {...pages} />
     </>
   )
 }

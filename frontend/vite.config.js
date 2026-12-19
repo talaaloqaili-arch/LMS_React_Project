@@ -9,6 +9,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': env.BACKEND_URL || 'http://127.0.0.1:8000',
+      // The uploaded images of the courses
+      '/storage': env.BACKEND_URL || 'http://127.0.0.1:8000',
     },
   },
 })

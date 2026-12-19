@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import Pagination from '../../../components/Pagination'
+import { usePages } from '../../../utils/hooks.js'
 import CourseProgressRow from './CourseProgressRow'
 
 const filters = {
@@ -11,6 +13,7 @@ const filters = {
 export default function CourseProgressList({ courses }) {
   const [filter, setFilter] = useState('All courses')
   const visible = courses.filter(filters[filter])
+  const { shown, pages } = usePages(visible, { resetKey: filter })
   return (
     <section>
       <div className="lr-section">
@@ -21,9 +24,10 @@ export default function CourseProgressList({ courses }) {
       </div>
       {visible.length ? (
         <ul className="lr-courses">
-          {visible.map(course => <CourseProgressRow key={course.id} course={course} />)}
+          {shown.map(course => <CourseProgressRow key={course.id} course={course} />)}
         </ul>
       ) : <p className="page-state" role="status">No courses match this filter.</p>}
+      <Pagination {...pages} />
     </section>
   )
 }

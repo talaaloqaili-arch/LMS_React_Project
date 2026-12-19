@@ -1,6 +1,8 @@
 import { Star } from 'lucide-react'
 import { initialsOf, plural, timeAgo } from '../admin/format.js'
+import Pagination from '../components/Pagination'
 import { useCourseData } from '../store/useCourseData'
+import { usePages } from '../utils/hooks.js'
 import ReviewForm from './ReviewForm'
 import './community.css'
 
@@ -9,6 +11,7 @@ import './community.css'
 export default function Reviews({ target, id, question, formOnly = false, onSaved }) {
   const { data, error, refresh } = useCourseData(`/v1/${target}/${id}/reviews`)
   const details = data?.data
+  const { shown, pages } = usePages(details?.reviews ?? [])
 
   const saved = () => {
     refresh()
@@ -29,7 +32,7 @@ export default function Reviews({ target, id, question, formOnly = false, onSave
       {form}
       {details.reviews.length === 0 && <p className="muted">No reviews yet.</p>}
       <ul>
-        {details.reviews.map((review) => (
+        {shown.map((review) => (
           <li key={review.id}>
             <span className="avatar avatar-blue" aria-hidden="true">{initialsOf(review.name)}</span>
             <div>
@@ -43,6 +46,7 @@ export default function Reviews({ target, id, question, formOnly = false, onSave
           </li>
         ))}
       </ul>
+      <Pagination {...pages} />
     </section>
   )
 }

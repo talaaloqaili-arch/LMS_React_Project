@@ -66,12 +66,12 @@ class InstructorApprovalTest extends TestCase
         User::factory()->create(['role' => 'student', 'status' => 'pending']);
 
         $response = $this->getJson('/api/admin/approvals')->assertOk()
-            ->assertJsonCount(10, 'applications')
+            ->assertJsonCount(5, 'applications')
             ->assertJsonPath('applications.0.id', $application->id)
             ->assertJsonPath('total', 11)
-            ->assertJsonPath('last_page', 2);
+            ->assertJsonPath('last_page', 3);
 
-        $this->getJson('/api/admin/approvals?page=2')->assertOk()
+        $this->getJson('/api/admin/approvals?page=3')->assertOk()
             ->assertJsonCount(1, 'applications')
             ->assertJsonPath('applications.0.id', $pending[0]->id);
         $this->getJson('/api/admin/approvals?page=0')->assertUnprocessable()->assertJsonValidationErrors('page');
@@ -132,7 +132,7 @@ class InstructorApprovalTest extends TestCase
         $this->patchJson($rejectUrl, ['decision' => 'reject'])->assertConflict();
         $this->patchJson($rejectUrl, ['decision' => 'approve'])->assertConflict();
         $this->getJson('/api/admin/dashboard')->assertJsonPath('totals.pending_instructors', 0)->assertJsonPath('totals.instructors', 1);
-        $this->getJson('/api/admin/approvals?page=2')->assertOk()->assertExactJson([
+        $this->getJson('/api/admin/approvals?page=3')->assertOk()->assertExactJson([
             'applications' => [],
             'page' => 1,
             'last_page' => 1,

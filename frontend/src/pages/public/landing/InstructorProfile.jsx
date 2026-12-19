@@ -1,7 +1,9 @@
 import { BookOpen, Star, Users } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import Reviews from '../../../community/Reviews'
+import Pagination from '../../../components/Pagination'
 import { useApiResource } from '../../../instructor/instructorApi'
+import { usePages } from '../../../utils/hooks.js'
 
 function initials(name = '') {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
@@ -11,6 +13,8 @@ export default function InstructorProfile() {
   const { id } = useParams()
   const { data: response, loading, error, reload } = useApiResource(`/v1/instructors/${id}`)
   const data = response?.data
+  const courseList = usePages(data?.courses ?? [])
+  const reviewList = usePages(data?.reviews ?? [])
 
   if (loading) {
     return <main className="container page"><section className="page-state" role="status">Loading instructor profile…</section></main>
@@ -53,7 +57,7 @@ export default function InstructorProfile() {
           <div className="page-state"><p>No published courses yet.</p></div>
         ) : (
           <div className="course-grid">
-            {courses.map((course) => (
+            {courseList.shown.map((course) => (
               <article className="course-card" key={course.id}>
                 <div className="course-info">
                   <span className="course-area">{course.category.name}</span>
@@ -68,6 +72,7 @@ export default function InstructorProfile() {
             ))}
           </div>
         )}
+        <Pagination {...courseList.pages} />
       </section>
 
       <section className="panel">
@@ -77,7 +82,7 @@ export default function InstructorProfile() {
           <div className="page-state"><p>No reviews yet.</p></div>
         ) : (
           <ul className="reviews">
-            {reviews.map((review) => (
+            {reviewList.shown.map((review) => (
               <li key={review.id}>
                 <div className="review-content">
                   <div className="review-head">
@@ -90,6 +95,7 @@ export default function InstructorProfile() {
             ))}
           </ul>
         )}
+        <Pagination {...reviewList.pages} />
       </section>
     </main>
   )

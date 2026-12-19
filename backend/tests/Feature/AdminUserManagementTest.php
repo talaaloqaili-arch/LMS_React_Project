@@ -74,15 +74,15 @@ class AdminUserManagementTest extends TestCase
         $students = User::factory()->count(12)->create();
 
         $this->getJson('/api/admin/users?role=student')
-            ->assertOk()->assertJsonCount(10, 'users')
+            ->assertOk()->assertJsonCount(5, 'users')
             ->assertJsonPath('users.0.id', $students[11]->id)
-            ->assertJsonPath('users.9.id', $students[2]->id)
-            ->assertJsonPath('last_page', 2)
+            ->assertJsonPath('users.4.id', $students[7]->id)
+            ->assertJsonPath('last_page', 3)
             ->assertJsonPath('total', 12);
 
-        $this->getJson('/api/admin/users?role=student&page=3')
+        $this->getJson('/api/admin/users?role=student&page=4')
             ->assertOk()->assertJsonCount(2, 'users')
-            ->assertJsonPath('page', 2)
+            ->assertJsonPath('page', 3)
             ->assertJsonPath('users.0.id', $students[1]->id);
 
         $this->getJson('/api/admin/users?role=instructor&page=2')

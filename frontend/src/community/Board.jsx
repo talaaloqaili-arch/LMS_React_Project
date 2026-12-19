@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { initialsOf, timeAgo } from '../admin/format.js'
 import PageState from '../components/PageState'
+import Pagination from '../components/Pagination'
 import { refreshCourseData, sendPost } from '../store/coursesSlice'
 import { useCourseData } from '../store/useCourseData'
+import { usePages } from '../utils/hooks.js'
 import './community.css'
 
 const CHECK_EVERY = 15000 // new posts come every 15 seconds
@@ -14,6 +16,7 @@ export default function Board({ courseId }) {
   const dispatch = useDispatch()
   const path = `/v1/courses/${courseId}/board`
   const { data, loading, error, reload } = useCourseData(path)
+  const { shown, pages, showItem } = usePages(data?.data ?? [])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -34,7 +37,7 @@ export default function Board({ courseId }) {
 
   return (
     <div className="board">
-      <PostForm courseId={courseId} label="Ask a question" button="Post question" />
+      <PostForm courseId={courseId} label="Ask a question" button="Post question" onSent={() => showItem(0)} />
       {data.data.length === 0 ? (
         <div className="page-state">
           <MessagesSquare size={30} aria-hidden="true" />
@@ -43,17 +46,27 @@ export default function Board({ courseId }) {
         </div>
       ) : (
         <ul>
-          {data.data.map((post) => (
+          {shown.map((post) => (
             <li key={post.id}>
               <Post post={post} />
-              <div className="replies">
-                {post.replies.map((reply) => <Post key={reply.id} post={reply} />)}
-                <PostForm courseId={courseId} parentId={post.id} label="Write an answer" button="Answer" />
-              </div>
+              <Replies courseId={courseId} post={post} />
             </li>
           ))}
         </ul>
       )}
+      <Pagination {...pages} />
+    </div>
+  )
+}
+
+function Replies({ courseId, post }) {
+  const { shown, pages, showItem } = usePages(post.replies)
+
+  return (
+    <div className="replies">
+      {shown.map((reply) => <Post key={reply.id} post={reply} />)}
+      <Pagination {...pages} />
+      <PostForm courseId={courseId} parentId={post.id} label="Write an answer" button="Answer" onSent={() => showItem(post.replies.length)} />
     </div>
   )
 }
@@ -74,7 +87,7 @@ function Post({ post }) {
   )
 }
 
-function PostForm({ courseId, parentId, label, button }) {
+function PostForm({ courseId, parentId, label, button, onSent }) {
   const dispatch = useDispatch()
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
@@ -89,6 +102,7 @@ function PostForm({ courseId, parentId, label, button }) {
     else {
       setBody('')
       await dispatch(refreshCourseData(`/v1/courses/${courseId}/board`))
+      onSent()
     }
     setBusy(false)
   }

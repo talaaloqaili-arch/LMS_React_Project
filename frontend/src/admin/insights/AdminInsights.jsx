@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import ExplainNumbers from '../../ai/ExplainNumbers.jsx'
+import Pagination from '../../components/Pagination.jsx'
+import { usePages } from '../../utils/hooks.js'
 import AdminDataState from '../components/AdminDataState.jsx'
 import AdminStats from '../components/AdminStats.jsx'
 import BarList from '../components/BarList.jsx'
@@ -10,6 +12,8 @@ import { formatPercent, plural } from '../format.js'
 import { loadAdminInsights } from '../store.js'
 
 function CourseAnalytics({ courses }) {
+  const { shown, pages } = usePages(courses)
+
   return (
     <section className="admin-panel">
       <h2>Courses</h2>
@@ -26,7 +30,7 @@ function CourseAnalytics({ courses }) {
               </tr>
             </thead>
             <tbody>
-              {courses.map((course) => (
+              {shown.map((course) => (
                 <tr key={course.id}>
                   <th scope="row">{course.title}</th>
                   <td>{course.enrollments}</td>
@@ -42,11 +46,14 @@ function CourseAnalytics({ courses }) {
           </table>
         </div>
       ) : <p>No courses yet.</p>}
+      <Pagination {...pages} />
     </section>
   )
 }
 
 function AssessmentAnalytics({ quizzes, questions }) {
+  const { shown, pages } = usePages(quizzes)
+
   return (
     <div className="admin-dashboard-columns">
       <section className="admin-panel">
@@ -63,7 +70,7 @@ function AssessmentAnalytics({ quizzes, questions }) {
                 </tr>
               </thead>
               <tbody>
-                {quizzes.map((quiz) => (
+                {shown.map((quiz) => (
                   <tr key={quiz.id}>
                     <th scope="row">{quiz.title}<small>{quiz.course}</small></th>
                     <td>{quiz.attempts}<small>{quiz.graded_attempts} graded</small></td>
@@ -75,6 +82,7 @@ function AssessmentAnalytics({ quizzes, questions }) {
             </table>
           </div>
         ) : <p>No quizzes yet.</p>}
+        <Pagination {...pages} />
       </section>
       <section className="admin-panel">
         <h2>Hardest questions</h2>

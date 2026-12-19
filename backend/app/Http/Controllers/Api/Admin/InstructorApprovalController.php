@@ -4,14 +4,13 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\PageSize;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class InstructorApprovalController extends Controller
 {
-    private const PAGE_SIZE = 10;
-
     private const APPLICATION_FIELDS = ['id', 'name', 'email', 'headline', 'bio', 'created_at', 'status'];
 
     public function index(Request $request): JsonResponse
@@ -19,11 +18,12 @@ class InstructorApprovalController extends Controller
         $filters = $request->validate(['page' => ['sometimes', 'required', 'integer', 'min:1']]);
         $pending = User::query()->where('role', 'instructor')->where('status', 'pending');
         $total = $pending->count();
-        $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
+        $pageSize = PageSize::for($total);
+        $lastPage = max(1, (int) ceil($total / $pageSize));
         $page = min((int) ($filters['page'] ?? 1), $lastPage);
 
         return response()->json([
-            'applications' => $pending->latest()->orderByDesc('id')->forPage($page, self::PAGE_SIZE)->get(self::APPLICATION_FIELDS),
+            'applications' => $pending->latest()->orderByDesc('id')->forPage($page, $pageSize)->get(self::APPLICATION_FIELDS),
             'page' => $page,
             'last_page' => $lastPage,
             'total' => $total,

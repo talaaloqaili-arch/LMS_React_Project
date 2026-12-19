@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import AdminConfirmDialog from '../components/AdminConfirmDialog.jsx'
 import AdminDataState from '../components/AdminDataState.jsx'
 import AdminDialog from '../components/AdminDialog.jsx'
-import AdminPagination from '../components/AdminPagination.jsx'
+import Pagination from '../../components/Pagination.jsx'
 import { AdminNotificationContext } from '../components/adminNotificationContext.js'
 import { formatDate } from '../format.js'
 import { deleteAdminUser, loadAdminUsers, updateAdminUserStatus } from '../store.js'
@@ -172,7 +172,7 @@ export default function AdminUsers() {
           {(data) => data.users.length ? (
             <>
               <UserTable users={data.users} busy={busy} onAction={chooseAction} onDetails={setSelectedUser} />
-              <AdminPagination page={data.page} lastPage={data.last_page} onChange={(page) => setFilters((previous) => ({ ...previous, page }))} />
+              <Pagination page={data.page} lastPage={data.last_page} onChange={(page) => setFilters((previous) => ({ ...previous, page }))} />
             </>
           ) : <p className="admin-users-empty">No users match these filters.</p>}
         </AdminDataState>

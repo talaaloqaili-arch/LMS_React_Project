@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BoardPost;
 use App\Models\User;
+use App\Support\PageSize;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,8 +13,6 @@ use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
-    private const PAGE_SIZE = 10;
-
     private const LIST_COLUMNS = ['id', 'name', 'email', 'role', 'status', 'created_at'];
 
     public function index(Request $request): JsonResponse
@@ -38,11 +37,12 @@ class UserController extends Controller
         }
 
         $total = $query->count();
-        $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
+        $pageSize = PageSize::for($total);
+        $lastPage = max(1, (int) ceil($total / $pageSize));
         $page = min((int) ($filters['page'] ?? 1), $lastPage);
 
         return response()->json([
-            'users' => $query->latest()->orderByDesc('id')->forPage($page, self::PAGE_SIZE)->get(self::LIST_COLUMNS),
+            'users' => $query->latest()->orderByDesc('id')->forPage($page, $pageSize)->get(self::LIST_COLUMNS),
             'page' => $page,
             'last_page' => $lastPage,
             'total' => $total,

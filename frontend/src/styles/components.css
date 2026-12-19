@@ -139,7 +139,14 @@ td .row { justify-content: flex-end; flex-wrap: nowrap; gap: 0; }
 .table-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
 .table-filters input { flex: 1 1 220px; width: auto; }
 .table-filters select { width: auto; flex: 0 1 200px; }
-.pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+.pagination { display: flex; justify-content: center; gap: 0.7rem; margin-block: 1.4rem 0.4rem; }
+.pagination button { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--navy); color: #fff; cursor: pointer; transition: background 0.2s; }
+.pagination button:hover:not(:disabled) { background: var(--blue); }
+.pagination button:disabled { background: #d5dceb; color: #8b97ab; cursor: default; }
+:is(.panel, .player-list, .replies, .board, .generator, .modal) .pagination { margin-block: 1rem 0.2rem; }
+:is(.panel, .player-list, .replies, .board, .generator, .modal) .pagination button { width: 42px; height: 42px; }
+.generator .pagination button { background: #fff; color: var(--navy); }
+.generator .pagination button:disabled { background: rgb(255 255 255 / 0.2); color: #fff; }
 .simple-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); }
 .simple-list li:last-child { border: 0; }
 .simple-list small { display: block; }
