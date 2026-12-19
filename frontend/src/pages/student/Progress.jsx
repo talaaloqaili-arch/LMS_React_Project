@@ -16,7 +16,7 @@ export default function Progress() {
       ) : (
         <section className="page-state">
           <h2>No courses yet</h2>
-          <p>Join your first course to track lessons and quiz scores here.</p>
+          <p>Join your first course to track lessons and quiz scores here</p>
           <Link className="btn btn-primary" to="/courses">Browse courses</Link>
         </section>
       )}

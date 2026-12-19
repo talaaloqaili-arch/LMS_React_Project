@@ -38,7 +38,7 @@ export default function MyCourses() {
   const { shown, pages } = usePages(courses)
 
   return (
-    <main className="container page">
+    <main className="container page student-learning-page">
       <LearningHeader title="My courses" />
       {loading && <PageState text="Loading your courses" />}
       {error && (
@@ -51,7 +51,7 @@ export default function MyCourses() {
         <section className="page-state">
           <BookOpen size={32} aria-hidden="true" />
           <h2>You have no courses yet</h2>
-          <p>Find a course that suits what you want to learn.</p>
+          <p>Find a course that suits what you want to learn</p>
           <Link to="/courses" className="btn btn-primary">Browse courses</Link>
         </section>
       ) : (

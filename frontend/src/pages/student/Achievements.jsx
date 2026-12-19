@@ -10,12 +10,12 @@ export default function Achievements() {
       {({ points, badges }) => badges.length ? (
         <>
           <AchievementOverview points={points} badges={badges} />
-          <div className="lr-section"><h2>Badge collection</h2><small>Each badge awards points once.</small></div>
+          <div className="lr-section"><h2>Badge collection</h2><small>Each badge awards points once</small></div>
           <ul className="lr-badges">
             {badges.map(badge => <BadgeCard key={badge.key} badge={badge} />)}
           </ul>
         </>
-      ) : <p className="page-state">No badges are available yet.</p>}
+      ) : <p className="page-state">No badges are available yet</p>}
     </LearningPage>
   )
 }

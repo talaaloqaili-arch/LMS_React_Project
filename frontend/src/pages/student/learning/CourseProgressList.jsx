@@ -26,7 +26,7 @@ export default function CourseProgressList({ courses }) {
         <ul className="lr-courses">
           {shown.map(course => <CourseProgressRow key={course.id} course={course} />)}
         </ul>
-      ) : <p className="page-state" role="status">No courses match this filter.</p>}
+      ) : <p className="page-state" role="status">No courses match this filter</p>}
       <Pagination {...pages} />
     </section>
   )

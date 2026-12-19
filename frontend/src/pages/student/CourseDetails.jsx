@@ -36,7 +36,7 @@ function CourseAction({ course, isEnrolled, signedIn, canEnroll }) {
   if (!signedIn) {
     return <Link className="btn btn-primary btn-big" to="/login" state={{ from: `/courses/${course.id}` }}>Log in to join</Link>
   }
-  if (!canEnroll) return <p className="muted">Only students can join courses.</p>
+  if (!canEnroll) return <p className="muted">Only students can join courses</p>
 
   return (
     <>
@@ -90,7 +90,7 @@ export default function CourseDetails() {
 
         <section>
           <h2>What is inside</h2>
-          {lessons.length === 0 ? <p className="muted">No lessons have been added yet.</p> : (
+          {lessons.length === 0 ? <p className="muted">No lessons have been added yet</p> : (
             <ol className="syllabus" start={lessonList.start + 1}>
               {lessonList.shown.map((lesson) => (
                 <li key={lesson.id}>

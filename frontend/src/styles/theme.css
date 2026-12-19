@@ -252,6 +252,101 @@
 .app .filters { grid-template-columns: 1fr auto; align-items: center; margin-bottom: 1.1rem; }
 .app .filter-selects select { min-height: 46px; font-weight: 600; }
 
+/* Course catalog */
+.app .course-catalog .catalog-page-header {
+  gap: 0.65rem;
+  min-height: 178px;
+  margin-bottom: clamp(0.9rem, 1.25vw, 1.4rem);
+  padding: 1rem min(27%, 270px) 1rem var(--pad);
+}
+.app .course-catalog .catalog-page-header::after {
+  width: min(24%, 250px);
+  height: 164px;
+}
+.app .course-catalog .filters { gap: 0.6rem 0.9rem; margin-bottom: 0.65rem; }
+.app .course-catalog .course-list-count { margin: 0 0 0.6rem; }
+.course-catalog .course-cover {
+  --catalog-cover-height: clamp(150px, 20vw, 270px);
+  display: grid;
+  place-items: center;
+  height: var(--catalog-cover-height);
+  aspect-ratio: auto;
+  background: var(--page);
+}
+.course-catalog .course-cover > .cover { object-fit: contain; }
+.course-catalog .course-cover > svg {
+  width: min(100%, calc(var(--catalog-cover-height) * 20 / 11));
+  height: auto;
+}
+.course-catalog .course-card:hover .cover { transform: none; }
+
+@media (max-width: 640px) {
+  .app .course-catalog .catalog-page-header {
+    min-height: 0;
+    padding: 1rem var(--pad) 90px;
+  }
+  .app .course-catalog .catalog-page-header::after { width: 125px; height: 84px; }
+}
+
+/* Student library and progress */
+.app .student-learning-page {
+  --learning-card-gap: clamp(8px, 0.8vw, 12px);
+  --learning-card-padding: clamp(12px, 1.2vw, 18px);
+}
+.app .student-learning-page .lr-header {
+  min-height: 178px;
+  margin-bottom: clamp(0.9rem, 1.25vw, 1.4rem);
+  padding: 1rem min(27%, 270px) 1rem var(--pad);
+}
+.app .student-learning-page .lr-header::after {
+  width: min(24%, 250px);
+  height: 164px;
+}
+.app .student-learning-page .student-courses-header { gap: 0.65rem; }
+.app .student-learning-page :is(.my-courses, .course-grid, .lr-overview, .lr-courses, .lr-badges) {
+  gap: var(--learning-card-gap);
+}
+.app .student-learning-page :is(.picks, .lr-course, .lr-badge, .lr-rewards, .lr-overview article) {
+  padding: var(--learning-card-padding);
+}
+.app .student-learning-page .picks { margin-top: var(--learning-card-gap); }
+.app .student-learning-page .student-course-row {
+  grid-template: auto auto / minmax(0, 1fr);
+  align-items: start;
+  gap: 0.6rem;
+  min-height: 0;
+  padding: var(--learning-card-padding);
+}
+.app .student-learning-page .student-course-row .my-course-cover {
+  grid-row: auto;
+  align-self: center;
+  height: auto;
+  border-radius: 10px;
+}
+.app .student-learning-page .student-course-row .cover {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.app .student-learning-page .student-course-row > div:not(.my-course-cover) {
+  align-self: start;
+  min-width: 0;
+  padding: 0;
+}
+.app .student-learning-page .student-course-row h2 { overflow-wrap: anywhere; }
+.app .student-learning-page .student-course-row > .btn {
+  grid-column: 1;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .app .student-learning-page .lr-header {
+    min-height: 0;
+    padding: 1rem var(--pad) 90px;
+  }
+  .app .student-learning-page .lr-header::after { width: 125px; height: 84px; }
+}
+
 /* My courses, and the courses of the instructor */
 .app .my-courses { grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 1.1rem; }
 .app .my-course { grid-template-columns: minmax(130px, 38%) minmax(0, 1fr) auto; gap: 1.3rem; height: 100%; min-height: 190px; padding: 0 1.3rem 0 0; border: 0; border-radius: var(--round); overflow: hidden; }
@@ -298,6 +393,38 @@
 .app .buy-box { position: sticky; top: var(--pad); z-index: 1; padding: 0; box-shadow: 0 24px 50px rgb(24 34 48 / 0.18); }
 .app .buy-body { padding: 1.5rem; }
 .app .buy-body .shelf-price { font-size: 4rem; font-weight: var(--big); }
+.app .student-course-details .course-hero {
+  min-height: 232px;
+  margin-bottom: 0.75rem;
+  padding-block: 1.25rem;
+}
+.app .student-course-details .course-main > section {
+  margin-bottom: 0.75rem;
+  padding: clamp(0.9rem, 1.3vw, 1.25rem);
+}
+.app .student-course-details .course-main > section > p:last-child { margin-bottom: 0; }
+.app .student-course-details .syllabus { gap: 0.4rem; }
+.app .student-course-details .syllabus li { padding: 0.75rem 0.9rem; }
+.app .student-course-details .buy-box { box-shadow: 0 12px 28px rgb(24 34 48 / 0.13); }
+.app .student-course-details .buy-box .course-cover { aspect-ratio: auto; }
+.app .student-course-details .buy-box .cover { display: block; width: 100%; height: auto; }
+.app .student-course-details .buy-body {
+  gap: 0.65rem;
+  padding: clamp(0.85rem, 1.2vw, 1.15rem);
+}
+.app .student-course-details .buy-body .shelf-price { font-size: clamp(2.2rem, 3.2vw, 3.5rem); }
+
+@media (max-width: 960px) {
+  .app .student-course-details .course-hero { min-height: 0; }
+  .app .student-course-details .buy-box { position: static; }
+  .app .student-course-details .buy-box .course-cover { display: none; }
+  .app .student-course-details .buy-body { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .app .student-course-details .syllabus li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .app .student-course-details .syllabus small { grid-row: 2; grid-column: 2; }
+  .app .student-course-details .syllabus li > svg:last-child { grid-row: 1; grid-column: 3; }
+}
 .app .review-form { margin-block: 1rem; padding: 1.4rem; border-radius: 16px; background: var(--peach); }
 .app .review-form textarea { background: #fff; }
 .app .review-form .stars-input button { color: #fff; }
@@ -610,12 +737,74 @@
   .floor-admin .admin-report-header::after { display: none; }
   .floor-admin .admin-stat { border: 1px solid #999; background: none; color: #000; }
 }
+/* Compact student cards and checkout */
+.app .course-catalog .course-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: clamp(10px, 1vw, 16px);
+}
+.app .course-catalog .course-cover {
+  --catalog-cover-height: clamp(138px, 17vw, 215px);
+  background: #fff;
+}
+.app :is(.course-catalog, .student-learning-page .picks) .course-info {
+  gap: 0.3rem;
+  padding: 0.8rem 0.95rem;
+}
+.app :is(.course-catalog, .student-learning-page .picks) .course-info p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+}
+.app :is(.course-catalog, .student-learning-page .picks) .shelf-label { padding: 0.65rem 0.95rem; }
+.app .student-learning-page .picks .course-card {
+  display: grid;
+  flex: 1;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+}
+.app .student-learning-page .picks .course-cover {
+  grid-row: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.app .student-learning-page .picks .course-cover > .cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: none;
+}
+@media (min-width: 900px) {
+  .app .student-learning-page .picks .course-card {
+    grid-template: 1fr auto / minmax(0, 33%) minmax(0, 1fr);
+  }
+  .app .student-learning-page .picks .course-cover { position: relative; }
+  .app .student-learning-page .picks .course-cover > .cover {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .app .student-learning-page .picks .shelf-label { grid-column: 1 / -1; }
+}
+.app .student-learning-page .lr-section { margin: 1rem 0 0.65rem; }
+.app .student-learning-page .lr-badge h3 { margin-top: 0.7rem; }
+.app .student-learning-page .lr-badge p { margin-bottom: 0.85rem; }
+.app .student-learning-page .lr-overview article { min-height: 116px; }
 
-/* A page has 5 courses: two big ones, then three. So no row has an empty place. */
-@media (min-width: 1100px) {
-  .app .course-grid:has(> li:nth-child(5):last-child) { grid-template-columns: repeat(6, 1fr); }
-  .app .course-grid > li:has(~ li:nth-child(5):last-child) { grid-column: span 2; }
-  .app .course-grid > li:nth-child(5):last-child { grid-column: span 2; }
-  .app .course-grid > li:nth-child(-n + 2):has(~ li:nth-child(5):last-child) { grid-column: span 3; }
-  .app .my-courses > :nth-child(5):last-child { grid-column: 1 / -1; }
+@media (min-width: 641px) {
+  .app .student-learning-page .student-course-row {
+    grid-template-columns: clamp(95px, 11vw, 156px) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: 0.8rem;
+  }
+  .app .student-learning-page .student-course-row .my-course-cover { grid-row: 1 / 3; }
+  .app .student-learning-page .student-course-row > .btn { grid-column: 2; }
+}
+@media (min-width: 1120px) {
+  .app .course-catalog .course-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .app .course-catalog .course-grid { grid-template-columns: minmax(0, 1fr); }
 }
