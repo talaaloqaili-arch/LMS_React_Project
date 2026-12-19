@@ -57,7 +57,7 @@ function CourseList({ initialCatalog }) {
       setResults({ ...response, filters })
     } catch {
       setResults(null)
-      setError('Could not load courses. Please try again.')
+      setError('Could not load courses. Please try again')
     } finally {
       setLoading(false)
     }
@@ -75,7 +75,7 @@ function CourseList({ initialCatalog }) {
     <main className="container page course-catalog">
       <header className="catalog-page-header">
         <h1>Find your next course</h1>
-        <p>Short lessons, practical tests, and a real skill for your next shift.</p>
+        <p>Short lessons, practical tests, and a real skill for your next shift</p>
       </header>
       <fieldset className="filters" aria-label="Course filters" disabled={loading}>
         <div className="chips" role="group" aria-label="Training area">
@@ -132,7 +132,7 @@ function CourseList({ initialCatalog }) {
         {!loading && results && (
           <>
             <p className="course-list-count muted" role="status">{meta.total} {meta.total === 1 ? 'course' : 'courses'}</p>
-            {results.data.length === 0 ? <p className="page-state">No courses match these filters.</p> : (
+            {results.data.length === 0 ? <p className="page-state">No courses match these filters</p> : (
               <ul className="course-grid">
                 {results.data.map((course) => <li key={course.id}><CourseCard course={course} /></li>)}
               </ul>

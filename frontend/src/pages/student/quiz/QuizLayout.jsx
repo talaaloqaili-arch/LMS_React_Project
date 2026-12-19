@@ -17,7 +17,7 @@ export default function QuizLayout() {
     <main className="sq-page">
       <header className="sq-bar">
         <div className="sq-wrap">
-          <Link to={course}><ArrowLeft size={18} />{quiz ? 'Back to course' : 'My courses'}</Link>
+          <Link className="btn quiz-back" to={course}><ArrowLeft size={18} aria-hidden="true" />{quiz ? 'Back to course' : 'My courses'}</Link>
           <StudentLogout />
         </div>
       </header>

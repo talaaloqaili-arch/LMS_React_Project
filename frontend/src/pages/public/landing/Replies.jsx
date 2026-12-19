@@ -26,7 +26,7 @@ export default function Replies({ customer, onMood, onNext }) {
             <p>{answer[2]}</p>
             <button type="button" className="btn btn-primary" onClick={onNext}>Next customer</button>
           </>
-        ) : <p>Choose a reply and watch the face.</p>}
+        ) : <p>Choose a reply and watch the face</p>}
       </div>
     </div>
   )

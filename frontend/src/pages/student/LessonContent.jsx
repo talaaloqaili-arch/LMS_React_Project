@@ -8,7 +8,7 @@ export default function LessonContent({ courseId, lesson, completed, saving, sav
   if (loading) return <PageState text="Loading lesson" />
   if (error || !data?.data) return (
     <section className="page-state">
-      <p role="alert">{error || 'This lesson is unavailable.'}</p>
+      <p role="alert">{error || 'This lesson is unavailable'}</p>
       <button type="button" className="btn btn-ghost" onClick={reload}>Try again</button>
     </section>
   )
@@ -20,7 +20,7 @@ export default function LessonContent({ courseId, lesson, completed, saving, sav
       <h1>{lesson.title}</h1>
       {lesson.type === 'video' && <LessonVideo url={video_url} title={lesson.title} />}
       {content && <p className="student-lesson-reading">{content}</p>}
-      {lesson.type === 'reading' && !content && <p className="muted">There is no reading content for this lesson yet.</p>}
+      {lesson.type === 'reading' && !content && <p className="muted">There is no reading content for this lesson yet</p>}
       <footer>
         {completed ? (
           <>

@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react'
+import { ArrowLeft, Lock } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { readError } from '../../auth/api'
@@ -64,7 +64,7 @@ export default function Payment() {
   return (
     <main className="container page payment">
       <h1>Buy this course</h1>
-      {params.get('canceled') === '1' && <p className="form-error" role="status">Checkout was closed. You can try again below.</p>}
+      {params.get('canceled') === '1' && <p className="form-error" role="status">Checkout was closed. You can try again below</p>}
       <div className="payment-box">
         <div className="my-course-cover"><CatalogCourseCover course={course} /></div>
         <div>
@@ -79,9 +79,11 @@ export default function Payment() {
           <div className="receipt-line receipt-total"><span>Total</span><span>{coursePrice(course)}</span></div>
         </div>
         <PayButton key={course.id} course={course} />
-        <p className="muted secure"><Lock size={16} aria-hidden="true" /> Test checkout. Enter test card details only on Stripe.</p>
+        <p className="muted secure"><Lock size={16} aria-hidden="true" /> Test checkout. Enter test card details only on Stripe</p>
       </div>
-      <Link to={`/courses/${id}`}>Back to the course</Link>
+      <Link className="btn btn-ghost payment-secondary" to={`/courses/${id}`}>
+        <ArrowLeft size={18} aria-hidden="true" /> Back to the course
+      </Link>
     </main>
   )
 }

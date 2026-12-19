@@ -315,6 +315,22 @@
   container-type: inline-size;
 }
 
+.admin-revenue-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-revenue-panel .admin-column-chart {
+  position: relative;
+  flex: 1;
+  min-height: clamp(240px, 32vw, 340px);
+}
+
+.admin-revenue-panel .recharts-responsive-container {
+  position: absolute;
+  inset: 0;
+}
+
 @container (max-width: 360px) {
   .admin-column-chart .recharts-label-list {
     display: none;

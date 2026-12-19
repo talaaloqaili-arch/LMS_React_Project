@@ -50,10 +50,10 @@ function DashboardContent({ data }) {
       )}
       <AdminStats items={stats} />
       <div className="admin-dashboard-columns">
-        <section className="admin-panel" aria-label="Revenue by month">
+        <section className="admin-panel admin-revenue-panel" aria-label="Revenue by month">
           <h2>Revenue by month</h2>
           {revenue.some((month) => month.revenue > 0) ? (
-            <ColumnChart data={revenue} categoryKey="month" valueKey="revenue" label="Revenue" formatValue={formatMoney} />
+            <ColumnChart data={revenue} categoryKey="month" valueKey="revenue" label="Revenue" formatValue={formatMoney} fillPanel />
           ) : <p>No recorded payments in the last six months.</p>}
         </section>
         <RecentUsers users={users} />

@@ -17,7 +17,7 @@ export function FeaturedCourses({ courses }) {
           <strong>{coursePrice(course)}</strong>
         </Link>
       ))}
-      <Link className="story-list-all" to="/courses">See all courses</Link>
+      <Link className="btn btn-big btn-white" to="/courses">See all courses</Link>
     </div>
   )
 }
@@ -31,7 +31,7 @@ export function TopInstructors({ instructors }) {
           <span><b>{person.name}</b><small>{plural(person.published_courses_count, 'course')}</small></span>
         </Link>
       ))}
-      <Link className="story-list-all" to="/register?role=instructor">Teach with us</Link>
+      <Link className="btn btn-big btn-white" to="/register?role=instructor">Teach with us</Link>
     </div>
   )
 }

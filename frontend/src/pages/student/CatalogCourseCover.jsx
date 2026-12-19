@@ -74,7 +74,7 @@ export default function CourseCover({ course }) {
   if (/checkout|pos|operations/i.test(category)) Scene = TillScene
   if (/service|scenario/i.test(category)) Scene = TalkScene
   return (
-    <svg className="cover" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg className="cover" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <rect width="400" height="220" fill={t.bg} />
       <Scene t={t} n={course.id} />
     </svg>

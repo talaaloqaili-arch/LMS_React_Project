@@ -21,14 +21,11 @@ export default function InstructorDashboard() {
 
   return (
     <>
-      <header className="page-header">
-        <div>
-          <h1>Dashboard</h1>
-          <p>Track your courses and learner activity.</p>
-        </div>
-        <div className="page-actions">
-          <Link className="btn btn-primary" to="/instructor/courses/new"><Plus size={18} /> Create a course</Link>
-        </div>
+      <header className="page-header instructor-dashboard-header">
+        <h1>Dashboard</h1>
+        <Link className="btn btn-ghost" to="/instructor/courses/new">
+          <Plus size={18} aria-hidden="true" /> Create a course
+        </Link>
       </header>
 
       {error ? (
