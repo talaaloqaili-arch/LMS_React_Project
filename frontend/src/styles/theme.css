@@ -110,7 +110,7 @@
 /* ---------- The frame: side menu and content ---------- */
 
 .app { grid-template-columns: 244px minmax(0, 1fr); background: var(--page); }
-.floor-admin { --pad: clamp(1rem, 1.6vw, 1.75rem); }
+:is(.floor-admin, .instructor-shell) { --pad: clamp(1rem, 1.6vw, 1.75rem); }
 .floor-admin { background: var(--page); color: var(--navy); }
 .floor-admin.admin-shell { grid-template-columns: 244px minmax(0, 1fr); }
 .app .app-main, .floor-admin .admin-main { width: 100%; max-width: none; padding: var(--pad); }
@@ -138,7 +138,7 @@
 :is(.app, .floor-admin, .player, .sq-page) h3 { font-weight: 740; }
 .app .panel { margin-bottom: 1.1rem; }
 .app .editor { gap: 0 1.1rem; }
-.floor-admin {
+:is(.floor-admin, .instructor-shell) {
   --card-gap: clamp(8px, 0.8vw, 12px);
   --card-padding: clamp(12px, 1.2vw, 18px);
 }
@@ -412,6 +412,61 @@
 .sq-option:has(:checked) { border-color: var(--blue); }
 .sq-progress progress { height: 12px; }
 .sq-summary { border-radius: var(--round); }
+
+/* ---------- Instructor workspace ---------- */
+
+.app.instructor-shell .page-header {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  min-height: 172px;
+  margin-bottom: clamp(1rem, 1.5vw, 1.5rem);
+  padding: 1rem min(26%, 280px) 1rem var(--pad);
+}
+.app.instructor-shell .page-header::after {
+  width: min(24%, 240px);
+  height: 158px;
+}
+.app.instructor-shell .page-header .btn { min-height: 44px; }
+.app.instructor-shell .instructor-dashboard-header .btn { padding: 6px 12px; }
+
+.app.instructor-shell :is(.panel, .stat) { padding: var(--card-padding); }
+.app.instructor-shell :is(.panel, .stats) { margin-bottom: var(--card-gap); }
+.app.instructor-shell :is(.stats, .my-courses) { gap: var(--card-gap); }
+.app.instructor-shell .editor { column-gap: var(--card-gap); }
+.app.instructor-shell .stat { min-height: 116px; }
+.app.instructor-shell .explain-numbers {
+  margin-bottom: var(--card-gap);
+  padding-block: var(--card-padding);
+  padding-inline-start: var(--card-padding);
+}
+.app.instructor-shell .explain-numbers::after {
+  top: var(--card-padding);
+  right: var(--card-padding);
+  bottom: var(--card-padding);
+  height: auto;
+  pointer-events: none;
+}
+.app.instructor-shell .my-course {
+  gap: var(--card-padding);
+  min-height: 156px;
+  padding-inline-end: var(--card-padding);
+}
+.app.instructor-shell .my-course > div:not(.my-course-cover) { padding-block: var(--card-padding); }
+
+@media (max-width: 640px) {
+  .app.instructor-shell .page-header {
+    min-height: 112px;
+    padding-inline-end: var(--pad);
+  }
+  .app.instructor-shell .page-header::after { display: none; }
+  .app.instructor-shell .my-course {
+    gap: var(--card-gap);
+    padding-inline-end: 0;
+  }
+  .app.instructor-shell .my-course > div:not(.my-course-cover) {
+    padding: 0 var(--card-padding) var(--card-padding);
+  }
+}
 
 /* ---------- Grading, questions and tests of the instructor ---------- */
 

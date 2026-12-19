@@ -14,7 +14,7 @@ export default function InstructorLayout() {
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <div className="app" data-scene={sceneOf(pathname)}>
+    <div className="app instructor-shell" data-scene={sceneOf(pathname)}>
       <header className="app-mobile-bar">
         <Logo light />
         <button
