@@ -3,7 +3,7 @@ import { useContext, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import AdminConfirmDialog from '../components/AdminConfirmDialog.jsx'
 import AdminDataState from '../components/AdminDataState.jsx'
-import AdminPagination from '../components/AdminPagination.jsx'
+import Pagination from '../../components/Pagination.jsx'
 import { AdminNotificationContext } from '../components/adminNotificationContext.js'
 import { formatDate, initialsOf } from '../format.js'
 import { decideInstructorApplication, loadInstructorApplications } from '../store.js'
@@ -104,7 +104,7 @@ export default function AdminApprovals() {
             <div className="admin-applications">
               {data.applications.map((application) => <ApplicationCard key={application.id} application={application} onDecision={ask} />)}
             </div>
-            <AdminPagination page={data.page} lastPage={data.last_page} onChange={setPage} />
+            <Pagination page={data.page} lastPage={data.last_page} onChange={setPage} />
           </>
         ) : (
           <div className="admin-panel admin-approvals-empty">

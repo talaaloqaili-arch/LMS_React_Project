@@ -91,12 +91,13 @@ class AdminReportsTest extends TestCase
             $this->enroll($course, $student, '2026-02-01 00:00:00', 3, '2026-02-03 12:00:00');
         }
 
-        $this->getJson(self::URL)->assertOk()->assertJsonCount(25, 'payments')
+        $this->getJson(self::URL)->assertOk()->assertJsonCount(5, 'payments')
             ->assertJsonPath('payments.0.student', $students->last()->name)
-            ->assertJsonPath('payment_last_page', 2);
-        $this->getJson(self::URL.'&payment_page=2')->assertOk()->assertJsonCount(1, 'payments')
+            ->assertJsonPath('payment_last_page', 6);
+        $this->getJson(self::URL.'&payment_page=6')->assertOk()->assertJsonCount(1, 'payments')
             ->assertJsonPath('payments.0.student', $students->first()->name)
             ->assertJsonPath('totals.sales', 26)->assertJsonPath('totals.revenue', 78);
+        $this->getJson(self::URL.'&all_payments=1')->assertOk()->assertJsonCount(26, 'payments')->assertJsonPath('payment_last_page', 1);
     }
 
     public function test_an_empty_period_returns_zeroes_and_empty_lists(): void

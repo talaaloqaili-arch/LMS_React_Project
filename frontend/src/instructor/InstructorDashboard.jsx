@@ -1,7 +1,9 @@
 import { ArrowRight, BookOpen, Plus, Star, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ExplainNumbers from '../ai/ExplainNumbers'
+import Pagination from '../components/Pagination'
 import { useCourseData } from '../store/useCourseData'
+import { usePages } from '../utils/hooks.js'
 import { useApiResource } from './instructorApi'
 
 export default function InstructorDashboard() {
@@ -13,6 +15,7 @@ export default function InstructorDashboard() {
     reload: reloadInsights,
   } = useApiResource('/insights')
   const courseList = Array.isArray(courses) ? courses : []
+  const { shown, pages } = usePages(courseList)
   const published = courseList.filter((course) => course.is_published).length
   const courseInsights = new Map((insights?.courses || []).map((course) => [course.id, course]))
 
@@ -76,7 +79,7 @@ export default function InstructorDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {courseList.map((course) => {
+                    {shown.map((course) => {
                       const analytics = courseInsights.get(course.id)
                       return (
                         <tr key={course.id}>
@@ -109,6 +112,7 @@ export default function InstructorDashboard() {
                 </table>
               </div>
             )}
+            {!insightsLoading && !insightsError && <Pagination {...pages} />}
           </section>
 
           <section className="panel">

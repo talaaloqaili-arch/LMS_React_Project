@@ -63,10 +63,9 @@ cd backend
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate --seed
-php artisan db:seed --class=DemoStudentsSeeder
-php artisan db:seed --class=DemoCommunitySeeder
+php artisan migrate
 php artisan storage:link
+php artisan db:seed --class=DemoDataSeeder
 php artisan serve
 ```
 
@@ -82,6 +81,8 @@ Open http://localhost:5173. The frontend sends every `/api` request to port 8000
 
 If you already have the project, run `composer install`, `npm install` and `php artisan migrate` after every pull.
 
+`DemoDataSeeder` gives the whole team the same courses, students and results. Run it again when you want to go back to the start. It creates the courses of the demo instructors again, so a course that you added with a demo instructor is deleted.
+
 ## Demo accounts
 
 The password of all of them is `password`.
@@ -90,6 +91,7 @@ The password of all of them is `password`.
 | --- | --- | --- |
 | Admin | `admin@lms.test` | `/admin/login` |
 | Instructor | `instructor@lms.test` | `/login` |
+| Other instructors | `lina.demo@lms.test`, `yousef.demo@lms.test`, `rana.demo@lms.test` | `/login` |
 | Student with progress | `sara.demo@lms.test` | `/login` |
 | New student | `student@lms.test` | `/login` |
 

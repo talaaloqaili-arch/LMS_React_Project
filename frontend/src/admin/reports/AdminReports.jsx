@@ -2,14 +2,15 @@ import { Download, Printer } from 'lucide-react'
 import { useContext, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import AdminDataState from '../components/AdminDataState.jsx'
-import AdminPagination from '../components/AdminPagination.jsx'
+import Pagination from '../../components/Pagination.jsx'
 import AdminStats from '../components/AdminStats.jsx'
 import BarList from '../components/BarList.jsx'
 import TopCourses from '../components/TopCourses.jsx'
 import { AdminNotificationContext } from '../components/adminNotificationContext.js'
 import { formatMoney, formatUtcDate, plural } from '../format.js'
+import { adminApi } from '../api.js'
 import { loadAdminReports } from '../store.js'
-import { buildReportCsv, paymentPageLabel } from './reportCsv.js'
+import { buildReportCsv } from './reportCsv.js'
 
 const presets = [[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [365, 'Last year']]
 
@@ -31,7 +32,6 @@ function PaymentHistory({ report, onPage }) {
   return (
     <section className="admin-panel" aria-labelledby="payment-history">
       <h2 id="payment-history">Payments</h2>
-      <p className="admin-payment-scope">{paymentPageLabel(report)} · {plural(payments.length, 'record')} shown</p>
       {payments.length ? (
         <>
           <div className="admin-table-wrap admin-payment-table" role="region" aria-label="Payment history" tabIndex={0}>
@@ -56,7 +56,7 @@ function PaymentHistory({ report, onPage }) {
               </tbody>
             </table>
           </div>
-          <AdminPagination page={page} lastPage={lastPage} onChange={onPage} />
+          <Pagination page={page} lastPage={lastPage} onChange={onPage} />
         </>
       ) : <p>No payments between these dates.</p>}
     </section>
@@ -111,15 +111,16 @@ export default function AdminReports() {
     setRange((current) => ({ ...current, [name]: value, payment_page: 1 }))
   }
 
-  function exportReport() {
+  async function exportReport() {
     try {
-      const report = load.data
+      // The page shows 5 payments, but the file has all of them
+      const { data: report } = await adminApi.get('/admin/reports', { params: { from, to, all_payments: 1 } })
       const csv = buildReportCsv(report, range)
       const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }))
       const link = document.createElement('a')
       try {
         link.href = url
-        link.download = `floor-ready-report-${from}-to-${to}-payments-page-${report.payment_page}.csv`
+        link.download = `floor-ready-report-${from}-to-${to}.csv`
         document.body.append(link)
         link.click()
       } finally {
@@ -164,7 +165,7 @@ export default function AdminReports() {
       {ready && (
         <>
           <p className="admin-report-period">{formatUtcDate(from)} to {formatUtcDate(to)} (UTC)</p>
-          <p className="admin-report-scope">Summaries cover the selected dates. CSV and print include the current payment page.</p>
+          <p className="admin-report-scope">Summaries cover the selected dates. The CSV file has every payment. Print shows the current payment page.</p>
         </>
       )}
       {!valid ? <p className="admin-feedback admin-feedback-error" role="alert">Enter a valid start and end date. The end date must be on or after the start date.</p> : (

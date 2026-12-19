@@ -14,11 +14,12 @@ import { ArrowLeft, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Field from '../components/Field.jsx'
-import { useTitle } from '../utils/hooks.js'
+import Pagination from '../components/Pagination'
+import { usePages, useTitle } from '../utils/hooks.js'
 import { apiErrorMessage, instructorApi, useApiResource } from './instructorApi'
 import QuestionEdit from './QuestionEdit'
 import QuizGenerator from './QuizGenerator'
-import { emptyQuestion, QUESTION_TYPES, readyToSend, withKey } from './questions'
+import { emptyQuestion, QUESTION_TYPES, readyToSend, withKey, isComplete } from './questions'
 
 const newQuiz = { title: '', pass_mark: 70, questions: [], attempts_count: 0 }
 
@@ -51,6 +52,8 @@ function Editor({ course, lessons, quiz }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  const { shown, start, pages, showItem } = usePages(questions)
+
   const coursePage = `/instructor/courses/${course.id}`
   // The server does not change the questions after a student answers them
   const locked = quiz.attempts_count > 0
@@ -58,6 +61,7 @@ function Editor({ course, lessons, quiz }) {
   const add = (list) => {
     setError('')
     setQuestions((old) => [...old, ...list.map(withKey)])
+    showItem(questions.length) // Opens the page of the new questions
   }
   const change = (key, values) => setQuestions((old) => old.map((question) => (question.key === key ? { ...question, ...values } : question)))
   const remove = (key) => setQuestions((old) => old.filter((question) => question.key !== key))
@@ -65,6 +69,13 @@ function Editor({ course, lessons, quiz }) {
   const save = async (event) => {
     event.preventDefault()
     if (questions.length === 0) return setError('Add at least one question.')
+
+    // The browser checks only the questions of the open page
+    const empty = questions.findIndex((question) => !isComplete(question))
+    if (empty !== -1) {
+      showItem(empty)
+      return setError(`Question ${empty + 1} is not complete.`)
+    }
 
     setBusy(true)
     setError('')
@@ -104,16 +115,17 @@ function Editor({ course, lessons, quiz }) {
             <Field label="Pass mark (%)" type="number" required min="1" max="100" value={passMark} onChange={(event) => setPassMark(event.target.value)} />
           </section>
 
-          {questions.map((question, index) => (
+          {shown.map((question, index) => (
             <QuestionEdit
               key={question.key}
               question={question}
-              number={index + 1}
+              number={start + index + 1}
               locked={locked}
               onChange={(values) => change(question.key, values)}
               onRemove={() => remove(question.key)}
             />
           ))}
+          <Pagination {...pages} />
 
           {!locked && (
             <div className="row">

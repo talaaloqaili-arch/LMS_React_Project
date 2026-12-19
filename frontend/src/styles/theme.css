@@ -517,3 +517,12 @@
   .floor-admin .admin-report-header::after { display: none; }
   .floor-admin .admin-stat { border: 1px solid #999; background: none; color: #000; }
 }
+
+/* A page has 5 courses: two big ones, then three. So no row has an empty place. */
+@media (min-width: 1100px) {
+  .app .course-grid:has(> li:nth-child(5):last-child) { grid-template-columns: repeat(6, 1fr); }
+  .app .course-grid > li:has(~ li:nth-child(5):last-child) { grid-column: span 2; }
+  .app .course-grid > li:nth-child(5):last-child { grid-column: span 2; }
+  .app .course-grid > li:nth-child(-n + 2):has(~ li:nth-child(5):last-child) { grid-column: span 3; }
+  .app .my-courses > :nth-child(5):last-child { grid-column: 1 / -1; }
+}

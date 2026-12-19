@@ -1,6 +1,8 @@
 import { BookOpen } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import PageState from '../../components/PageState'
+import Pagination from '../../components/Pagination'
+import { usePages } from '../../utils/hooks.js'
 import CatalogCourseCover from './CatalogCourseCover'
 import LearningHeader from './learning/LearningHeader'
 import PickedForYou from './PickedForYou'
@@ -33,6 +35,7 @@ function EnrolledCourse({ course, progress }) {
 export default function MyCourses() {
   const { data, loading, error, reload } = useStudentResource('/v1/me/enrollments')
   const courses = data?.data ?? []
+  const { shown, pages } = usePages(courses)
 
   return (
     <main className="container page">
@@ -53,9 +56,10 @@ export default function MyCourses() {
         </section>
       ) : (
         <ul className="my-courses">
-          {courses.map(({ id, course, progress }) => <EnrolledCourse key={id} course={course} progress={progress} />)}
+          {shown.map(({ id, course, progress }) => <EnrolledCourse key={id} course={course} progress={progress} />)}
         </ul>
       ))}
+      <Pagination {...pages} />
       <PickedForYou />
     </main>
   )

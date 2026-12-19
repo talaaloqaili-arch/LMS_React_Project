@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageState from '../../components/PageState'
+import Pagination from '../../components/Pagination'
 import { coursePrice, useStudentResource } from './studentCoursesApi'
 import { emptyFilters, loadCatalog, loadCategories } from './catalogApi'
 import CatalogCourseCover from './CatalogCourseCover'
@@ -136,15 +137,7 @@ function CourseList({ initialCatalog }) {
                 {results.data.map((course) => <li key={course.id}><CourseCard course={course} /></li>)}
               </ul>
             )}
-            {meta.last_page > 1 && (
-              <nav className="pagination" aria-label="Course pages">
-                <button className="btn btn-ghost" type="button" disabled={meta.current_page <= 1}
-                  onClick={() => showPage(results.filters, meta.current_page - 1)}>Previous</button>
-                <span>Page {meta.current_page} of {meta.last_page}</span>
-                <button className="btn btn-ghost" type="button" disabled={meta.current_page >= meta.last_page}
-                  onClick={() => showPage(results.filters, meta.current_page + 1)}>Next</button>
-              </nav>
-            )}
+            <Pagination page={meta.current_page} lastPage={meta.last_page} onChange={(page) => showPage(results.filters, page)} />
           </>
         )}
       </section>

@@ -4,6 +4,8 @@ import { Link, useParams } from 'react-router-dom'
 import { readError } from '../../auth/api'
 import Reviews from '../../community/Reviews'
 import PageState from '../../components/PageState'
+import Pagination from '../../components/Pagination'
+import { usePages } from '../../utils/hooks.js'
 import CatalogCourseCover from './CatalogCourseCover'
 import StudentLogout from './StudentLogout'
 import { coursePrice, joinFreeCourse, useStudentResource } from './studentCoursesApi'
@@ -51,6 +53,8 @@ export default function CourseDetails() {
   const validId = /^[1-9][0-9]*$/.test(id)
   const { data, loading, error, reload } = useStudentResource(validId ? `/v1/courses/${id}` : null)
 
+  const lessonList = usePages(data?.data?.lessons ?? [])
+
   if (loading) return <main className="container page"><PageState text="Loading course details" /></main>
   if (!data?.data) return (
     <main className="container page page-state">
@@ -87,8 +91,8 @@ export default function CourseDetails() {
         <section>
           <h2>What is inside</h2>
           {lessons.length === 0 ? <p className="muted">No lessons have been added yet.</p> : (
-            <ol className="syllabus">
-              {lessons.map((lesson) => (
+            <ol className="syllabus" start={lessonList.start + 1}>
+              {lessonList.shown.map((lesson) => (
                 <li key={lesson.id}>
                   {lesson.type === 'video' ? <CirclePlay size={22} aria-hidden="true" /> : <BookOpenText size={22} aria-hidden="true" />}
                   <span>{lesson.title}</span>
@@ -98,6 +102,7 @@ export default function CourseDetails() {
               ))}
             </ol>
           )}
+          <Pagination {...lessonList.pages} />
         </section>
 
         <section>

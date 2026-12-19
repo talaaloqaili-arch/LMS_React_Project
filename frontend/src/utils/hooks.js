@@ -40,3 +40,28 @@ export function useForm(thunk, startValues, onDone) {
 
   return { form, change, submit, input, message, busy }
 }
+
+const MOST_WITHOUT_PAGES = 7
+const PAGE_SIZE = 5
+
+// Cuts a list of more than 7 items into pages of 5:
+//   const { shown, start, pages } = usePages(students)
+//   {shown.map(...)} <Pagination {...pages} />
+// start: the index of the first shown item. showItem(index) opens the page of this item.
+// resetKey: when it changes (a new search or filter), the list goes back to the first page.
+export function usePages(items, { resetKey = '', firstItem = 0 } = {}) {
+  const pageOf = (index) => Math.floor(Math.max(0, index) / PAGE_SIZE) + 1
+  const [current, setCurrent] = useState({ page: pageOf(firstItem), resetKey })
+
+  const lastPage = items.length > MOST_WITHOUT_PAGES ? Math.ceil(items.length / PAGE_SIZE) : 1
+  const page = current.resetKey === resetKey ? Math.min(current.page, lastPage) : 1
+  const start = (page - 1) * PAGE_SIZE
+  const onChange = (next) => setCurrent({ page: next, resetKey })
+
+  return {
+    shown: lastPage > 1 ? items.slice(start, start + PAGE_SIZE) : items,
+    start,
+    pages: { page, lastPage, onChange },
+    showItem: (index) => onChange(pageOf(index)),
+  }
+}

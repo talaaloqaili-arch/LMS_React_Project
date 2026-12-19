@@ -21,14 +21,9 @@ function csvCell(value) {
   return `"${safe.replaceAll('"', '""')}"`
 }
 
-export function paymentPageLabel(report) {
-  return `Payment page ${report.payment_page} of ${report.payment_last_page}`
-}
-
 export function buildReportCsv(report, { from, to }) {
   const { totals, by_category: categories, top_courses: courses, payments } = report
   const summary = 'Period summary'
-  const paymentPage = paymentPageLabel(report)
   const records = [
     { section: summary, metric: 'From (UTC)', value: from },
     { section: summary, metric: 'To (UTC)', value: to },
@@ -41,9 +36,9 @@ export function buildReportCsv(report, { from, to }) {
     ...courses.map(({ title, instructor, students, revenue, rating }) => ({
       section: 'Top courses', course: title, instructor, enrollments: students, revenue, rating,
     })),
-    { section: paymentPage, metric: 'Payment rows on this page', value: payments.length },
+    { section: 'Payments', metric: 'Number of payments', value: payments.length },
     ...payments.map(({ paid_at, student, course, amount }) => ({
-      section: paymentPage, date: new Date(paid_at).toISOString().slice(0, 10), student, course, amount,
+      section: 'Payments', date: new Date(paid_at).toISOString().slice(0, 10), student, course, amount,
     })),
   ]
   const rows = [

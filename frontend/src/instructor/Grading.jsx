@@ -4,7 +4,8 @@
 
 import { ClipboardCheck } from 'lucide-react'
 import { useState } from 'react'
-import { useTitle } from '../utils/hooks.js'
+import Pagination from '../components/Pagination'
+import { usePages, useTitle } from '../utils/hooks.js'
 import GradeAttempt from './GradeAttempt'
 import { useApiResource } from './instructorApi'
 
@@ -14,6 +15,7 @@ export default function Grading() {
   const [saved, setSaved] = useState([]) // [{ id, student, score, passed }]
 
   const waiting = (attempts ?? []).filter((attempt) => !saved.some(({ id }) => id === attempt.id))
+  const { shown, pages } = usePages(waiting)
   const last = saved.at(-1)
 
   return (
@@ -48,10 +50,11 @@ export default function Grading() {
           <p>New scenario answers appear here.</p>
         </section>
       ) : (
-        waiting.map((attempt) => (
+        shown.map((attempt) => (
           <GradeAttempt key={attempt.id} attempt={attempt} onSaved={(result) => setSaved([...saved, { ...result, student: attempt.student }])} />
         ))
       )}
+      <Pagination {...pages} />
     </>
   )
 }

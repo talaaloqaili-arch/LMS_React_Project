@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { writeQuestions } from '../ai/aiRequests.js'
 import Field from '../components/Field.jsx'
+import Pagination from '../components/Pagination'
+import { usePages } from '../utils/hooks.js'
 import { QUESTION_TYPES } from './questions'
 
 const toggle = (list, value) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value])
@@ -11,6 +13,7 @@ const toggle = (list, value) => (list.includes(value) ? list.filter((item) => it
 export default function QuizGenerator({ courseId, lessons, onQuestions }) {
   const dispatch = useDispatch()
   const withText = lessons.filter((lesson) => lesson.content)
+  const { shown, pages } = usePages(withText)
   const [lessonIds, setLessonIds] = useState(withText.map((lesson) => lesson.id))
   const [types, setTypes] = useState(['mcq', 'true_false'])
   const [count, setCount] = useState(5)
@@ -42,9 +45,10 @@ export default function QuizGenerator({ courseId, lessons, onQuestions }) {
         <>
           <fieldset className="checks">
             <legend>From these lessons</legend>
-            {withText.map((lesson) => (
+            {shown.map((lesson) => (
               <label key={lesson.id}><input type="checkbox" checked={lessonIds.includes(lesson.id)} onChange={() => setLessonIds(toggle(lessonIds, lesson.id))} /> {lesson.title}</label>
             ))}
+            <Pagination {...pages} />
           </fieldset>
           <fieldset className="checks">
             <legend>Question types</legend>

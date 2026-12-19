@@ -8,19 +8,19 @@ use App\Models\User;
 use App\Services\CourseRankings;
 use App\Services\ReportPeriod;
 use App\Services\TrainingCategory;
+use App\Support\PageSize;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ReportsController extends Controller
 {
-    private const PAYMENTS_PER_PAGE = 25;
-
     public function __invoke(Request $request, CourseRankings $rankings): JsonResponse
     {
         $data = $request->validate([
             'from' => ['bail', 'required', 'date_format:Y-m-d'],
             'to' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:from'],
             'payment_page' => ['sometimes', 'required', 'integer', 'min:1'],
+            'all_payments' => ['sometimes', 'boolean'], // for the CSV file
         ]);
 
         $period = new ReportPeriod($data['from'], $data['to']);
@@ -34,12 +34,13 @@ class ReportsController extends Controller
             ->toBase()->get();
 
         $total = (int) $categories->sum('sales');
-        $lastPage = max(1, (int) ceil($total / self::PAYMENTS_PER_PAGE));
+        $pageSize = $request->boolean('all_payments') ? max(1, $total) : PageSize::for($total);
+        $lastPage = max(1, (int) ceil($total / $pageSize));
         $page = min((int) ($data['payment_page'] ?? 1), $lastPage);
         $history = $payments
             ->with('user:id,name', 'course:id,title')
             ->latest('paid_at')->orderByDesc('id')
-            ->forPage($page, self::PAYMENTS_PER_PAGE)
+            ->forPage($page, $pageSize)
             ->get(['id', 'user_id', 'course_id', 'amount', 'paid_at'])
             ->map(fn (Enrollment $payment) => [
                 'id' => $payment->id,

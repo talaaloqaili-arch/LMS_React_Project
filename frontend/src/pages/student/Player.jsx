@@ -6,6 +6,8 @@ import StudentLogout from './StudentLogout'
 import LessonContent from './LessonContent'
 import CourseQuizzes from './quiz/CourseQuizzes'
 import CourseHelp from '../../community/CourseHelp'
+import Pagination from '../../components/Pagination'
+import { usePages } from '../../utils/hooks.js'
 import { finishLesson } from './studentCoursesApi'
 
 export default function Player({ data }) {
@@ -16,12 +18,14 @@ export default function Player({ data }) {
   ))
   const index = lessons.findIndex((lesson) => lesson.id === selected)
   const lesson = lessons[index]
+  const { shown, pages, showItem } = usePages(lessons, { firstItem: index })
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
 
   function selectLesson(id) {
     setSaveError('')
     setSelected(id)
+    showItem(lessons.findIndex((item) => item.id === id))
   }
 
   async function finish() {
@@ -54,7 +58,7 @@ export default function Player({ data }) {
         <div className="player-body">
           <nav className="player-list" aria-label="Lessons">
             <h2>Lessons</h2>
-            {lessons.map((item) => {
+            {shown.map((item) => {
               const done = Boolean(progress.completed_lessons[item.id])
               const Icon = done ? CircleCheckBig : item.type === 'video' ? CirclePlay : BookOpenText
               return (
@@ -65,6 +69,7 @@ export default function Player({ data }) {
                 </button>
               )
             })}
+            <Pagination {...pages} />
           </nav>
           <div className="player-main">
             <LessonContent key={lesson.id} courseId={course.id} lesson={lesson}
