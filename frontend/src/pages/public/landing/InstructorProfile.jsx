@@ -25,7 +25,7 @@ export default function InstructorProfile() {
       <main className="container page">
         <section className="page-state" role="alert">
           <h1>Instructor profile unavailable</h1>
-          <p>{error || 'This instructor profile could not be found.'}</p>
+          <p>{error || 'This instructor profile could not be found'}</p>
           {error && <button className="btn btn-ghost" type="button" onClick={reload}>Try again</button>}
         </section>
       </main>
@@ -54,7 +54,7 @@ export default function InstructorProfile() {
       <section className="panel">
         <div className="panel-head"><h2>Courses</h2></div>
         {courses.length === 0 ? (
-          <div className="page-state"><p>No published courses yet.</p></div>
+          <div className="page-state"><p>No published courses yet</p></div>
         ) : (
           <div className="course-grid">
             {courseList.shown.map((course) => (
@@ -79,7 +79,7 @@ export default function InstructorProfile() {
         <div className="panel-head"><h2>Student reviews</h2></div>
         <Reviews formOnly target="instructors" id={instructor.id} question="How is this instructor?" onSaved={reload} />
         {reviews.length === 0 ? (
-          <div className="page-state"><p>No reviews yet.</p></div>
+          <div className="page-state"><p>No reviews yet</p></div>
         ) : (
           <ul className="reviews">
             {reviewList.shown.map((review) => (
@@ -89,7 +89,7 @@ export default function InstructorProfile() {
                     <strong>{review.name}</strong>
                     <span className="stars"><Star size={15} fill="currentColor" /><span>{review.rating}/5</span></span>
                   </div>
-                  <p>{review.comment || 'Left a rating without a comment.'}</p>
+                  <p>{review.comment || 'Left a rating without a comment'}</p>
                 </div>
               </li>
             ))}

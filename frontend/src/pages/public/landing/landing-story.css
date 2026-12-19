@@ -21,8 +21,14 @@
 .chapter.on { visibility: visible; transition-delay: 0s; }
 .chapter.on :is(a, button, p) { pointer-events: auto; }
 .chapter :is(h1, h2) { font-size: clamp(3rem, min(6.3vw, 12.5vh), 7.4rem); font-weight: 860; font-stretch: 78%; line-height: 0.96; letter-spacing: -0.022em; word-spacing: 0.06em; }
-.line { display: block; overflow: hidden; padding: 0.06em 0.12em 0.14em 0; margin-bottom: -0.16em; white-space: nowrap; }
+.line { display: block; clip-path: inset(0 -0.35em); padding: 0.06em 0.12em 0.14em 0; margin-bottom: -0.16em; }
 .line > span { display: block; translate: 0 115%; rotate: 4deg; transform-origin: 0 100%; transition: translate 0.35s ease-in, rotate 0.35s; }
+.chapter { container-type: inline-size; }
+.chapter .line {
+  font-size: min(1em, 16cqi);
+  white-space: normal;
+  text-wrap: balance;
+}
 .line:last-child { color: var(--red); font-style: italic; }
 .story-dark .line:last-child { color: #ff6b79; }
 .on-scenario .line:last-child { color: #fff; }
@@ -56,14 +62,24 @@
 /* The lists of courses and instructors */
 .story-list { display: grid; gap: 0.55rem; max-width: 520px; margin-top: 1.5rem; }
 .chapter.on .story-list a { pointer-events: auto; }
-.story-list a { display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem 1.1rem; border-radius: 14px; background: #fff; color: var(--navy); text-decoration: none; transition: translate 0.2s; }
-.story-list a:hover { translate: 6px 0; }
+.story-list a:not(.btn) { display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem 1.1rem; border-radius: 14px; background: #fff; color: var(--navy); text-decoration: none; transition: translate 0.2s; }
+.story-list a:not(.btn):hover { translate: 6px 0; }
 .story-list a > span:not(.story-initials) { display: grid; flex: 1; min-width: 0; }
 .story-list b { font-size: 1.1rem; font-weight: 720; line-height: 1.25; }
 .story-list small { color: var(--text-2); }
 .story-list strong { font-size: 1.25rem; font-weight: 820; font-stretch: 78%; }
 .story-initials { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; }
-.story-list .story-list-all { justify-self: start; padding: 0.4rem 0; background: none; color: inherit; font-weight: 680; text-decoration: underline; }
+
+.story-list > .btn-white {
+  justify-self: start;
+  margin-top: 0.35rem;
+  padding: 0.5rem 1.6rem;
+  box-shadow: inset 0 -3px 0 #ccd5e2;
+}
+.story-list > .btn-white:hover {
+  background: #eef3fb;
+  box-shadow: inset 0 -3px 0 #b9c6d8;
+}
 
 /* Links of the chapters, beside the logo */
 .chapter-links { position: absolute; top: 1.4rem; left: calc(clamp(1.25rem, 3.4vw, 3.5rem) + 200px); z-index: 21; display: flex; align-items: center; gap: clamp(0.8rem, 1.5vw, 1.6rem); height: 44px; }
