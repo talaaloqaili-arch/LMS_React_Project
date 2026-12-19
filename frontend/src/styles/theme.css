@@ -500,17 +500,22 @@
 .player .player-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 430px); gap: 1.1rem; align-items: start; align-content: start; width: 100%; max-width: none; margin: 0; padding: 1.1rem; }
 .player .player-main > :is(.lesson, .page-state) { border-radius: var(--round); background: #fff; overflow: hidden; }
 .player .lesson > * { margin-inline: clamp(1.2rem, 2.6vw, 2.2rem); }
-.player .lesson > h1 { position: relative; display: grid; align-items: center; min-height: 210px; margin: 0 0 1.6rem; padding: 1.5rem 260px 1.5rem clamp(1.2rem, 2.6vw, 2.2rem); background: var(--blue); color: #fff; font-size: clamp(2.2rem, 3.6vw, 3.4rem); font-weight: var(--big); font-stretch: 75%; line-height: 0.95; }
-.player .lesson > h1::after { content: ''; position: absolute; right: 1.5rem; bottom: 0; width: 230px; height: 196px; background: url('../assets/scenes/learner.webp') right bottom / contain no-repeat; }
-.player .student-lesson-reading { max-width: 68ch; font-size: 1.2rem; line-height: 1.7; }
-.player .lesson footer { margin-bottom: 1.5rem; border-top-width: 2px; }
-.player .sq-courses { grid-column: 1; max-width: none; margin: 0; padding: clamp(1.1rem, 1.8vw, 1.7rem); border-radius: var(--round); background: #fff; }
-.player .sq-courses .sq-card { background: #eef2f8; }
+.player .lesson > h1 { position: relative; display: grid; align-items: center; min-height: 154px; margin: 0 0 1.15rem; padding: 1rem min(26%, 200px) 1rem clamp(1.2rem, 2.6vw, 2.2rem); background: var(--blue); color: #fff; font-size: clamp(2.2rem, 3.6vw, 3.4rem); font-weight: var(--big); font-stretch: 75%; line-height: 0.95; overflow-wrap: anywhere; }
+.player .lesson > h1::after { content: ''; position: absolute; right: 1.5rem; bottom: 0; width: min(22%, 175px); height: 142px; background: url('../assets/scenes/learner.webp') right bottom / contain no-repeat; }
+.player .student-lesson-reading { max-width: 68ch; font-size: 1.15rem; line-height: 1.58; }
+.player .lesson footer { margin-block: 1.2rem 1.1rem; padding-top: 0.85rem; border-top-width: 2px; }
+.player .sq-courses { grid-column: 1; gap: 0.65rem; max-width: none; margin: 0; padding: clamp(0.9rem, 1.2vw, 1.2rem); border-radius: var(--round); background: #fff; }
+.player .sq-courses .sq-card { gap: 0.65rem; padding: 0.75rem 0.95rem; background: #eef2f8; }
 .player .course-help { grid-column: 2; grid-row: 1 / 4; position: sticky; top: calc(72px + 1.1rem); display: flex; flex-direction: column; height: calc(100dvh - 72px - 2.2rem); min-height: 480px; margin: 0; padding: 0.5rem 1.2rem 1.2rem; border-radius: var(--round); background: #fff; }
 .player .course-help .tabs { flex: none; margin-bottom: 0.9rem; }
 .player .course-help .tabs button { flex: 1; justify-content: center; }
 .player .course-help > [role='tabpanel']:not([hidden]) { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; }
-.player .course-help .assistant { flex: 1; height: auto; padding: 0; border: 0; border-radius: 0; }
+.player .course-help .assistant { flex: 1; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; }
+.player .course-help .assistant .chat { min-height: 0; }
+.player .course-help .assistant .inline-form { flex: none; }
+.player .chat-start { width: 100%; margin: 0 auto; padding-top: 0.45rem; }
+.player .chat-start img { width: 100px; }
+.player .chat-start .chips { width: 100%; margin-top: 0.55rem; }
 .player .chat-start img { animation: float 3.5s ease-in-out infinite alternate; }
 .player .chat-start h3 { margin-top: 0.6rem; font-size: 1.5rem; font-weight: 820; font-stretch: 80%; }
 .player .chat-start .chips button { width: 100%; border-radius: 12px; background: #eef2f8; text-align: left; }
@@ -663,7 +668,7 @@
 
 @media (max-width: 1240px) {
   .player .player-main { grid-template-columns: minmax(0, 1fr); }
-  .player .course-help { grid-column: 1; grid-row: auto; position: static; height: 620px; }
+  .player .course-help { grid-column: 1; grid-row: auto; position: static; height: clamp(430px, 72dvh, 560px); min-height: 0; }
   .lr-overview { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 960px) {
@@ -728,8 +733,8 @@
   .explain-numbers::after { right: 1rem; width: 84px; height: 90px; }
   .explain-numbers .findings { width: 100%; }
   .player .player-main { padding: 0.8rem; }
-  .player .lesson > h1 { min-height: 0; padding: 1.4rem 1.2rem 130px; }
-  .player .lesson > h1::after { width: 170px; height: 120px; }
+  .player .lesson > h1 { min-height: 110px; padding: 1rem calc(1.5rem + min(25vw, 108px)) 1rem 1.2rem; }
+  .player .lesson > h1::after { right: 0.75rem; width: min(25vw, 108px); height: 100px; }
 }
 @media (prefers-reduced-motion: reduce) { .player .chat-start img { animation: none; } }
 @media print {

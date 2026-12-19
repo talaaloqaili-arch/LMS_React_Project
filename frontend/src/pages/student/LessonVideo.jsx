@@ -1,7 +1,7 @@
 import { lessonEmbedUrl } from './lessonMedia'
 
 export default function LessonVideo({ url, title }) {
-  if (!url) return <p className="muted">No video is available for this lesson.</p>
+  if (!url) return <p className="muted">No video is available for this lesson</p>
 
   const embed = lessonEmbedUrl(url)
   return (
