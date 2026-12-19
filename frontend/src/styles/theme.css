@@ -665,6 +665,20 @@
 .floor-site.auth .role-choice label { border-color: transparent; border-radius: 16px; background: #eef2f8; }
 .floor-site.auth .role-choice .on { border-color: var(--red); background: #fff0f1; }
 .floor-site.auth.auth-admin { background: #10b981; }
+.floor-site .auth-form a:is([href="/forgot-password"], [href="/register"]) {
+  color: var(--blue);
+  font-weight: 650;
+  text-decoration: none;
+  border-radius: 3px;
+  transition: color 0.15s;
+}
+.floor-site .auth-form a:is([href="/forgot-password"], [href="/register"]):hover {
+  color: var(--navy);
+}
+.floor-site .auth-form a:is([href="/forgot-password"], [href="/register"]):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
 .floor-site.auth.auth-admin .auth-side { background: none; }
 .floor-site.auth.auth-admin .hanger-hole { background: #10b981; }
 .floor-site.auth.auth-admin .auth-side::after { background-image: url('../assets/scenes/admin.webp'); }
