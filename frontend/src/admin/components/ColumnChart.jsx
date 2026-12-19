@@ -12,10 +12,10 @@ const tooltip = {
   overflowWrap: 'anywhere',
 }
 
-export default function ColumnChart({ data, categoryKey, valueKey, label, formatValue = String, allowDecimals = true }) {
+export default function ColumnChart({ data, categoryKey, valueKey, label, formatValue = String, allowDecimals = true, fillPanel = false }) {
   return (
     <div className="admin-column-chart">
-      <ResponsiveContainer width="100%" height={260} minWidth={0}>
+      <ResponsiveContainer width="100%" height={fillPanel ? "100%" : 260} minWidth={0}>
         <BarChart accessibilityLayer data={data} margin={{ top: 24, right: 8, left: 0, bottom: 0 }} barCategoryGap="32%" aria-label={label}>
           <CartesianGrid vertical={false} stroke="#e4e8f0" />
           <XAxis dataKey={categoryKey} {...axis} interval="preserveStartEnd" minTickGap={8} />

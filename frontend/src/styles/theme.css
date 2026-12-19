@@ -67,6 +67,18 @@
   pointer-events: none;
 }
 
+.floor-admin :is(.admin-page-heading, .admin-approvals-header, .admin-report-header) {
+  gap: 0.65rem;
+  min-height: 172px;
+  margin-bottom: clamp(1rem, 1.5vw, 1.5rem);
+  padding: 1rem min(30%, 280px) 1rem var(--pad);
+}
+.floor-admin :is(.admin-page-heading, .admin-approvals-header, .admin-report-header)::after {
+  width: min(24%, 240px);
+  height: 158px;
+}
+.floor-admin .admin-page-heading .admin-button { min-height: 44px; }
+
 .app :is(.page-header, .lr-header, .catalog-page-header, .course-hero, .profile-head) h1,
 .app .payment > h1, .floor-admin h1, .sq-heading h1 {
   font-size: clamp(2.3rem, 4.4vw, 4rem);
@@ -98,6 +110,7 @@
 /* ---------- The frame: side menu and content ---------- */
 
 .app { grid-template-columns: 244px minmax(0, 1fr); background: var(--page); }
+.floor-admin { --pad: clamp(1rem, 1.6vw, 1.75rem); }
 .floor-admin { background: var(--page); color: var(--navy); }
 .floor-admin.admin-shell { grid-template-columns: 244px minmax(0, 1fr); }
 .app .app-main, .floor-admin .admin-main { width: 100%; max-width: none; padding: var(--pad); }
@@ -125,8 +138,16 @@
 :is(.app, .floor-admin, .player, .sq-page) h3 { font-weight: 740; }
 .app .panel { margin-bottom: 1.1rem; }
 .app .editor { gap: 0 1.1rem; }
-.floor-admin :is(.admin-dashboard, .admin-applications, .admin-loading-layout) { gap: 1.1rem; }
-.floor-admin .admin-dashboard-columns { gap: 1.1rem; }
+.floor-admin {
+  --card-gap: clamp(8px, 0.8vw, 12px);
+  --card-padding: clamp(12px, 1.2vw, 18px);
+}
+.floor-admin :is(.admin-dashboard, .admin-dashboard-columns, .admin-applications, .admin-loading-layout) {
+  gap: var(--card-gap);
+}
+@media screen {
+  .floor-admin .admin-panel { padding: var(--card-padding); }
+}
 
 .app :is(input:not([type='radio'], [type='checkbox']), textarea, select),
 .floor-admin :is(.admin-user-filters, .admin-date-range) :is(input, select),
@@ -172,7 +193,7 @@
   background: none;
   overflow: visible;
 }
-.floor-admin .admin-stats { margin-bottom: 0; }
+.floor-admin .admin-stats { gap: var(--card-gap); margin-bottom: 0; }
 .app .stat, .floor-admin .admin-stat, .lr-overview article {
   display: flex;
   flex-direction: column;
@@ -186,6 +207,12 @@
   background: var(--tile);
   color: var(--tile-ink);
   box-shadow: none;
+}
+@media screen {
+  .floor-admin .admin-stat {
+    min-height: 116px;
+    padding: var(--card-padding);
+  }
 }
 :is(.stat, .admin-stat) { --tile: var(--navy); --tile-ink: #fff; }
 :is(.stat, .admin-stat):nth-child(6n + 2) { --tile: var(--blue, #2563eb); }
@@ -402,7 +429,7 @@
 /* ---------- Admin ---------- */
 
 .floor-admin .admin-page-heading .admin-button { margin: 0; border: 0; background: var(--navy); color: #fff; }
-.floor-admin .admin-report-toolbar { margin-bottom: 1.1rem; }
+.floor-admin .admin-report-toolbar { margin-bottom: var(--card-gap); }
 .floor-admin .admin-report-presets button { min-height: 44px; border: 0; border-radius: 14px; }
 .floor-admin .admin-toolbar-button { border: 0; }
 .floor-admin .admin-bar-track { height: 14px; border-radius: 7px; background: #e4eaf3; }
@@ -482,9 +509,20 @@
 }
 @media (max-width: 640px) {
   .app :is(.page-header, .lr-header, .catalog-page-header, .payment > h1, .profile-head),
-  .floor-admin :is(.admin-page-heading, .admin-approvals-header, .admin-report-header), .sq-page .sq-heading { min-height: 0; padding: 1.6rem var(--pad) 138px; }
+  .sq-page .sq-heading { min-height: 0; padding: 1.6rem var(--pad) 138px; }
   .app :is(.page-header, .lr-header, .catalog-page-header, .payment > h1, .profile-head)::after,
-  .floor-admin :is(.admin-page-heading, .admin-approvals-header, .admin-report-header)::after, .sq-page .sq-heading::after { width: 190px; height: 128px; }
+  .sq-page .sq-heading::after { width: 190px; height: 128px; }
+  .floor-admin :is(.admin-page-heading, .admin-approvals-header, .admin-report-header) {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 112px;
+    padding-inline-end: calc(var(--pad) + min(23vw, 120px));
+  }
+  .floor-admin :is(.admin-page-heading, .admin-approvals-header)::after {
+    width: min(23vw, 120px);
+    height: 100px;
+  }
+  .floor-admin .admin-report-header { padding-inline-end: var(--pad); }
+  .floor-admin .admin-report-header::after { display: none; }
   .sq-page .sq-heading { padding-inline: 0; }
   .app .panel.profile-head { grid-template-columns: 1fr; gap: 1rem; padding: 1.6rem var(--pad) 150px; }
   .app .picks .pick-reason { padding-right: 6rem; }
@@ -493,7 +531,7 @@
   .app .filters { grid-template-columns: minmax(0, 1fr); }
   .app .stats, .floor-admin .admin-stats, .lr-overview { grid-template-columns: 1fr 1fr; }
   .lr-overview .lr-hero { grid-column: 1 / -1; }
-  .app .stat, .floor-admin .admin-stat, .lr-overview article { min-height: 120px; }
+  .app .stat, .lr-overview article { min-height: 120px; }
   .app .my-course, .app .student-course-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding: 0; }
   .app .my-course-cover, .app .student-course-row .my-course-cover { grid-row: auto; height: 150px; }
   .app .my-course > div:not(.my-course-cover) { padding: 1rem 1.2rem 0; }
