@@ -15,7 +15,7 @@ export default function TakeQuiz() {
   const [error, setError] = useState('')
   const { questions } = quiz
   const { shown, start, pages, showItem } = usePages(questions)
-  if (!questions.length) return <p className="sq-state">There are no questions in this quiz yet.</p>
+  if (!questions.length) return <p className="sq-state">There are no questions in this quiz yet</p>
 
   const answered = questions.filter(q => q.type === 'scenario' ? values[q.id]?.trim() : Number.isInteger(values[q.id]))
 

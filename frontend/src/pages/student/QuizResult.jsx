@@ -19,12 +19,12 @@ export default function QuizResult() {
         <section className="sq-stack">
           <ResultSummary quiz={quiz} result={result} reload={resource.reload} />
           <h2>Your answers</h2>
-          {result.answers.length === 0 && <p className="sq-state">No answers were recorded.</p>}
+          {result.answers.length === 0 && <p className="sq-state">No answers were recorded</p>}
           {shown.map((answer, i) => <AnswerReview key={answer.question_id} answer={answer}
             question={questions.get(answer.question_id)} number={start + i + 1} />)}
           <Pagination {...pages} />
         </section>
-      ) : <p role="alert">This attempt belongs to a different quiz.</p>}
+      ) : <p role="alert">This attempt belongs to a different quiz</p>}
     </QuizState>
   )
 }
