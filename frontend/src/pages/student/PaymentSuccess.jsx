@@ -12,16 +12,16 @@ function Confirmation({ sessionId }) {
       <h1>Receipt unavailable</h1>
       {error && <p role="alert">{error}</p>}
       <button type="button" className="btn btn-ghost" onClick={reload}>Try again</button>
-      <Link to="/my-courses">My courses</Link>
+      <Link className="btn btn-ghost payment-secondary" to="/my-courses">My courses</Link>
     </main>
   )
 
   if (payment.status !== 'paid') return (
     <main className="container page page-state">
       <h1>Payment confirmation pending</h1>
-      <p>The course will appear in My courses once Stripe confirms the payment.</p>
+      <p>The course will appear in My courses once Stripe confirms the payment</p>
       <button type="button" className="btn btn-primary" onClick={reload}>Check again</button>
-      <Link to="/my-courses">My courses</Link>
+      <Link className="btn btn-ghost payment-secondary" to="/my-courses">My courses</Link>
     </main>
   )
 

@@ -793,6 +793,69 @@
 .app .student-learning-page .lr-badge p { margin-bottom: 0.85rem; }
 .app .student-learning-page .lr-overview article { min-height: 116px; }
 
+.app .payment > h1 {
+  gap: 0.65rem;
+  min-height: 166px;
+  margin-bottom: 1rem;
+}
+.app .payment > h1::after { width: min(24%, 240px); height: 152px; }
+.app .payment-box {
+  max-width: 920px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  grid-template-rows: repeat(5, auto);
+  align-content: start;
+  gap: 0.65rem 1rem;
+}
+.app .payment-box > :not(.my-course-cover) { grid-column: 2; margin-inline: 0 1rem; }
+.app .payment-box > div:nth-child(2) { margin-top: 1rem; }
+.app .payment-box > :last-child { margin-bottom: 1rem; }
+.app .payment-box .my-course-cover {
+  grid-row: 1 / -1;
+  position: relative;
+  align-self: stretch;
+  min-height: 0;
+  height: auto;
+}
+.app .payment-box .my-course-cover > .cover { display: block; height: auto; }
+@media (min-width: 761px) {
+  .app .payment-box:has(> .form-error) { grid-template-rows: repeat(6, auto); }
+  .app .payment-box .my-course-cover > .cover {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+.app .payment-box .payment-receipt { padding: 0.75rem 0.9rem; }
+.app .payment-secondary {
+  min-height: 54px;
+  padding: 0.5rem 1.6rem;
+  background: #fff;
+  font-size: 1.06rem;
+  box-shadow: inset 0 -3px 0 #ccd5e2;
+}
+.app .payment-secondary:hover {
+  background: #eef3fb;
+  box-shadow: inset 0 -3px 0 #b9c6d8;
+}
+.app .page-state > .payment-secondary {
+  min-height: 44px;
+  min-width: 130px;
+  padding: 0.5rem 1.15rem;
+  background: var(--navy);
+  color: #fff;
+  font-size: 1rem;
+  box-shadow: none;
+}
+.app .page-state > .payment-secondary:hover {
+  background: #253349;
+  box-shadow: none;
+}
+.app .result { gap: 1rem; padding: 1.25rem 1rem; }
+.app .result .receipt-slot { padding-bottom: 1rem; }
+.app .result .receipt { padding: 2rem 1.15rem 1.2rem; }
+
 @media (min-width: 641px) {
   .app .student-learning-page .student-course-row {
     grid-template-columns: clamp(95px, 11vw, 156px) minmax(0, 1fr);
@@ -805,6 +868,15 @@
 @media (min-width: 1120px) {
   .app .course-catalog .course-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (max-width: 760px) {
+  .app .payment-box { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; max-width: 540px; }
+  .app .payment-box > :not(.my-course-cover) { grid-column: 1; margin-inline: 1rem; }
+  .app .payment-box > div:nth-child(2) { margin-top: 0; }
+  .app .payment-box .my-course-cover { grid-row: auto; }
+  .app .payment-box .my-course-cover > .cover { max-height: 190px; object-fit: contain; }
+}
 @media (max-width: 640px) {
+  .app .payment > h1 { min-height: 0; padding-block: 1rem 90px; }
+  .app .payment > h1::after { width: 125px; height: 84px; }
   .app .course-catalog .course-grid { grid-template-columns: minmax(0, 1fr); }
 }
