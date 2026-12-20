@@ -38,7 +38,7 @@ export default function MyCourses() {
   const { shown, pages } = usePages(courses)
 
   return (
-    <main className="container page student-learning-page">
+    <main className="container page student-learning-page my-courses-page">
       <LearningHeader title="My courses" />
       {loading && <PageState text="Loading your courses" />}
       {error && (
