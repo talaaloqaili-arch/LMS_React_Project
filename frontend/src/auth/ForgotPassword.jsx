@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { api } from '../api.js'
 import Field from '../components/Field.jsx'
 import { useForm } from '../utils/hooks.js'
-import { forgotPassword } from './authSlice.js'
 import AuthShell from './AuthShell.jsx'
 
 export default function ForgotPassword() {
   const [sent, setSent] = useState(false)
-  const { submit, input, message, busy } = useForm(forgotPassword, { email: '' }, () => setSent(true))
+  const { submit, input, message, busy } = useForm({ email: '' }, async (form) => {
+    await api.post('/forgot-password', form)
+    setSent(true)
+  })
 
   return (
     <AuthShell title="Forgot your password?" text="Write your email and we will send you a link to choose a new one.">

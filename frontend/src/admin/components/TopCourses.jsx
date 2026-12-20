@@ -1,4 +1,4 @@
-import { formatMoney } from '../format.js'
+import { formatMoney } from '../../utils/format.js'
 import CourseRating from './CourseRating.jsx'
 
 export default function TopCourses({ courses, empty = 'No courses yet.' }) {

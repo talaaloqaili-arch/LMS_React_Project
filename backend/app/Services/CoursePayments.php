@@ -25,8 +25,8 @@ class CoursePayments
             'Test checkout is not configured.',
         );
 
-        $amount = (int) round($course->price * 100);
-        abort_if(strtoupper($course->currency) !== 'USD' || $amount < 50, 422, 'Checkout requires a USD price of at least $0.50.');
+        $amount = $course->priceInFils();
+        abort_if($course->currency !== 'JOD' || $amount < 500, 422, 'Checkout requires a price of at least 0.50 JOD.');
 
         abort_if($student->enrollments()->where('course_id', $course->id)->exists(), 409, 'You already have this course.');
 
@@ -78,18 +78,35 @@ class CoursePayments
                 'line_items' => [[
                     'price_data' => [
                         'currency' => 'usd',
-                        'unit_amount' => $checkout->amount_minor,
-                        'product_data' => ['name' => $checkout->course_title],
+                        'unit_amount' => $this->toCents($checkout->amount_minor),
+                        'product_data' => [
+                            'name' => $checkout->course_title,
+                            'description' => 'Price: '.($checkout->amount_minor / 1000).' JOD (1 JOD = '.config('checkout.usd_per_jod').' USD)',
+                        ],
                     ],
                     'quantity' => 1,
                 ]],
-            ], ['idempotency_key' => $checkout->checkout_key]);
+            ], ['idempotency_key' => $checkout->checkout_key.'-usd']);
 
             $checkout->stripe_session_id = $session->id;
             $checkout->save();
 
             return $session;
         });
+    }
+
+    // Our prices are in fils and Stripe wants US cents: 15 JOD = 15000 fils = 2115 cents
+    private function toCents(int $fils): int
+    {
+        return (int) round($fils / 1000 * config('checkout.usd_per_jod') * 100);
+    }
+
+    // Asks Stripe about one payment, and opens the course if it is paid.
+    // So the course opens also when the webhook is late or "stripe listen" is not running.
+    public function check(string $sessionId): void
+    {
+        $stripe = new StripeClient(config('checkout.stripe_secret'));
+        $this->fulfill($stripe->checkout->sessions->retrieve($sessionId));
     }
 
     public function fulfill(Session $session): void
@@ -103,7 +120,7 @@ class CoursePayments
             $checkout = CourseCheckout::query()->where('stripe_session_id', $session->id)->lockForUpdate()->first();
 
             if (! $checkout || $session->client_reference_id !== (string) $checkout->id
-                || $session->currency !== 'usd' || $session->amount_total !== $checkout->amount_minor) {
+                || $session->currency !== 'usd' || $session->amount_total !== $this->toCents($checkout->amount_minor)) {
                 return;
             }
 
@@ -120,7 +137,7 @@ class CoursePayments
             }
 
             $enrollment->fill([
-                'amount' => $checkout->amount_minor / 100,
+                'amount' => $checkout->amount_minor / 1000,
                 'stripe_session_id' => $session->id,
                 'paid_at' => now(),
             ])->save();

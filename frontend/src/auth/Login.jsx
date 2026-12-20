@@ -1,13 +1,19 @@
+import { useDispatch } from 'react-redux'
 import { Link, useLocation } from 'react-router-dom'
+import { api } from '../api.js'
 import Field from '../components/Field.jsx'
 import { useForm } from '../utils/hooks.js'
-import { login } from './authSlice.js'
+import { sessionOpened } from './authSlice.js'
 import AuthShell from './AuthShell.jsx'
 
-// After the login, GuestOnly moves the user to his first page
+// Sends the email and the password, and saves the user in Redux. Then GuestOnly moves the user to his first page
 export default function Login() {
   const { state } = useLocation()
-  const { submit, input, message, busy } = useForm(login, { email: '', password: '' })
+  const dispatch = useDispatch()
+  const { submit, input, message, busy } = useForm({ email: '', password: '' }, async (form) => {
+    const { data } = await api.post('/login', form, { headers: { 'X-Refresh-Cookie': '1' } })
+    dispatch(sessionOpened(data))
+  })
 
   return (
     <AuthShell title="Log in" text="Pick up your training where you left it.">

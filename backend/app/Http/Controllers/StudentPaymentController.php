@@ -8,6 +8,7 @@ use App\Services\CoursePayments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Stripe\Checkout\Session;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\SignatureVerificationException;
@@ -22,7 +23,9 @@ class StudentPaymentController extends Controller
 
         try {
             $session = $payments->begin($request->user(), $course);
-        } catch (ApiErrorException) {
+        } catch (ApiErrorException $error) {
+            // The student sees a short message. The real reason goes to storage/logs/laravel.log
+            Log::error('Stripe error', ['status' => $error->getHttpStatus(), 'code' => $error->getStripeCode(), 'message' => $error->getMessage()]);
             abort(502, 'Stripe is temporarily unavailable. Please try again.');
         }
 
@@ -32,19 +35,30 @@ class StudentPaymentController extends Controller
         ]])->header('Cache-Control', 'private, no-store');
     }
 
-    public function status(Request $request, string $session): JsonResponse
+    public function status(Request $request, string $session, CoursePayments $payments): JsonResponse
     {
         $student = $request->user();
         $checkout = CourseCheckout::query()->where('user_id', $student->id)
             ->where('stripe_session_id', $session)->firstOrFail();
-        $enrollment = $student->enrollments()->where('course_id', $checkout->course_id)
-            ->where('stripe_session_id', $session)->whereNotNull('paid_at')->first();
+        $paid = $student->enrollments()->where('course_id', $checkout->course_id)
+            ->where('stripe_session_id', $session)->whereNotNull('paid_at');
+        $enrollment = $paid->first();
+
+        // The webhook did not come yet, so we ask Stripe
+        if (! $enrollment) {
+            try {
+                $payments->check($session);
+            } catch (ApiErrorException $error) {
+                Log::error('Stripe error', ['status' => $error->getHttpStatus(), 'code' => $error->getStripeCode(), 'message' => $error->getMessage()]);
+            }
+            $enrollment = $paid->first();
+        }
 
         return response()->json(['data' => [
             'status' => $enrollment ? 'paid' : 'pending',
             'paid_at' => $enrollment?->paid_at?->toIso8601String(),
             'price_minor' => $checkout->amount_minor,
-            'currency' => 'USD',
+            'currency' => 'JOD',
             'course' => ['id' => $checkout->course_id, 'title' => $checkout->course_title],
         ]])->header('Cache-Control', 'private, no-store');
     }

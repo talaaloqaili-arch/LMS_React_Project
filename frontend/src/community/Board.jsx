@@ -1,11 +1,13 @@
 import { MessagesSquare, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { initialsOf, timeAgo } from '../admin/format.js'
+import { api } from '../api.js'
+import LoadError from '../components/LoadError'
 import PageState from '../components/PageState'
 import Pagination from '../components/Pagination'
-import { refreshCourseData, sendPost } from '../store/coursesSlice'
-import { useCourseData } from '../store/useCourseData'
+import { loadData } from '../store/dataSlice'
+import { useData } from '../store/useData'
+import { initialsOf, timeAgo } from '../utils/format.js'
 import { usePages } from '../utils/hooks.js'
 import './community.css'
 
@@ -15,25 +17,18 @@ const CHECK_EVERY = 15000 // new posts come every 15 seconds
 export default function Board({ courseId }) {
   const dispatch = useDispatch()
   const path = `/v1/courses/${courseId}/board`
-  const { data, loading, error, reload } = useCourseData(path)
+  const { data, loading, error, reload } = useData(path)
   const { shown, pages, showItem } = usePages(data?.data ?? [])
 
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!document.hidden) dispatch(refreshCourseData(path))
+      if (!document.hidden) dispatch(loadData(path))
     }, CHECK_EVERY)
     return () => clearInterval(timer)
   }, [dispatch, path])
 
   if (loading) return <PageState text="Loading the board" />
-  if (error) {
-    return (
-      <div className="page-state">
-        <p role="alert">{error}</p>
-        <button className="btn btn-ghost" type="button" onClick={reload}>Try again</button>
-      </div>
-    )
-  }
+  if (error) return <LoadError error={error} reload={reload} />
 
   return (
     <div className="board">
@@ -59,6 +54,7 @@ export default function Board({ courseId }) {
   )
 }
 
+// The answers under a question, and the form to write one
 function Replies({ courseId, post }) {
   const { shown, pages, showItem } = usePages(post.replies)
 
@@ -71,6 +67,7 @@ function Replies({ courseId, post }) {
   )
 }
 
+// One question or one answer
 function Post({ post }) {
   return (
     <div className="post">
@@ -87,6 +84,7 @@ function Post({ post }) {
   )
 }
 
+// Sends a question. With a parentId it sends an answer.
 function PostForm({ courseId, parentId, label, button, onSent }) {
   const dispatch = useDispatch()
   const [body, setBody] = useState('')
@@ -97,12 +95,14 @@ function PostForm({ courseId, parentId, label, button, onSent }) {
     event.preventDefault()
     setBusy(true)
     setError('')
-    const result = await dispatch(sendPost({ courseId, parentId, body: body.trim() }))
-    if (sendPost.rejected.match(result)) setError(result.payload.message)
-    else {
+    const path = `/v1/courses/${courseId}/board`
+    try {
+      await api.post(path, { parent_id: parentId, body: body.trim() })
       setBody('')
-      await dispatch(refreshCourseData(`/v1/courses/${courseId}/board`))
+      await dispatch(loadData(path)) // the new post shows
       onSent()
+    } catch (requestError) {
+      setError(requestError.message)
     }
     setBusy(false)
   }

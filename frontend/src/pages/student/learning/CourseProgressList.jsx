@@ -13,12 +13,12 @@ const filters = {
 export default function CourseProgressList({ courses }) {
   const [filter, setFilter] = useState('All courses')
   const visible = courses.filter(filters[filter])
-  const { shown, pages } = usePages(visible, { resetKey: filter })
+  const { shown, pages } = usePages(visible)
   return (
     <section>
       <div className="lr-section">
         <h2>Course progress</h2>
-        <select aria-label="Filter courses by progress" value={filter} onChange={event => setFilter(event.target.value)}>
+        <select aria-label="Filter courses by progress" value={filter} onChange={event => { setFilter(event.target.value); pages.onChange(1) }}>
           {Object.keys(filters).map(label => <option key={label}>{label}</option>)}
         </select>
       </div>

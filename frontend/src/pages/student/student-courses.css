@@ -52,6 +52,19 @@
   .student-player .player-progress { order: 2; width: 100%; }
 }
 
+/* The buttons of a course card. The first one covers the whole card, and the rate button stays above it. */
+.app .student-course-row { position: relative; }
+.app .student-course-row .my-course-actions { display: flex; flex-wrap: wrap; grid-column: 2; align-self: start; gap: .6rem; margin: 0 1.2rem 1.2rem 0; }
+.my-course-open { background: var(--navy); color: #fff; }
+.my-course-open::after { content: ''; position: absolute; inset: 0; border-radius: 20px; }
+/* Buttons move down a little when pressed. Here it would shrink the covered area, and the click would be lost. */
+.my-course-open:active { transform: none; }
+.my-course-open:focus-visible { outline: 0; }
+.my-course-open:focus-visible::after { outline: 3px solid var(--blue); outline-offset: 2px; }
+.my-course-rate { position: relative; z-index: 1; background: #ffd9a0; color: var(--navy); }
+@media (max-width: 640px) {
+  .app .student-course-row .my-course-actions { grid-column: 1; margin: .2rem 0 .6rem; }
+
 @media (hover: hover) {
   .app :is(.course-catalog, .student-learning-page) .btn:hover:not(:disabled),
   .app .course-catalog .chips button:hover:not(:disabled) {

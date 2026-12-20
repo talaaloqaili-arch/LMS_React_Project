@@ -1,25 +1,22 @@
-import { formatDate } from '../admin/format.js'
+import LoadError from '../components/LoadError'
 import Modal from '../components/Modal.jsx'
+import PageState from '../components/PageState'
 import Pagination from '../components/Pagination'
+import { useData } from '../store/useData.js'
+import { formatDate } from '../utils/format.js'
 import { usePages } from '../utils/hooks.js'
-import { useApiResource } from './instructorApi'
 import StudentProgress from './StudentProgress'
 
 // Opens above the students page. It shows only the courses of this instructor.
 export default function StudentDetails({ id, name, onClose }) {
-  const { data: student, loading, error, reload } = useApiResource(`/instructor/students/${id}`)
+  const { data: student, loading, error, reload } = useData(`/instructor/students/${id}`)
   const { shown, pages } = usePages(student?.courses ?? [])
 
   return (
     <Modal title={name} onClose={onClose} wide>
-      {error ? (
-        <section className="page-state" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-ghost" type="button" onClick={reload}>Try again</button>
-        </section>
-      ) : loading ? (
-        <section className="page-state" role="status">Loading details…</section>
-      ) : (
+      {loading && <PageState text="Loading details" />}
+      {error && <LoadError error={error} reload={reload} />}
+      {student && (
         <>
           <p className="muted">{student.email}</p>
           {shown.map((course) => <CourseDetails key={course.id} course={course} />)}
@@ -30,6 +27,7 @@ export default function StudentDetails({ id, name, onClose }) {
   )
 }
 
+// One course of the student: the lessons he finished, and his tests
 function CourseDetails({ course }) {
   const lessons = usePages(course.lessons)
   const attempts = usePages(course.attempts)

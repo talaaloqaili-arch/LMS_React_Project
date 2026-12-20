@@ -45,5 +45,6 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 Route::post('/refresh', [AuthenticatedSessionController::class, 'refresh'])
         ->middleware([RefreshTokenCookie::class, 'auth:sanctum', 'throttle:20,1']);
 
+// "password" gives this route its own counter. Without it, every page refresh counts as a try.
 Route::put('/password', [NewPasswordController::class, 'update'])
-    ->middleware(['auth:sanctum', 'abilities:access', 'throttle:6,1']);
+    ->middleware(['auth:sanctum', 'abilities:access', 'throttle:6,1,password']);

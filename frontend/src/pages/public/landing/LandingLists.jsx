@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom'
-import { initialsOf, plural } from '../../../admin/format.js'
-import { useCourseData } from '../../../store/useCourseData'
-import { coursePrice } from '../../student/studentCoursesApi'
+import { useData } from '../../../store/useData'
+import { coursePrice, initialsOf, plural } from '../../../utils/format.js'
 
 // Both lists come from the database
 export function FeaturedCourses({ courses }) {
   // If the admin did not mark any course as featured, show the newest courses
-  const newest = useCourseData(courses?.length === 0 ? '/v1/courses?per_page=3' : null)
+  const newest = useData(courses?.length === 0 ? '/v1/courses?per_page=3' : null)
   const list = (courses?.length ? courses : newest.data?.data ?? []).slice(0, 3)
 
   return (

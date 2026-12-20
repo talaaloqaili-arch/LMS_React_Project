@@ -1144,3 +1144,8 @@
 .floor-admin .admin-logout-button:active {
   background-color: rgba(239, 68, 68, 0.28);
 }
+/* The reviews page */
+.admin-reviews-table { min-width: 820px; }
+.admin-reviews-table td small { display: block; color: var(--admin-muted); }
+.admin-review-comment { max-width: 420px; white-space: normal; overflow-wrap: anywhere; }
+.admin-table-wrap:has(.admin-reviews-table) { position: relative; }

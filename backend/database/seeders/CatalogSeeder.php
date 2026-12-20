@@ -43,7 +43,7 @@ class CatalogSeeder extends Seeder
                         'instructor_id' => $instructor->id,
                         'level' => $level,
                         'price' => number_format($priceMinor / 100, 2, '.', ''),
-                        'currency' => 'USD',
+                        'currency' => 'JOD',
                         'is_published' => $published,
                         'is_featured' => $featured,
                     ],

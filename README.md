@@ -119,7 +119,11 @@ Emails, such as the password reset, are written in `backend/storage/logs/laravel
 
 **Instructor:** registers and waits for approval, builds courses, lessons and quizzes, grades the written answers, follows the students, and answers the questions.
 
-**Admin:** approves instructors, manages the users, and reads the reports and insights.
+**Admin:** approves instructors, manages the users, deletes bad reviews, and reads the reports and insights.
+
+**Everybody** has a "My account" page to change the name and the password.
+
+The prices are in Jordanian dinar (JOD).
 
 ## Where AI helps
 
@@ -138,7 +142,8 @@ Emails, such as the password reset, are written in `backend/storage/logs/laravel
 | `backend/app/Http/Controllers/Api` | The API controllers |
 | `backend/app/Services` | AI, payment and other logic |
 | `backend/routes` | One file for each area, all loaded from `api.php` |
-| `frontend/src/store` | Redux store and `coursesSlice`. The login is in `frontend/src/auth/authSlice.js` |
+| `frontend/src/api.js` | The only axios file. Every request to the backend uses it |
+| `frontend/src/store` | Redux: `dataSlice` has the data of the pages, and the pages read it with `useData(address)`. The login is in `frontend/src/auth/authSlice.js` |
 | `frontend/src/pages/public` | Landing page, login and register |
 | `frontend/src/pages/student` | Catalog, player, quizzes, progress, payment |
 | `frontend/src/instructor`, `frontend/src/admin` | The instructor and admin pages |

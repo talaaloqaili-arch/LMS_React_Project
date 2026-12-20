@@ -1,43 +1,30 @@
 import { BookOpen, Star, Users } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import Reviews from '../../../community/Reviews'
+import LoadError from '../../../components/LoadError'
+import PageState from '../../../components/PageState'
 import Pagination from '../../../components/Pagination'
-import { useApiResource } from '../../../instructor/instructorApi'
+import { useData } from '../../../store/useData'
+import { coursePrice, initialsOf } from '../../../utils/format.js'
 import { usePages } from '../../../utils/hooks.js'
 
-function initials(name = '') {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
-}
-
+// The public page of an instructor: his courses and his reviews
 export default function InstructorProfile() {
   const { id } = useParams()
-  const { data: response, loading, error, reload } = useApiResource(`/v1/instructors/${id}`)
+  const { data: response, loading, error, reload } = useData(`/v1/instructors/${id}`)
   const data = response?.data
   const courseList = usePages(data?.courses ?? [])
   const reviewList = usePages(data?.reviews ?? [])
 
-  if (loading) {
-    return <main className="container page"><section className="page-state" role="status">Loading instructor profile…</section></main>
-  }
-
-  if (error || !data) {
-    return (
-      <main className="container page">
-        <section className="page-state" role="alert">
-          <h1>Instructor profile unavailable</h1>
-          <p>{error || 'This instructor profile could not be found'}</p>
-          {error && <button className="btn btn-ghost" type="button" onClick={reload}>Try again</button>}
-        </section>
-      </main>
-    )
-  }
+  if (loading) return <main className="container page"><PageState text="Loading instructor profile" /></main>
+  if (error) return <main className="container page"><LoadError title="Instructor profile unavailable" error={error} reload={reload} /></main>
 
   const { instructor, courses, reviews } = data
 
   return (
     <main className="container page">
       <section className="panel profile-head">
-        <div className="avatar avatar-red profile-avatar" aria-hidden="true">{initials(instructor.name)}</div>
+        <div className="avatar avatar-red profile-avatar" aria-hidden="true">{initialsOf(instructor.name)}</div>
         <div>
           <p className="tag tag-blue">Instructor</p>
           <h1>{instructor.name}</h1>
@@ -65,7 +52,7 @@ export default function InstructorProfile() {
                   <p>{course.description}</p>
                   <div className="course-meta">
                     <span className="capital">{course.level}</span>
-                    <span>{course.price_minor === 0 ? 'Free' : `${(course.price_minor / 100).toFixed(2)} ${course.currency}`}</span>
+                    <span>{coursePrice(course)}</span>
                   </div>
                 </div>
               </article>

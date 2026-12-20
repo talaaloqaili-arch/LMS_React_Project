@@ -1,37 +1,39 @@
 import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
-import { readError } from '../../auth/api'
+import { api } from '../../api.js'
 import Pagination from '../../components/Pagination'
 import { usePages } from '../../utils/hooks.js'
-import { submitQuiz } from './studentQuizApi'
 import QuizQuestion from './quiz/QuizQuestion'
 import QuizProgress from './quiz/QuizProgress'
 
+// The student answers the questions, then sends all the answers together
 export default function TakeQuiz() {
   const quiz = useOutletContext()
   const navigate = useNavigate()
-  const [values, setValues] = useState({})
+  const [values, setValues] = useState({}) // the answers: { questionId: the text, or the number of the option }
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const { questions } = quiz
   const { shown, start, pages, showItem } = usePages(questions)
   if (!questions.length) return <p className="sq-state">There are no questions in this quiz yet</p>
 
-  const answered = questions.filter(q => q.type === 'scenario' ? values[q.id]?.trim() : Number.isInteger(values[q.id]))
+  // The button opens only when every question has an answer. The first option is 0, so we compare with undefined.
+  const answered = questions.filter((q) => (q.type === 'scenario' ? values[q.id]?.trim() : values[q.id] !== undefined))
 
-  async function submit(event) {
+  const submit = async (event) => {
     event.preventDefault()
-    if (sending || answered.length !== questions.length) return
     setError('')
     setSending(true)
     try {
-      const result = await submitQuiz(quiz.id, questions.map(q => ({
-        question_id: q.id,
-        [q.type === 'scenario' ? 'text_answer' : 'selected_option']: values[q.id],
-      })))
-      navigate(`/quizzes/${quiz.id}/attempts/${result.id}`, { replace: true })
-    } catch (err) {
-      setError(readError(err).message)
+      const answers = questions.map((q) => (
+        q.type === 'scenario'
+          ? { question_id: q.id, text_answer: values[q.id] }
+          : { question_id: q.id, selected_option: values[q.id] }
+      ))
+      const { data } = await api.post(`/v1/quizzes/${quiz.id}/submit`, { answers })
+      navigate(`/quizzes/${quiz.id}/attempts/${data.data.id}`, { replace: true })
+    } catch (requestError) {
+      setError(requestError.message)
       setSending(false)
     }
   }

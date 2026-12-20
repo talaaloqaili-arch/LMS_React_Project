@@ -1,12 +1,18 @@
+import { useDispatch } from 'react-redux'
 import { Link } from 'react-router-dom'
+import { api } from '../api.js'
 import Field from '../components/Field.jsx'
 import { useForm } from '../utils/hooks.js'
-import { adminLogin } from './authSlice.js'
+import { sessionOpened } from './authSlice.js'
 import AuthShell from './AuthShell.jsx'
 
 // The server accepts only admins here. After the login, GuestOnly opens the admin dashboard.
 export default function AdminLogin() {
-  const { submit, input, message, busy } = useForm(adminLogin, { email: '', password: '' })
+  const dispatch = useDispatch()
+  const { submit, input, message, busy } = useForm({ email: '', password: '' }, async (form) => {
+    const { data } = await api.post('/admin/login', form, { headers: { 'X-Refresh-Cookie': '1' } })
+    dispatch(sessionOpened(data))
+  })
 
   return (
     <AuthShell isAdmin title="Admin log in" text="This page is for the people who run the platform.">

@@ -1,12 +1,10 @@
 import { Send } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useDispatch } from 'react-redux'
 import robot from '../assets/scenes/robot.webp'
 import { askAssistant } from './aiRequests.js'
 
 // The AI study assistant. It answers only from the lessons of this course.
 export default function Assistant({ courseId, lessonTitle }) {
-  const dispatch = useDispatch()
   const [chat, setChat] = useState([]) // [{ role: 'user' or 'model', text }]
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -25,16 +23,17 @@ export default function Assistant({ courseId, lessonTitle }) {
     setError('')
     setBusy(true)
     setChat([...chat, { role: 'user', text: question }])
-    // The AI gets the last messages too, so it understands "explain more"
-    const result = await dispatch(askAssistant({ courseId, message: question, history: chat.slice(-10) }))
-    setBusy(false)
-    if (askAssistant.rejected.match(result)) {
+    try {
+      // The AI gets the last 10 messages too, so it understands "explain more"
+      const answer = await askAssistant(courseId, question, chat.slice(-10))
+      setChat([...chat, { role: 'user', text: question }, { role: 'model', text: answer }])
+    } catch (requestError) {
+      // The question goes back to the input, so the student can send it again
       setChat(chat)
       setMessage(question)
-      setError(result.payload.message)
-    } else {
-      setChat([...chat, { role: 'user', text: question }, { role: 'model', text: result.payload }])
+      setError(requestError.message)
     }
+    setBusy(false)
   }
 
   const ideas = [`Explain "${lessonTitle}" in simple words`, 'Give me an example from a real store', 'Ask me a question to check what I understood']

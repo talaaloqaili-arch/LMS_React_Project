@@ -1,11 +1,79 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import LoadError from '../../components/LoadError'
 import PageState from '../../components/PageState'
 import Pagination from '../../components/Pagination'
-import { coursePrice, useStudentResource } from './studentCoursesApi'
-import { emptyFilters, loadCatalog, loadCategories } from './catalogApi'
+import { useData } from '../../store/useData'
+import { coursePrice, toQuery } from '../../utils/format.js'
 import CatalogCourseCover from './CatalogCourseCover'
 import './course-list.css'
+
+const noFilters = { category: '', level: '', price: '', page: 1 }
+
+// All the courses, with filters. The filters go to the backend in the address: /v1/courses?category=pos&price=free&page=1
+// When a filter changes, the address changes, so useData loads the new courses by itself.
+export default function CourseList() {
+  const [filters, setFilters] = useState(noFilters)
+  const { data: courses, loading, error, reload } = useData(`/v1/courses?${toQuery(filters)}`)
+  const { data: categories } = useData('/v1/catalog/categories')
+
+  // A new filter starts again from page 1
+  const changeFilters = (changes) => setFilters({ ...filters, page: 1, ...changes })
+  const { category, level, price } = filters
+  const areas = [{ slug: '', name: 'All areas' }, ...(categories?.data ?? [])]
+
+  return (
+    <main className="container page course-catalog">
+      <header className="catalog-page-header">
+        <h1>Find your next course</h1>
+      </header>
+
+      <fieldset className="filters" aria-label="Course filters">
+        <div className="chips" role="group" aria-label="Training area">
+          {areas.map(({ slug, name }) => (
+            <button key={slug} type="button" className={category === slug ? 'on' : ''} aria-pressed={category === slug} onClick={() => changeFilters({ category: slug })}>{name}</button>
+          ))}
+        </div>
+        <div className="filter-selects">
+          <select aria-label="Level" value={level} onChange={(event) => changeFilters({ level: event.target.value })}>
+            <option value="">Any level</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+          <select aria-label="Price" value={price} onChange={(event) => changeFilters({ price: event.target.value })}>
+            <option value="">Free and premium</option>
+            <option value="free">Free</option>
+            <option value="paid">Premium</option>
+          </select>
+          {(category || level || price) && <button className="btn btn-ghost" type="button" onClick={() => setFilters(noFilters)}>Clear filters</button>}
+        </div>
+      </fieldset>
+
+      <section aria-label="Course results">
+        {loading && <PageState text="Loading courses" />}
+        {error && <LoadError error={error} reload={reload} />}
+        {courses && (
+          <>
+            <p className="course-list-count muted" role="status">{courses.meta.total} {courses.meta.total === 1 ? 'course' : 'courses'}</p>
+            {courses.data.length === 0 && <p className="page-state">No courses match these filters</p>}
+            <ul className="course-grid">
+              {courses.data.map((course) => <li key={course.id}><CourseCard course={course} /></li>)}
+            </ul>
+            <Pagination page={courses.meta.current_page} lastPage={courses.meta.last_page} onChange={(page) => changeFilters({ page })} />
+            {Object.values(results.filters).some(Boolean) && <p className="course-list-count muted" role="status">{meta.total} {meta.total === 1 ? 'course' : 'courses'}</p>}
+            {results.data.length === 0 ? <p className="page-state">No courses match these filters</p> : (
+              <ul className="course-grid">
+                {results.data.map((course) => <li key={course.id}><CourseCard course={course} /></li>)}
+              </ul>
+            )}
+            <Pagination page={meta.current_page} lastPage={meta.last_page} onChange={(page) => showPage(results.filters, page)} />
+          </>
+        )}
+      </section>
+    </main>
+  )
+}
 
 function CourseCard({ course }) {
   return (
@@ -22,124 +90,5 @@ function CourseCard({ course }) {
         <span className="shelf-details capital">{course.level}</span>
       </div>
     </Link>
-  )
-}
-
-export function CatalogPage() {
-  const courses = useStudentResource('/v1/courses')
-  const categories = useStudentResource('/v1/catalog/categories')
-
-  if (courses.loading || categories.loading) {
-    return <main className="container page"><PageState text="Loading courses" /></main>
-  }
-
-  return <CourseList initialCatalog={{
-    results: courses.data,
-    categories: categories.data?.data,
-    error: courses.error,
-  }} />
-}
-
-function CourseList({ initialCatalog }) {
-  const [category, setCategory] = useState('')
-  const [level, setLevel] = useState('')
-  const [price, setPrice] = useState('')
-  const [categories, setCategories] = useState(initialCatalog?.categories ?? null)
-  const [results, setResults] = useState(initialCatalog?.results ? { ...initialCatalog.results, filters: emptyFilters } : null)
-  const [error, setError] = useState(initialCatalog?.error ?? '')
-  const [loading, setLoading] = useState(false)
-
-  async function showPage(filters, page) {
-    setLoading(true)
-    setError('')
-    try {
-      const response = await loadCatalog(filters, page)
-      setResults({ ...response, filters })
-    } catch {
-      setResults(null)
-      setError('Could not load courses. Please try again')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function retryCatalog() {
-    const requests = [showPage({ category, level, price }, 1)]
-    if (!categories) requests.push(loadCategories().then(setCategories))
-    await Promise.allSettled(requests)
-  }
-
-  const meta = results?.meta
-
-  return (
-    <main className="container page course-catalog">
-      <header className="catalog-page-header">
-        <h1>Find your next course</h1>
-      </header>
-      <fieldset className="filters" aria-label="Course filters" disabled={loading}>
-        <div className="chips" role="group" aria-label="Training area">
-          <button type="button" className={category === '' ? 'on' : ''} aria-pressed={category === ''}
-            onClick={() => {
-              setCategory('')
-              showPage({ category: '', level, price }, 1)
-            }}>All areas</button>
-          {categories?.map((item) => (
-            <button key={item.slug} type="button" className={category === item.slug ? 'on' : ''}
-              aria-pressed={category === item.slug} onClick={() => {
-                setCategory(item.slug)
-                showPage({ category: item.slug, level, price }, 1)
-              }}>{item.name}</button>
-          ))}
-        </div>
-        <div className="filter-selects">
-          <select aria-label="Level" value={level} onChange={(event) => {
-            const nextLevel = event.target.value
-            setLevel(nextLevel)
-            showPage({ category, level: nextLevel, price }, 1)
-          }}>
-            <option value="">Any level</option>
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
-          <select aria-label="Price" value={price} onChange={(event) => {
-            const nextPrice = event.target.value
-            setPrice(nextPrice)
-            showPage({ category, level, price: nextPrice }, 1)
-          }}>
-            <option value="">Free and premium</option>
-            <option value="free">Free</option>
-            <option value="paid">Premium</option>
-          </select>
-          {(category || level || price) && (
-            <button className="btn btn-ghost" type="button" onClick={() => {
-              setCategory('')
-              setLevel('')
-              setPrice('')
-              showPage(emptyFilters, 1)
-            }}>Clear filters</button>
-          )}
-        </div>
-      </fieldset>
-      {!categories && (initialCatalog || results || error) && (
-        <p className="muted">Categories unavailable. <button type="button" className="btn btn-ghost" disabled={loading} onClick={retryCatalog}>Retry</button></p>
-      )}
-      <section aria-label="Course results" aria-busy={loading}>
-        {loading && <p role="status">Loading courses…</p>}
-        {!loading && error && <p role="alert">{error} <button type="button" className="btn btn-ghost" onClick={retryCatalog}>Retry</button></p>}
-        {!loading && !results && !error && <button type="button" className="btn btn-ghost" onClick={retryCatalog}>Load courses</button>}
-        {!loading && results && (
-          <>
-            {Object.values(results.filters).some(Boolean) && <p className="course-list-count muted" role="status">{meta.total} {meta.total === 1 ? 'course' : 'courses'}</p>}
-            {results.data.length === 0 ? <p className="page-state">No courses match these filters</p> : (
-              <ul className="course-grid">
-                {results.data.map((course) => <li key={course.id}><CourseCard course={course} /></li>)}
-              </ul>
-            )}
-            <Pagination page={meta.current_page} lastPage={meta.last_page} onChange={(page) => showPage(results.filters, page)} />
-          </>
-        )}
-      </section>
-    </main>
   )
 }

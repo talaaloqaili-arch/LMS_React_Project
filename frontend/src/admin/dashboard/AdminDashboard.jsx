@@ -1,32 +1,28 @@
-import { RefreshCw, UserCheck } from 'lucide-react'
-import { useEffect } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { UserCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import AdminDataState from '../components/AdminDataState.jsx'
+import { useData } from '../../store/useData.js'
+import { formatMoney, plural, timeAgo } from '../../utils/format.js'
+import { useTitle } from '../../utils/hooks.js'
+import AdminError from '../components/AdminError.jsx'
+import AdminLoading from '../components/AdminLoading.jsx'
 import AdminStats from '../components/AdminStats.jsx'
 import ColumnChart from '../components/ColumnChart.jsx'
 import TopCourses from '../components/TopCourses.jsx'
-import { formatMoney, plural, timeAgo } from '../format.js'
-import { loadAdminDashboard } from '../store.js'
 
-function RecentUsers({ users }) {
+// The first page of the admin: the big numbers, the revenue chart, the new users and the top courses
+export default function AdminDashboard() {
+  useTitle('Dashboard')
+  const { data, loading, error, reload } = useData('/admin/dashboard')
+
   return (
-    <section className="admin-panel" aria-label="New users">
-      <h2>New users</h2>
-      {users.length === 0 ? <p>No registered users yet.</p> : (
-        <ul className="admin-recent-users">
-          {users.map((user) => (
-            <li key={user.id}>
-              <div>
-                <b>{user.name}</b>
-                <small>{user.role}{user.created_at && <>, joined <time dateTime={user.created_at}>{timeAgo(user.created_at)}</time></>}</small>
-              </div>
-              {user.status !== 'active' && <span className="admin-status-badge">{user.status}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <>
+      <header className="admin-page-heading">
+        <h1>Dashboard</h1>
+      </header>
+      {loading && <AdminLoading withStats />}
+      {error && <AdminError error={error} reload={reload} />}
+      {data && <DashboardContent data={data} />}
+    </>
   )
 }
 
@@ -63,33 +59,23 @@ function DashboardContent({ data }) {
   )
 }
 
-export default function AdminDashboard() {
-  const dispatch = useDispatch()
-  const { status, data, error } = useSelector((state) => state.admin.dashboard)
-
-  useEffect(() => {
-    dispatch(loadAdminDashboard())
-  }, [dispatch])
-
-  const loading = status === 'idle' || status === 'loading'
-  function refresh() {
-    dispatch(loadAdminDashboard())
-  }
-
+function RecentUsers({ users }) {
   return (
-    <>
-      <header className="admin-page-heading">
-        <h1>Dashboard</h1>
-        <button type="button" className="admin-button admin-button-secondary admin-toolbar-button" aria-disabled={loading} onClick={() => {
-          if (!loading) refresh()
-        }}>
-          <RefreshCw size={18} aria-hidden="true" />
-          Refresh
-        </button>
-      </header>
-      <AdminDataState status={status} data={data} error={error} label="dashboard" dashboard onRetry={refresh}>
-        {(dashboard) => <DashboardContent data={dashboard} />}
-      </AdminDataState>
-    </>
+    <section className="admin-panel" aria-label="New users">
+      <h2>New users</h2>
+      {users.length === 0 ? <p>No registered users yet.</p> : (
+        <ul className="admin-recent-users">
+          {users.map((user) => (
+            <li key={user.id}>
+              <div>
+                <b>{user.name}</b>
+                <small>{user.role}{user.created_at && <>, joined <time dateTime={user.created_at}>{timeAgo(user.created_at)}</time></>}</small>
+              </div>
+              {user.status !== 'active' && <span className="admin-status-badge">{user.status}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }

@@ -1,17 +1,26 @@
-import { BookOpen, ClipboardCheck, LayoutDashboard, Menu, MessagesSquare, Users, X } from 'lucide-react'
+import { BookOpen, CircleUserRound, ClipboardCheck, LayoutDashboard, Menu, MessagesSquare, Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import LogoutButton from '../auth/LogoutButton'
 import Logo from '../components/Logo'
+import { accountOf } from '../utils/constants'
 import { sceneOf } from '../utils/scenes'
 
+const LINKS = [
+  ['/instructor', 'Dashboard', LayoutDashboard],
+  ['/instructor/courses', 'Courses', BookOpen],
+  ['/instructor/students', 'Students', Users],
+  ['/instructor/grading', 'Grading', ClipboardCheck],
+  ['/instructor/questions', 'Questions', MessagesSquare],
+  ['/instructor/account', 'My account', CircleUserRound],
+]
+
+// The frame of every instructor page: the side menu, and the page inside <Outlet />
 export default function InstructorLayout() {
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false) // only on the phone
   const user = useSelector((state) => state.auth.user)
   const { pathname } = useLocation()
-
-  const closeMenu = () => setMenuOpen(false)
 
   return (
     <div className="app instructor-shell" data-scene={sceneOf(pathname)}>
@@ -23,32 +32,21 @@ export default function InstructorLayout() {
           aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
           aria-expanded={menuOpen}
           aria-controls="instructor-sidebar"
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={() => setMenuOpen(!menuOpen)}
         >
           {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
       </header>
-      <aside id="instructor-sidebar" className={`sidebar${menuOpen ? ' open' : ''}`}>
+      <aside id="instructor-sidebar" className={`sidebar${menuOpen ? ' open' : ''}`} onClick={() => setMenuOpen(false)}>
         <Logo light />
         <nav aria-label="Instructor navigation">
-          <NavLink to="/instructor" end className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
-            <LayoutDashboard size={19} aria-hidden="true" /> Dashboard
-          </NavLink>
-          <NavLink to="/instructor/courses" className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
-            <BookOpen size={19} aria-hidden="true" /> Courses
-          </NavLink>
-          <NavLink to="/instructor/students" className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
-            <Users size={19} aria-hidden="true" /> Students
-          </NavLink>
-          <NavLink to="/instructor/grading" className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
-            <ClipboardCheck size={19} aria-hidden="true" /> Grading
-          </NavLink>
-          <NavLink to="/instructor/questions" className={({ isActive }) => isActive ? 'active' : ''} onClick={closeMenu}>
-            <MessagesSquare size={19} aria-hidden="true" /> Questions
-          </NavLink>
+          {LINKS.map(([path, title, Icon]) => (
+            // "end": the dashboard link is red only on its own page
+            <NavLink key={path} to={path} end={path === '/instructor'}><Icon size={19} aria-hidden="true" /> {title}</NavLink>
+          ))}
         </nav>
         <div className="sidebar-user">
-          <div><b>{user?.name}</b><span>{user?.role}</span></div>
+          <Link className="sidebar-account" to={accountOf(user)} title="My account"><b>{user.name}</b><span>{user.role}</span></Link>
           <LogoutButton className="icon-btn" />
         </div>
       </aside>

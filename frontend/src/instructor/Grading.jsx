@@ -1,19 +1,19 @@
-// Tala: please add these 2 lines to App.jsx
-//   import Grading from './instructor/Grading'
-//   <Route path="grading" element={<Grading />} />     (inside the "/instructor" route, after "students")
-
 import { ClipboardCheck } from 'lucide-react'
 import { useState } from 'react'
+import LoadError from '../components/LoadError'
+import PageState from '../components/PageState'
 import Pagination from '../components/Pagination'
+import { useData } from '../store/useData.js'
 import { usePages, useTitle } from '../utils/hooks.js'
 import GradeAttempt from './GradeAttempt'
-import { useApiResource } from './instructorApi'
 
+// The written answers (scenario) that wait for a grade
 export default function Grading() {
   useTitle('Grading')
-  const { data: attempts, loading, error, reload } = useApiResource('/instructor/grading')
-  const [saved, setSaved] = useState([]) // [{ id, student, score, passed }]
+  const { data: attempts, loading, error, reload } = useData('/instructor/grading')
+  const [saved, setSaved] = useState([]) // what was graded now: [{ id, student, score, passed }]
 
+  // A graded answer leaves the list without asking the backend again
   const waiting = (attempts ?? []).filter((attempt) => !saved.some(({ id }) => id === attempt.id))
   const { shown, pages } = usePages(waiting)
   const last = saved.at(-1)
@@ -35,25 +35,18 @@ export default function Grading() {
         )}
       </p>
 
-      {error ? (
-        <section className="page-state" role="alert">
-          <h2>Could not load the answers</h2>
-          <p>{error}</p>
-          <button className="btn btn-ghost" type="button" onClick={reload}>Try again</button>
-        </section>
-      ) : loading ? (
-        <section className="page-state" role="status">Loading answers…</section>
-      ) : waiting.length === 0 ? (
+      {loading && <PageState text="Loading answers" />}
+      {error && <LoadError title="Could not load the answers" error={error} reload={reload} />}
+      {attempts && waiting.length === 0 && (
         <section className="page-state">
           <ClipboardCheck size={30} aria-hidden="true" />
           <h2>Everything is graded</h2>
           <p>New scenario answers appear here.</p>
         </section>
-      ) : (
-        shown.map((attempt) => (
-          <GradeAttempt key={attempt.id} attempt={attempt} onSaved={(result) => setSaved([...saved, { ...result, student: attempt.student }])} />
-        ))
       )}
+      {shown.map((attempt) => (
+        <GradeAttempt key={attempt.id} attempt={attempt} onSaved={(result) => setSaved([...saved, { ...result, student: attempt.student }])} />
+      ))}
       <Pagination {...pages} />
     </>
   )

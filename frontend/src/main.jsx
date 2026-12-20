@@ -10,6 +10,7 @@ import './styles/landing.css'
 import './styles/pages.css'
 import App from './App.jsx'
 import { store } from './store/index.js'
+import './auth/session.js' // adds the token to every request
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
