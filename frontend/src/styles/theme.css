@@ -917,3 +917,6 @@
   .app .payment > h1::after { width: 125px; height: 84px; }
   .app .course-catalog .course-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The checkout title is not inside a page with side space, so it needs its own */
+@media (max-width: 640px) { .app .payment > h1 { padding-left: var(--pad); } }

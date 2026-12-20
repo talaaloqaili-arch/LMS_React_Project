@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Board from '../community/Board'
 import Field from '../components/Field.jsx'
+import LoadError from '../components/LoadError'
 import PageState from '../components/PageState'
-import { useCourseData } from '../store/useCourseData'
+import { useData } from '../store/useData'
 import { useTitle } from '../utils/hooks.js'
 
 // The instructor answers the questions of his students, course by course
 export default function Questions() {
   useTitle('Questions')
-  const { data: courses, loading, error, reload } = useCourseData('/instructor/courses')
-  const [chosen, setChosen] = useState('')
+  const { data: courses, loading, error, reload } = useData('/instructor/courses')
+  const [chosen, setChosen] = useState('') // at first nothing is chosen, so the first course opens
   const courseId = chosen || courses?.[0]?.id
 
   return (
@@ -23,12 +24,7 @@ export default function Questions() {
       </header>
 
       {loading && <PageState text="Loading your courses" />}
-      {error && (
-        <section className="page-state" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-ghost" type="button" onClick={reload}>Try again</button>
-        </section>
-      )}
+      {error && <LoadError error={error} reload={reload} />}
       {courses?.length === 0 && (
         <section className="page-state">
           <h2>You have no courses yet</h2>

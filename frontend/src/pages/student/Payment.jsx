@@ -1,64 +1,24 @@
 import { ArrowLeft, Lock } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { readError } from '../../auth/api'
+import { api } from '../../api.js'
 import PageState from '../../components/PageState'
+import { useData } from '../../store/useData'
+import { coursePrice } from '../../utils/format.js'
 import CatalogCourseCover from './CatalogCourseCover'
-import { startCheckout } from './paymentApi'
-import { coursePrice, useStudentResource } from './studentCoursesApi'
+import Unavailable from './Unavailable'
 
-function PayButton({ course }) {
-  const navigate = useNavigate()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function pay() {
-    setBusy(true)
-    setError('')
-    try {
-      const checkout = await startCheckout(course.id)
-      if (checkout.url) {
-        const url = new URL(checkout.url)
-        if (url.origin !== 'https://checkout.stripe.com') throw new Error('Invalid checkout URL')
-        window.location.assign(url.href)
-      } else {
-        navigate(`/payment/success?session_id=${encodeURIComponent(checkout.session_id)}`)
-      }
-    } catch (error) {
-      setError(readError(error).message)
-      setBusy(false)
-    }
-  }
-
-  return (
-    <>
-      <button className="btn btn-primary btn-big" type="button" disabled={busy} onClick={pay}>
-        {busy ? 'Opening Stripe…' : `Pay ${coursePrice(course)} with Stripe`}
-      </button>
-      {error && <p className="form-error" role="alert">{error}</p>}
-    </>
-  )
-}
-
+// Shows the course and its price. The payment itself is on the page of Stripe, so we never see the card.
 export default function Payment() {
   const { id } = useParams()
   const [params] = useSearchParams()
-  const validId = /^[1-9][0-9]*$/.test(id)
-  const { data, loading, error, reload } = useStudentResource(validId ? `/v1/courses/${id}` : null)
-  const details = data?.data
+  const { data, loading, error, reload } = useData(`/v1/courses/${id}`)
 
   if (loading) return <main className="container page"><PageState text="Loading checkout" /></main>
-  if (!details) return (
-    <main className="container page page-state">
-      <h1>Checkout unavailable</h1>
-      {error && <p role="alert">{error}</p>}
-      {validId && <button type="button" className="btn btn-ghost" onClick={reload}>Try again</button>}
-      <Link to="/courses">Back to courses</Link>
-    </main>
-  )
-  if (details.is_enrolled) return <Navigate to="/my-courses" replace />
+  if (error) return <Unavailable title="Checkout unavailable" error={error} reload={reload} backTo="/courses" backText="Back to courses" />
 
-  const { course, lessons, minutes } = details
+  const { course, lessons, minutes, is_enrolled } = data.data
+  if (is_enrolled) return <Navigate to="/my-courses" replace />
   if (course.price_minor === 0) return <Navigate to={`/courses/${id}`} replace />
 
   return (
@@ -78,12 +38,42 @@ export default function Payment() {
           <hr />
           <div className="receipt-line receipt-total"><span>Total</span><span>{coursePrice(course)}</span></div>
         </div>
-        <PayButton key={course.id} course={course} />
+        <PayButton course={course} />
         <p className="muted secure"><Lock size={16} aria-hidden="true" /> Test checkout. Enter test card details only on Stripe</p>
+        <p className="muted">Stripe shows the same price in US dollars (1 JOD = 1.41 USD)</p>
       </div>
       <Link className="btn btn-ghost payment-secondary" to={`/courses/${id}`}>
         <ArrowLeft size={18} aria-hidden="true" /> Back to the course
       </Link>
     </main>
+  )
+}
+
+function PayButton({ course }) {
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const pay = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      const { data } = await api.post(`/v1/courses/${course.id}/checkout`)
+      const { url, session_id } = data.data
+      if (url) window.location.assign(url) // opens Stripe
+      else navigate(`/payment/success?session_id=${session_id}`) // already paid
+    } catch (requestError) {
+      setError(requestError.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <button className="btn btn-primary btn-big" type="button" disabled={busy} onClick={pay}>
+        {busy ? 'Opening Stripe…' : `Pay ${coursePrice(course)} with Stripe`}
+      </button>
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </>
   )
 }

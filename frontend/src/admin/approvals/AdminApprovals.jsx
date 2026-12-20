@@ -1,14 +1,91 @@
 import { UserCheck } from 'lucide-react'
-import { useContext, useEffect, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import AdminConfirmDialog from '../components/AdminConfirmDialog.jsx'
-import AdminDataState from '../components/AdminDataState.jsx'
+import { useState } from 'react'
+import { api } from '../../api.js'
 import Pagination from '../../components/Pagination.jsx'
-import { AdminNotificationContext } from '../components/adminNotificationContext.js'
-import { formatDate, initialsOf } from '../format.js'
-import { decideInstructorApplication, loadInstructorApplications } from '../store.js'
+import { useData } from '../../store/useData.js'
+import { formatDate, initialsOf } from '../../utils/format.js'
+import { useTitle } from '../../utils/hooks.js'
+import AdminConfirmDialog from '../components/AdminConfirmDialog.jsx'
+import AdminError from '../components/AdminError.jsx'
+import AdminLoading from '../components/AdminLoading.jsx'
+import Toast from '../components/Toast.jsx'
 
 const avatarColors = ['indigo', 'teal', 'slate', 'navy']
+
+// The admin approves or rejects the new instructors
+export default function AdminApprovals() {
+  useTitle('Instructor approvals')
+  const [page, setPage] = useState(1)
+  const { data, loading, error, reload, refresh } = useData(`/admin/approvals?page=${page}`)
+  const [question, setQuestion] = useState(null) // the open dialog: { application, decision: 'approve' or 'reject' }
+  const [busy, setBusy] = useState(false)
+  const [dialogError, setDialogError] = useState('')
+  const [toast, setToast] = useState(null)
+
+  const ask = (application, decision) => {
+    setDialogError('')
+    setQuestion({ application, decision })
+  }
+
+  const decide = async () => {
+    const { application, decision } = question
+    setBusy(true)
+    try {
+      await api.patch(`/admin/approvals/${application.id}`, { decision })
+      setQuestion(null)
+      setToast({ text: `${application.name} was ${decision === 'approve' ? 'approved' : 'rejected'}.` })
+      refresh()
+    } catch (requestError) {
+      setDialogError(requestError.message)
+    }
+    setBusy(false)
+  }
+
+  const approving = question?.decision === 'approve'
+
+  return (
+    <>
+      <header className="admin-approvals-header">
+        <h1>Instructor approvals</h1>
+        <p>New instructors can create courses after you approve them.</p>
+      </header>
+      {loading && <AdminLoading />}
+      {error && <AdminError error={error} reload={reload} />}
+
+      {data?.applications.length === 0 && (
+        <div className="admin-panel admin-approvals-empty">
+          <UserCheck size={36} aria-hidden="true" />
+          <h2>No requests right now</h2>
+          <p>New instructor requests appear here.</p>
+        </div>
+      )}
+      {data?.applications.length > 0 && (
+        <>
+          <div className="admin-applications">
+            {data.applications.map((application) => <ApplicationCard key={application.id} application={application} onDecision={ask} />)}
+          </div>
+          <Pagination page={data.page} lastPage={data.last_page} onChange={setPage} />
+        </>
+      )}
+
+      {question && (
+        <AdminConfirmDialog
+          title={approving ? 'Approve this instructor?' : 'Reject this application?'}
+          text={approving
+            ? `${question.application.name} will gain access to instructor features.`
+            : `${question.application.name} will be marked as rejected and remain unable to access instructor features.`}
+          action={approving ? 'Approve instructor' : 'Reject application'}
+          danger={!approving}
+          busy={busy}
+          error={dialogError}
+          onConfirm={decide}
+          onClose={() => setQuestion(null)}
+        />
+      )}
+      <Toast message={toast} setMessage={setToast} />
+    </>
+  )
+}
 
 function ApplicationCard({ application, onDecision }) {
   const { id, name, email, headline, bio, status, created_at: joinedAt } = application
@@ -39,95 +116,5 @@ function ApplicationCard({ application, onDecision }) {
         </button>
       </div>
     </article>
-  )
-}
-
-export default function AdminApprovals() {
-  const dispatch = useDispatch()
-  const notify = useContext(AdminNotificationContext)
-  const load = useSelector((state) => state.admin.approvals)
-  const [page, setPage] = useState(1)
-  const [revision, setRevision] = useState(0)
-  const [confirmation, setConfirmation] = useState(null)
-  const [saving, setSaving] = useState(false)
-  const [dialogError, setDialogError] = useState('')
-  const status = load.query === page ? load.status : 'idle'
-
-  useEffect(() => {
-    const request = dispatch(loadInstructorApplications(page))
-    return () => request.abort()
-  }, [dispatch, page, revision])
-
-  function refresh() {
-    setRevision((current) => current + 1)
-  }
-
-  function ask(application, decision) {
-    setDialogError('')
-    setConfirmation({ application, decision })
-  }
-
-  async function confirm() {
-    const { application, decision } = confirmation
-    setSaving(true)
-    setDialogError('')
-
-    try {
-      await dispatch(decideInstructorApplication({ id: application.id, decision })).unwrap()
-      setConfirmation(null)
-      notify(`${application.name} was ${decision === 'approve' ? 'approved' : 'rejected'}.`)
-      refresh()
-    } catch (error) {
-      if (error.status === 404 || error.status === 409) {
-        setConfirmation(null)
-        notify('This application is no longer pending.', true)
-        refresh()
-      } else {
-        setDialogError(error.message || 'Could not save this decision. Try again.')
-      }
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const approving = confirmation?.decision === 'approve'
-
-  return (
-    <>
-      <header className="admin-approvals-header">
-        <h1>Instructor approvals</h1>
-        <p>New instructors can create courses after you approve them.</p>
-      </header>
-      <AdminDataState status={status} data={load.data} error={load.error} label="instructor applications" onRetry={refresh}>
-        {(data) => data.applications.length ? (
-          <>
-            <div className="admin-applications">
-              {data.applications.map((application) => <ApplicationCard key={application.id} application={application} onDecision={ask} />)}
-            </div>
-            <Pagination page={data.page} lastPage={data.last_page} onChange={setPage} />
-          </>
-        ) : (
-          <div className="admin-panel admin-approvals-empty">
-            <UserCheck size={36} aria-hidden="true" />
-            <h2>No requests right now</h2>
-            <p>New instructor requests appear here.</p>
-          </div>
-        )}
-      </AdminDataState>
-      {confirmation && (
-        <AdminConfirmDialog
-          title={approving ? 'Approve this instructor?' : 'Reject this application?'}
-          text={approving
-            ? `${confirmation.application.name} will gain access to instructor features.`
-            : `${confirmation.application.name} will be marked as rejected and remain unable to access instructor features.`}
-          action={approving ? 'Approve instructor' : 'Reject application'}
-          danger={!approving}
-          busy={saving}
-          error={dialogError}
-          onConfirm={confirm}
-          onClose={() => setConfirmation(null)}
-        />
-      )}
-    </>
   )
 }

@@ -16,7 +16,7 @@ class CatalogCourseResource extends JsonResource
             'slug' => $this->slug ?? "course-{$this->id}",
             'description' => $this->description,
             'level' => $this->level,
-            'price_minor' => (int) round($this->price * 100),
+            'price_minor' => $this->priceInFils(),
             'currency' => $this->currency,
             'thumbnail_path' => $this->thumbnail,
             'is_featured' => $this->is_featured,

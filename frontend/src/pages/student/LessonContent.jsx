@@ -1,17 +1,14 @@
 import { CircleCheckBig } from 'lucide-react'
+import LoadError from '../../components/LoadError'
 import PageState from '../../components/PageState'
+import { useData } from '../../store/useData'
 import LessonVideo from './LessonVideo'
-import { useLesson } from './studentCoursesApi'
 
-export default function LessonContent({ courseId, lesson, completed, saving, saveError, onFinish, next, onNext }) {
-  const { data, loading, error, reload } = useLesson(courseId, lesson.id)
+// The open lesson: the video or the text, and the button to finish it.
+export default function LessonContent({ courseId, lesson, completed, saving, saveError, onFinish, hasNext, onNext }) {
+  const { data, loading, error, reload } = useData(`/v1/courses/${courseId}/lessons/${lesson.id}`)
   if (loading) return <PageState text="Loading lesson" />
-  if (error || !data?.data) return (
-    <section className="page-state">
-      <p role="alert">{error || 'This lesson is unavailable'}</p>
-      <button type="button" className="btn btn-ghost" onClick={reload}>Try again</button>
-    </section>
-  )
+  if (error) return <LoadError error={error} reload={reload} />
 
   const { content, video_url } = data.data
 
@@ -25,7 +22,7 @@ export default function LessonContent({ courseId, lesson, completed, saving, sav
         {completed ? (
           <>
             <span className="done-note" role="status"><CircleCheckBig size={18} aria-hidden="true" /> Lesson completed</span>
-            {next && <button type="button" className="btn btn-ghost" onClick={() => onNext(next.id)}>Next lesson</button>}
+            {hasNext && <button type="button" className="btn btn-ghost" onClick={onNext}>Next lesson</button>}
           </>
         ) : (
           <button type="button" className="btn btn-primary" disabled={saving} onClick={onFinish}>

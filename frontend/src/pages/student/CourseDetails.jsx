@@ -1,73 +1,28 @@
 import { BookOpenText, CirclePlay, Clock, Lock } from 'lucide-react'
 import { useState } from 'react'
+import { useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
-import { readError } from '../../auth/api'
+import { api } from '../../api.js'
 import Reviews from '../../community/Reviews'
 import PageState from '../../components/PageState'
 import Pagination from '../../components/Pagination'
+import { useData } from '../../store/useData'
+import { coursePrice, initialsOf } from '../../utils/format.js'
 import { usePages } from '../../utils/hooks.js'
 import CatalogCourseCover from './CatalogCourseCover'
-import StudentLogout from './StudentLogout'
-import { coursePrice, joinFreeCourse, useStudentResource } from './studentCoursesApi'
+import Unavailable from './Unavailable'
 import './student-courses.css'
 
-function CourseAction({ course, isEnrolled, signedIn, canEnroll }) {
-  const [joined, setJoined] = useState(isEnrolled)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function join() {
-    setBusy(true)
-    setError('')
-    try {
-      await joinFreeCourse(course.id)
-      setJoined(true)
-    } catch (error) {
-      setError(readError(error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (joined) return <Link className="btn btn-primary btn-big" to={`/learn/${course.id}`}>Open course</Link>
-  if (course.price_minor > 0 && (!signedIn || canEnroll)) {
-    return <Link className="btn btn-primary btn-big" to={`/payment/${course.id}`}>Buy this course</Link>
-  }
-  if (!signedIn) {
-    return <Link className="btn btn-primary btn-big" to="/login" state={{ from: `/courses/${course.id}` }}>Log in to join</Link>
-  }
-  if (!canEnroll) return <p className="muted">Only students can join courses</p>
-
-  return (
-    <>
-      <button type="button" className="btn btn-primary btn-big" disabled={busy} onClick={join}>
-        {busy ? 'Joining…' : 'Join for free'}
-      </button>
-      {error && <p role="alert">{error}</p>}
-    </>
-  )
-}
-
+// The page of one course, before the student joins it
 export default function CourseDetails() {
   const { id } = useParams()
-  const validId = /^[1-9][0-9]*$/.test(id)
-  const { data, loading, error, reload } = useStudentResource(validId ? `/v1/courses/${id}` : null)
-
-  const lessonList = usePages(data?.data?.lessons ?? [])
+  const { data, loading, error, reload, refresh } = useData(`/v1/courses/${id}`)
+  const lessonList = usePages(data?.data.lessons ?? [])
 
   if (loading) return <main className="container page"><PageState text="Loading course details" /></main>
-  if (!data?.data) return (
-    <main className="container page page-state">
-      <h1>Course unavailable</h1>
-      {error && <p role="alert">{error}</p>}
-      {validId && <button className="btn btn-ghost" type="button" onClick={reload}>Try again</button>}
-      <Link to="/courses">Back to courses</Link>
-      <StudentLogout />
-    </main>
-  )
+  if (error) return <Unavailable title="Course unavailable" error={error} reload={reload} backTo="/courses" backText="Back to courses" />
 
-  const { course, summary, instructor_headline, lessons, minutes, is_enrolled, is_signed_in, can_enroll } = data.data
-  const initials = course.instructor.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('')
+  const { course, summary, instructor_headline, lessons, minutes, is_enrolled } = data.data
 
   return (
     <main className="container page course-page student-course-details">
@@ -108,7 +63,7 @@ export default function CourseDetails() {
         <section>
           <h2>Your instructor</h2>
           <Link className="person" to={`/instructors/${course.instructor.id}`}>
-            <span className="avatar avatar-red student-course-avatar" aria-hidden="true">{initials}</span>
+            <span className="avatar avatar-red student-course-avatar" aria-hidden="true">{initialsOf(course.instructor.name)}</span>
             <div><b>{course.instructor.name}</b>{instructor_headline && <span>{instructor_headline}</span>}</div>
           </Link>
         </section>
@@ -120,9 +75,41 @@ export default function CourseDetails() {
         <div className="course-cover"><CatalogCourseCover course={course} /></div>
         <div className="buy-body">
           <strong className="shelf-price">{coursePrice(course)}</strong>
-          <CourseAction key={course.id} course={course} signedIn={is_signed_in} canEnroll={can_enroll} isEnrolled={is_enrolled} />
+          <CourseAction course={course} isEnrolled={is_enrolled} onJoined={refresh} />
         </div>
       </aside>
     </main>
+  )
+}
+
+// The button changes with the user and the course: log in, join, buy or open
+function CourseAction({ course, isEnrolled, onJoined }) {
+  const user = useSelector((state) => state.auth.user)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const bigButton = 'btn btn-primary btn-big'
+
+  const join = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      await api.post(`/v1/courses/${course.id}/enroll`)
+      onJoined()
+    } catch (requestError) {
+      setError(requestError.message)
+    }
+    setBusy(false)
+  }
+
+  if (isEnrolled) return <Link className={bigButton} to={`/learn/${course.id}`}>Open course</Link>
+  if (user && user.role !== 'student') return <p className="muted">Only students can join courses</p>
+  if (course.price_minor > 0) return <Link className={bigButton} to={`/payment/${course.id}`}>Buy this course</Link>
+  if (!user) return <Link className={bigButton} to="/login" state={{ from: `/courses/${course.id}` }}>Log in to join</Link>
+
+  return (
+    <>
+      <button type="button" className={bigButton} disabled={busy} onClick={join}>{busy ? 'Joining…' : 'Join for free'}</button>
+      {error && <p role="alert">{error}</p>}
+    </>
   )
 }

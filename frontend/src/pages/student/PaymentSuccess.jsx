@@ -1,21 +1,19 @@
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import PageState from '../../components/PageState'
-import { coursePrice, useStudentResource } from './studentCoursesApi'
+import { useData } from '../../store/useData'
+import { coursePrice } from '../../utils/format.js'
+import Unavailable from './Unavailable'
 
-function Confirmation({ sessionId }) {
-  const { data, loading, error, reload } = useStudentResource(`/v1/payments/${sessionId}`)
-  const payment = data?.data
+// Stripe sends the student here after the payment: /payment/success?session_id=...
+// Our backend says if the payment is done. It knows that from the webhook of Stripe.
+export default function PaymentSuccess() {
+  const [params] = useSearchParams()
+  const { data, loading, error, reload } = useData(`/v1/payments/${params.get('session_id')}`)
 
   if (loading) return <main className="container page"><PageState text="Checking payment" /></main>
-  if (!payment) return (
-    <main className="container page page-state">
-      <h1>Receipt unavailable</h1>
-      {error && <p role="alert">{error}</p>}
-      <button type="button" className="btn btn-ghost" onClick={reload}>Try again</button>
-      <Link className="btn btn-ghost payment-secondary" to="/my-courses">My courses</Link>
-    </main>
-  )
+  if (error) return <Unavailable title="Receipt unavailable" error={error} reload={reload} backTo="/my-courses" backText="My courses" />
 
+  const payment = data.data
   if (payment.status !== 'paid') return (
     <main className="container page page-state">
       <h1>Payment confirmation pending</h1>
@@ -44,11 +42,4 @@ function Confirmation({ sessionId }) {
       <Link className="btn btn-primary btn-big" to="/my-courses">Go to My courses</Link>
     </main>
   )
-}
-
-export default function PaymentSuccess() {
-  const [params] = useSearchParams()
-  const sessionId = params.get('session_id') ?? ''
-  if (!/^cs_test_[A-Za-z0-9]+$/.test(sessionId)) return <Navigate to="/courses" replace />
-  return <Confirmation sessionId={sessionId} />
 }

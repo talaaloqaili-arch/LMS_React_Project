@@ -1,7 +1,7 @@
 import { Star } from 'lucide-react'
-import { initialsOf, plural, timeAgo } from '../admin/format.js'
+import { initialsOf, plural, timeAgo } from '../utils/format.js'
 import Pagination from '../components/Pagination'
-import { useCourseData } from '../store/useCourseData'
+import { useData } from '../store/useData'
 import { usePages } from '../utils/hooks.js'
 import ReviewForm from './ReviewForm'
 import './community.css'
@@ -9,7 +9,7 @@ import './community.css'
 // The rating form for learners, and the list of reviews.
 // target: "courses" or "instructors". With formOnly it shows only the form.
 export default function Reviews({ target, id, question, formOnly = false, onSaved }) {
-  const { data, error, refresh } = useCourseData(`/v1/${target}/${id}/reviews`)
+  const { data, error, refresh } = useData(`/v1/${target}/${id}/reviews`)
   const details = data?.data
   const { shown, pages } = usePages(details?.reviews ?? [])
 

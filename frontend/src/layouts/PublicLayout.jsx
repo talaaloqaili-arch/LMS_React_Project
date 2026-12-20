@@ -3,8 +3,7 @@ import { Link, Outlet } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
 import { homeOf } from '../utils/constants.js'
 
-// The header floats over the landing page. The catalog loads its data when the browser opens /courses,
-// so the link to it is <a> and not <Link>.
+// The header over the landing page
 export default function PublicLayout() {
   const { user, ready } = useSelector((state) => state.auth)
 
@@ -13,7 +12,7 @@ export default function PublicLayout() {
       <header className="story-header">
         <Logo />
         <nav aria-label="Main">
-          <a href="/courses">Courses</a>
+          <Link to="/courses">Courses</Link>
           {ready && (user ? (
             <Link className="btn btn-primary" to={homeOf(user)}>My space</Link>
           ) : (

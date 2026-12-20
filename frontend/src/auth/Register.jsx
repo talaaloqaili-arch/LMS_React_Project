@@ -1,8 +1,10 @@
 import { GraduationCap, Presentation } from 'lucide-react'
+import { useDispatch } from 'react-redux'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { api } from '../api.js'
 import Field from '../components/Field.jsx'
 import { useForm } from '../utils/hooks.js'
-import { register } from './authSlice.js'
+import { sessionOpened } from './authSlice.js'
 import AuthShell from './AuthShell.jsx'
 
 const ROLES = [
@@ -11,18 +13,22 @@ const ROLES = [
 ]
 
 export default function Register() {
+  const dispatch = useDispatch()
   const { state } = useLocation()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const { form, change, submit, input, message, busy } = useForm(
-    register,
-    {
-      role: params.get('role') === 'instructor' ? 'instructor' : 'student',
-      name: '', email: '', password: '', password_confirmation: '', headline: '', bio: '',
-    },
-    // No session means an instructor who waits for the admin
-    (session) => !session && navigate('/waiting', { replace: true }),
-  )
+  const { form, change, submit, input, message, busy } = useForm({
+    role: params.get('role') === 'instructor' ? 'instructor' : 'student',
+    name: '', email: '', password: '', password_confirmation: '', headline: '', bio: '',
+  }, async (values) => {
+    await api.post('/register', values)
+
+    // An instructor waits for the admin. A student logs in directly.
+    if (values.role === 'instructor') return navigate('/waiting', { replace: true })
+    const login = { email: values.email, password: values.password }
+    const { data } = await api.post('/login', login, { headers: { 'X-Refresh-Cookie': '1' } })
+    dispatch(sessionOpened(data))
+  })
   const isInstructor = form.role === 'instructor'
 
   return (

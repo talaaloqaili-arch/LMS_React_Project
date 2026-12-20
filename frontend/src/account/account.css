@@ -1,0 +1,41 @@
+/* The colors --band, --band-ink and --scene come from styles/theme.css. Each role has its own. */
+.account-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 236px;
+  margin: calc(var(--pad) * -1) calc(var(--pad) * -1) var(--pad);
+  padding: 1.75rem min(40%, 420px) 1.75rem var(--pad);
+  background: var(--band) var(--scene) right var(--pad) bottom / auto 222px no-repeat;
+  color: var(--band-ink);
+}
+.account-head h1 { margin: 0 0 0.5rem; color: inherit; font-size: clamp(2.3rem, 4.4vw, 4rem); font-weight: var(--big); font-stretch: 75%; line-height: 0.95; overflow-wrap: anywhere; }
+.account-head p { margin: 0.2rem 0 0; color: inherit; font-size: 1.08rem; line-height: 1.45; overflow-wrap: anywhere; }
+.account-avatar { display: grid; flex: none; place-items: center; width: 120px; height: 120px; border-radius: 50%; background: #fff; color: var(--navy); font-size: 2.6rem; font-weight: var(--big); font-stretch: 80%; }
+
+.account-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 0 0 1rem; }
+.account-stats div { display: flex; flex-direction: column; justify-content: space-between; min-height: 130px; padding: 1.2rem; border-radius: var(--round); background: var(--navy); color: #fff; }
+.account-stats div:nth-child(2) { background: var(--blue); }
+.account-stats div:nth-child(3) { background: var(--peach); color: var(--navy); }
+.account-stats div:nth-child(4) { background: #10b981; color: #182230; }
+.account-stats dt { font-weight: 600; }
+.account-stats dd { margin: 0; font-size: 2.8rem; font-weight: var(--big); font-stretch: 78%; line-height: 1; }
+
+.account-forms { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 1rem; }
+.account-card { padding: clamp(1.2rem, 2vw, 1.75rem); border-radius: var(--round); background: #fff; }
+.account-card h2 { margin: 0 0 1.2rem; font-size: 1.5rem; font-weight: 780; font-stretch: 82%; }
+.account-card :disabled:not(button) { background: #eef2f8; color: #566274; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.account-note { margin: 0 0 1rem; color: #566274; }
+.account-saved { margin: 0 0 1rem; padding: 0.75rem 1rem; border-radius: 10px; background: #dcf6ec; color: #07563c; }
+
+@media (max-width: 900px) {
+  .account-stats, .account-forms { grid-template-columns: 1fr 1fr; }
+  .account-forms { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .account-head { display: grid; gap: 1rem; padding: 1.5rem var(--pad) 140px; background-size: auto 130px; }
+  .account-avatar { width: 84px; height: 84px; font-size: 1.9rem; }
+  .account-stats div { min-height: 112px; }
+}

@@ -51,6 +51,12 @@ class Course extends Model
         });
     }
 
+    // The price in fils (1 dinar = 1000 fils), so 12.50 JOD is 12500
+    public function priceInFils(): int
+    {
+        return (int) round($this->price * 100) * 10;
+    }
+
     #[Scope]
     protected function published(Builder $query): void
     {

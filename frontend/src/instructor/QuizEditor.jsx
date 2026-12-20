@@ -1,33 +1,23 @@
-// Tala: please add these lines.
-// 1) App.jsx, inside the "/instructor" route, after "courses/:id":
-//   import QuizEditor from './instructor/QuizEditor'
-//   <Route path="courses/:courseId/quiz" element={<QuizEditor key="new" />} />
-//   <Route path="courses/:courseId/quiz/:quizId" element={<QuizEditor key="edit" />} />
-//
-// 2) CourcesEditor.jsx, in the "Assessments" panel:
-//   beside the title, in panel-head:
-//     <Link className="btn btn-ghost" to={`/instructor/courses/${id}/quiz`}><Plus size={16} /> Add test</Link>
-//   in every <li>, after the <div>:
-//     <Link className="btn btn-ghost" to={`/instructor/courses/${id}/quiz/${quiz.id}`}>Edit</Link>
-
 import { ArrowLeft, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { api } from '../api.js'
 import Field from '../components/Field.jsx'
 import Pagination from '../components/Pagination'
+import { useData } from '../store/useData.js'
 import { usePages, useTitle } from '../utils/hooks.js'
-import { apiErrorMessage, instructorApi, useApiResource } from './instructorApi'
 import QuestionEdit from './QuestionEdit'
 import QuizGenerator from './QuizGenerator'
 import { emptyQuestion, QUESTION_TYPES, readyToSend, withKey, isComplete } from './questions'
 
 const newQuiz = { title: '', pass_mark: 70, questions: [], attempts_count: 0 }
 
+// Creates a test, or edits an old one. This part loads the data, and Editor (below) has the form.
 export default function QuizEditor() {
   const { courseId, quizId } = useParams()
   useTitle(quizId ? 'Edit test' : 'Create a test')
-  const course = useApiResource(`/instructor/courses/${courseId}`)
-  const quiz = useApiResource(quizId ? `/instructor/quizzes/${quizId}` : null)
+  const course = useData(`/instructor/courses/${courseId}`)
+  const quiz = useData(quizId ? `/instructor/quizzes/${quizId}` : null)
   const error = course.error || quiz.error
 
   if (error) {
@@ -82,11 +72,11 @@ function Editor({ course, lessons, quiz }) {
     const data = { title, pass_mark: passMark }
     if (!locked) data.questions = questions.map(readyToSend)
     try {
-      if (quiz.id) await instructorApi.put(`/instructor/quizzes/${quiz.id}`, data)
-      else await instructorApi.post(`${coursePage}/quizzes`, data)
+      if (quiz.id) await api.put(`/instructor/quizzes/${quiz.id}`, data)
+      else await api.post(`${coursePage}/quizzes`, data)
       navigate(coursePage)
     } catch (requestError) {
-      setError(apiErrorMessage(requestError))
+      setError(requestError.message)
       setBusy(false)
     }
   }

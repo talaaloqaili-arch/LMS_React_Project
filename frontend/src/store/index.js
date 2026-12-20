@@ -1,14 +1,8 @@
 import { configureStore } from '@reduxjs/toolkit'
-import { adminApi } from '../admin/api.js'
-import { attachSession, connectStore } from '../auth/api.js'
 import auth from '../auth/authSlice.js'
-import { instructorApi } from '../instructor/instructorApi.js'
-import courses from './coursesSlice.js'
+import data from './dataSlice.js'
 
-// Add the slices of the other pages here
-export const store = configureStore({ reducer: { auth, courses } })
-
-connectStore(store)
-// The admin and instructor pages have their own axios, so give them the token too
-attachSession(adminApi)
-attachSession(instructorApi)
+// The Redux store of the whole website:
+//   state.auth: who is logged in
+//   state.data: what came from the backend
+export const store = configureStore({ reducer: { auth, data } })

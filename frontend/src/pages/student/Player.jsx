@@ -1,43 +1,45 @@
 import { ArrowLeft, BookOpenText, CircleCheckBig, CirclePlay } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { readError } from '../../auth/api'
+import { api } from '../../api.js'
 import StudentLogout from './StudentLogout'
 import LessonContent from './LessonContent'
 import CourseQuizzes from './quiz/CourseQuizzes'
 import CourseHelp from '../../community/CourseHelp'
 import Pagination from '../../components/Pagination'
 import { usePages } from '../../utils/hooks.js'
-import { finishLesson } from './studentCoursesApi'
 
+// The course page: the lessons on the left, the open lesson in the middle, and the help (AI and board) beside it
 export default function Player({ data }) {
   const { course, lessons } = data
+  // progress changes after every finished lesson: { progress: 75, completed_lessons: { 12: '2026-12-01' } }
   const [progress, setProgress] = useState(data)
-  const [selected, setSelected] = useState(() => (
-    lessons.find((lesson) => !data.completed_lessons[lesson.id])?.id ?? lessons[0]?.id
-  ))
-  const index = lessons.findIndex((lesson) => lesson.id === selected)
+  const isDone = (item) => Boolean(progress.completed_lessons[item.id])
+
+  // The course opens on the first lesson that is not finished
+  const firstOpen = lessons.findIndex((item) => !isDone(item))
+  const [index, setIndex] = useState(firstOpen === -1 ? 0 : firstOpen)
   const lesson = lessons[index]
-  const { shown, pages, showItem } = usePages(lessons, { firstItem: index })
+  const { shown, start, pages, showItem } = usePages(lessons, index)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
 
-  function selectLesson(id) {
+  const openLesson = (newIndex) => {
     setSaveError('')
-    setSelected(id)
-    showItem(lessons.findIndex((item) => item.id === id))
+    setIndex(newIndex)
+    showItem(newIndex)
   }
 
-  async function finish() {
+  const finishLesson = async () => {
     setSaveError('')
     setSaving(true)
     try {
-      setProgress(await finishLesson(course.id, lesson.id))
+      const response = await api.put(`/v1/courses/${course.id}/lessons/${lesson.id}/progress`)
+      setProgress(response.data.data)
     } catch (error) {
-      setSaveError(readError(error).message)
-    } finally {
-      setSaving(false)
+      setSaveError(error.message)
     }
+    setSaving(false)
   }
 
   return (
@@ -58,12 +60,12 @@ export default function Player({ data }) {
         <div className="player-body">
           <nav className="player-list" aria-label="Lessons">
             <h2>Lessons</h2>
-            {shown.map((item) => {
-              const done = Boolean(progress.completed_lessons[item.id])
+            {shown.map((item, position) => {
+              const done = isDone(item)
+              const open = item.id === lesson.id
               const Icon = done ? CircleCheckBig : item.type === 'video' ? CirclePlay : BookOpenText
               return (
-                <button key={item.id} type="button" className={item.id === selected ? 'on' : ''}
-                  aria-current={item.id === selected ? 'true' : undefined} disabled={saving} onClick={() => selectLesson(item.id)}>
+                <button key={item.id} type="button" className={open ? 'on' : ''} aria-current={open} disabled={saving} onClick={() => openLesson(start + position)}>
                   <Icon size={20} className={done ? 'green' : undefined} aria-hidden="true" />
                   <span>{item.title}<small>{done ? 'Completed' : `${item.minutes} min`}</small></span>
                 </button>
@@ -72,9 +74,16 @@ export default function Player({ data }) {
             <Pagination {...pages} />
           </nav>
           <div className="player-main">
-            <LessonContent key={lesson.id} courseId={course.id} lesson={lesson}
-              completed={Boolean(progress.completed_lessons[lesson.id])} saving={saving} saveError={saveError} onFinish={finish}
-              next={lessons[index + 1]} onNext={selectLesson} />
+            <LessonContent
+              courseId={course.id}
+              lesson={lesson}
+              completed={isDone(lesson)}
+              saving={saving}
+              saveError={saveError}
+              onFinish={finishLesson}
+              hasNext={index + 1 < lessons.length}
+              onNext={() => openLesson(index + 1)}
+            />
             <CourseQuizzes courseId={course.id} />
             <CourseHelp courseId={course.id} lessonTitle={lesson.title} />
           </div>

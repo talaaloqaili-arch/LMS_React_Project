@@ -1,15 +1,13 @@
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
-import { useDispatch } from 'react-redux'
-import { timeAgo } from '../admin/format.js'
 import { suggestGrades } from '../ai/aiRequests.js'
-import { apiErrorMessage, instructorApi } from './instructorApi'
+import { api } from '../api.js'
+import { timeAgo } from '../utils/format.js'
 
 const emptyGrade = { points: '', feedback: '' }
 
 // One test of one student, with the answers that need a grade
 export default function GradeAttempt({ attempt, onSaved }) {
-  const dispatch = useDispatch()
   const [grades, setGrades] = useState({}) // { questionId: { points, feedback } }
   const [busy, setBusy] = useState('') // 'ai' or 'save'
   const [error, setError] = useState('')
@@ -21,9 +19,12 @@ export default function GradeAttempt({ attempt, onSaved }) {
   const suggest = async () => {
     setBusy('ai')
     setError('')
-    const result = await dispatch(suggestGrades(attempt.id))
-    if (suggestGrades.rejected.match(result)) setError(result.payload.message)
-    else result.payload.forEach(({ question_id, points, feedback }) => change(question_id, { points, feedback }))
+    try {
+      const suggestions = await suggestGrades(attempt.id)
+      for (const { question_id, points, feedback } of suggestions) change(question_id, { points, feedback })
+    } catch (requestError) {
+      setError(requestError.message)
+    }
     setBusy('')
   }
 
@@ -32,12 +33,12 @@ export default function GradeAttempt({ attempt, onSaved }) {
     setBusy('save')
     setError('')
     try {
-      const { data } = await instructorApi.post(`/instructor/grading/${attempt.id}`, {
+      const { data } = await api.post(`/instructor/grading/${attempt.id}`, {
         grades: attempt.answers.map(({ question_id }) => ({ question_id, ...gradeOf(question_id) })),
       })
       onSaved(data)
     } catch (requestError) {
-      setError(apiErrorMessage(requestError))
+      setError(requestError.message)
       setBusy('')
     }
   }

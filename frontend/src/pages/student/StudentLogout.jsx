@@ -1,7 +1,6 @@
-import { useSelector } from 'react-redux'
 import LogoutButton from '../../auth/LogoutButton'
 
-export default function StudentLogout({ className = 'btn btn-ghost' }) {
-  const role = useSelector((state) => state.auth.user?.role)
-  return role === 'student' ? <LogoutButton className={className}>Log out</LogoutButton> : null
+// The player and the quiz have no side menu, so they have this button
+export default function StudentLogout() {
+  return <LogoutButton className="btn btn-ghost">Log out</LogoutButton>
 }

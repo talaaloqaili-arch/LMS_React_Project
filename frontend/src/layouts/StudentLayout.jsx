@@ -1,16 +1,17 @@
-import { BookOpen, ChartNoAxesCombined, LayoutDashboard, Menu, Store, Trophy, X } from 'lucide-react'
+import { BookOpen, ChartNoAxesCombined, CircleUserRound, LayoutDashboard, Menu, Store, Trophy, X } from 'lucide-react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import LogoutButton from '../auth/LogoutButton'
 import Logo from '../components/Logo'
-import { homeOf } from '../utils/constants'
+import { accountOf, homeOf } from '../utils/constants'
 import { sceneOf } from '../utils/scenes'
 
 const STUDENT_LINKS = [
   ['/my-courses', 'My courses', BookOpen],
   ['/progress', 'Progress', ChartNoAxesCombined],
   ['/achievements', 'Achievements', Trophy],
+  ['/account', 'My account', CircleUserRound],
 ]
 
 // The side menu of the learner. Guests see it too, on the catalog and the course pages.
@@ -47,7 +48,7 @@ export default function StudentLayout() {
         </nav>
         {user ? (
           <div className="sidebar-user">
-            <div><b>{user.name}</b><span>{user.role}</span></div>
+            <Link className="sidebar-account" to={accountOf(user)} title="My account"><b>{user.name}</b><span>{user.role}</span></Link>
             <LogoutButton className="icon-btn" />
           </div>
         ) : (

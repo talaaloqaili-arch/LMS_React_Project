@@ -27,9 +27,10 @@
 .sidebar nav .active:hover { background: var(--red); color: #fff; }
 .sidebar-user { display: flex; align-items: center; gap: 0.7rem; margin-top: auto; padding: 1rem 0.4rem 0; border-top: 1px solid #34445d; }
 .sidebar-user .avatar { background: var(--white); color: var(--navy); }
-.sidebar-user div { flex: 1; min-width: 0; line-height: 1.3; }
+.sidebar-user .sidebar-account { flex: 1; min-width: 0; color: #c6d0dd; line-height: 1.3; text-decoration: none; }
+.sidebar-user .sidebar-account:hover b { text-decoration: underline; }
 .sidebar-user b { display: block; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sidebar-user div span { font-size: 0.9rem; text-transform: capitalize; }
+.sidebar-user .sidebar-account span { font-size: 0.9rem; text-transform: capitalize; }
 .sidebar-user .icon-btn:hover { background: var(--navy-2); color: #fff; }
 .app-main { width: min(1240px, 100%); padding: clamp(1.25rem, 3vw, 2.5rem); }
 .app-mobile-bar { display: none; }

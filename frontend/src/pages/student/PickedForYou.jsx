@@ -2,12 +2,13 @@ import { Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import '../../community/community.css'
 import PageState from '../../components/PageState'
+import { useData } from '../../store/useData'
+import { coursePrice } from '../../utils/format.js'
 import CatalogCourseCover from './CatalogCourseCover'
-import { coursePrice, useStudentResource } from './studentCoursesApi'
 
 // Three courses that the AI chose for this student, with a reason for each one
 export default function PickedForYou() {
-  const { data, loading } = useStudentResource('/v1/me/recommendations')
+  const { data, loading } = useData('/v1/me/recommendations')
   const picks = data?.data ?? []
 
   if (!loading && picks.length === 0) return null

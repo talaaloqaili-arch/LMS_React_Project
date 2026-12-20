@@ -5,11 +5,13 @@ use App\Http\Controllers\StudentCoursesController;
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\InstructorApprovalController;
 use App\Http\Controllers\Api\Admin\ReportsController;
+use App\Http\Controllers\Api\Admin\ReviewsController;
 use App\Http\Controllers\Api\Admin\SessionController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\CourseController;
 use App\Http\Controllers\Api\InsightsController;
 use App\Http\Controllers\Api\LessonController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\QuizController;
 use App\Http\Middleware\EnsureActiveRole;
 use Illuminate\Http\Request;
@@ -24,6 +26,12 @@ require __DIR__.'/community.php';
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware(['auth:sanctum', EnsureActiveRole::class.':student,instructor,admin']);
+
+// The account page of every user
+Route::middleware(['auth:sanctum', EnsureActiveRole::class.':student,instructor,admin'])->group(function (): void {
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::patch('/profile', [ProfileController::class, 'update']);
+});
 
 // Catalog routes
 Route::prefix('v1')->controller(CatalogController::class)->group(function (): void {
@@ -79,6 +87,8 @@ Route::prefix('admin')
         Route::get('users', [UserController::class, 'index']);
         Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])->whereNumber('user');
         Route::delete('users/{user}', [UserController::class, 'destroy'])->whereNumber('user');
+        Route::get('reviews', [ReviewsController::class, 'index']);
+        Route::delete('reviews/{review}', [ReviewsController::class, 'destroy'])->whereNumber('review');
         Route::get('approvals', [InstructorApprovalController::class, 'index']);
         Route::get('approvals/{user}', [InstructorApprovalController::class, 'show'])->whereNumber('user');
         Route::patch('approvals/{user}', [InstructorApprovalController::class, 'decide'])->whereNumber('user');

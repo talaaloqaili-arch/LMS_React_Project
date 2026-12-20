@@ -1,12 +1,10 @@
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
-import { useDispatch } from 'react-redux'
 import '../community/community.css'
 import { explainInsights } from './aiRequests.js'
 
 // The AI reads the numbers of the insights and writes what they mean, with one action for each finding
 export default function ExplainNumbers() {
-  const dispatch = useDispatch()
   const [findings, setFindings] = useState([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -14,10 +12,12 @@ export default function ExplainNumbers() {
   const explain = async () => {
     setBusy(true)
     setError('')
-    const result = await dispatch(explainInsights())
+    try {
+      setFindings(await explainInsights())
+    } catch (requestError) {
+      setError(requestError.message)
+    }
     setBusy(false)
-    if (explainInsights.rejected.match(result)) setError(result.payload.message)
-    else setFindings(result.payload)
   }
 
   return (

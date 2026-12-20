@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { api } from '../api.js'
 import Field from '../components/Field.jsx'
 import { useForm } from '../utils/hooks.js'
-import { resetPassword } from './authSlice.js'
 import AuthShell from './AuthShell.jsx'
 
 // The link in the email opens this page: /password-reset/TOKEN?email=...
@@ -9,11 +9,12 @@ export default function ResetPassword() {
   const { token } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const { submit, input, message, busy } = useForm(
-    resetPassword,
-    { token, email: params.get('email') ?? '', password: '', password_confirmation: '' },
-    () => navigate('/login', { replace: true, state: { notice: 'Your password is changed. Log in with the new one.' } }),
-  )
+  const { submit, input, message, busy } = useForm({
+    token, email: params.get('email') ?? '', password: '', password_confirmation: '',
+  }, async (form) => {
+    await api.post('/reset-password', form)
+    navigate('/login', { replace: true, state: { notice: 'Your password is changed. Log in with the new one.' } })
+  })
 
   return (
     <AuthShell title="Choose a new password" text="You will log in again on all your devices.">

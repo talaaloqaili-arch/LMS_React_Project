@@ -1,17 +1,16 @@
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
-import { useDispatch } from 'react-redux'
 import { writeQuestions } from '../ai/aiRequests.js'
 import Field from '../components/Field.jsx'
 import Pagination from '../components/Pagination'
 import { usePages } from '../utils/hooks.js'
 import { QUESTION_TYPES } from './questions'
 
+// Adds the value to the list, or removes it if it is already there
 const toggle = (list, value) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value])
 
 // The AI writes questions from the lessons. The instructor checks them, then saves the test.
 export default function QuizGenerator({ courseId, lessons, onQuestions }) {
-  const dispatch = useDispatch()
   const withText = lessons.filter((lesson) => lesson.content)
   const { shown, pages } = usePages(withText)
   const [lessonIds, setLessonIds] = useState(withText.map((lesson) => lesson.id))
@@ -27,11 +26,14 @@ export default function QuizGenerator({ courseId, lessons, onQuestions }) {
     setBusy(true)
     setError('')
     setAdded(0)
-    const result = await dispatch(writeQuestions({ courseId, lessonIds, types, count, level }))
+    try {
+      const questions = await writeQuestions(courseId, { lesson_ids: lessonIds, types, count, level })
+      onQuestions(questions) // the test editor adds them to the test
+      setAdded(questions.length)
+    } catch (requestError) {
+      setError(requestError.message)
+    }
     setBusy(false)
-    if (writeQuestions.rejected.match(result)) return setError(result.payload.message)
-    onQuestions(result.payload)
-    setAdded(result.payload.length)
   }
 
   return (
