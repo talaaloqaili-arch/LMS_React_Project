@@ -12,16 +12,9 @@ export default function PublicLayout() {
       <header className="story-header">
         <Logo />
         <nav aria-label="Main">
-          <Link to="/courses">Courses</Link>
-          <a className="btn btn-white" href="/courses">Courses</a>
-          {ready && (user ? (
-            <Link className="btn btn-primary" to={homeOf(user)}>My space</Link>
-          ) : (
-            <>
-              <Link to="/login">Log in</Link>
-              <Link className="btn btn-primary" to="/register">Create account</Link>
-            </>
-          ))}
+          {ready && (user
+            ? <Link className="btn btn-primary" to={homeOf(user)}>My space</Link>
+            : <Link className="btn btn-primary" to="/login">Log in</Link>)}
         </nav>
       </header>
       <Outlet />

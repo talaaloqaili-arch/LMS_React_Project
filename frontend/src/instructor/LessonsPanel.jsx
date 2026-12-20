@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../api.js'
+import ConfirmDialog from '../components/ConfirmDialog'
 import Pagination from '../components/Pagination'
 import { usePages } from '../utils/hooks.js'
 import LessonForm from './LessonForm'
@@ -13,6 +14,7 @@ export default function LessonsPanel({ courseId, lessons, onChanged }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [deleting, setDeleting] = useState(null) // the lesson in the "are you sure" window
 
   const saved = () => {
     setNotice(editing.id ? 'Lesson updated.' : 'Lesson added.')
@@ -35,9 +37,10 @@ export default function LessonsPanel({ courseId, lessons, onChanged }) {
     setBusy(false)
   }
 
-  const deleteLesson = (lesson) => {
-    if (!window.confirm(`Delete "${lesson.title}"?`)) return
-    run(() => api.delete(`/instructor/lessons/${lesson.id}`))
+  const deleteLesson = async () => {
+    const lesson = deleting
+    setDeleting(null)
+    await run(() => api.delete(`/instructor/lessons/${lesson.id}`))
   }
 
   // step: -1 moves the lesson up, 1 moves it down. The backend gets all the ids in the new order.
@@ -68,13 +71,22 @@ export default function LessonsPanel({ courseId, lessons, onChanged }) {
               <button className="icon-btn" type="button" onClick={() => moveLesson(index, -1)} disabled={busy || index === 0} aria-label="Move lesson up"><ArrowUp size={16} /></button>
               <button className="icon-btn" type="button" onClick={() => moveLesson(index, 1)} disabled={busy || index === lessons.length - 1} aria-label="Move lesson down"><ArrowDown size={16} /></button>
               <button className="icon-btn" type="button" onClick={() => setEditing(lesson)} disabled={busy} aria-label={`Edit ${lesson.title}`}>Edit</button>
-              <button className="icon-btn" type="button" onClick={() => deleteLesson(lesson)} disabled={busy} aria-label={`Delete ${lesson.title}`}><Trash2 size={16} /></button>
+              <button className="icon-btn" type="button" onClick={() => setDeleting(lesson)} disabled={busy} aria-label={`Delete ${lesson.title}`}><Trash2 size={16} /></button>
             </li>
           )
         })}
       </ul>
       <Pagination {...pages} />
 
+      {deleting && (
+        <ConfirmDialog
+          title="Delete this lesson?"
+          text={`"${deleting.title}" will be deleted. This cannot be undone.`}
+          action="Delete lesson"
+          onConfirm={deleteLesson}
+          onClose={() => setDeleting(null)}
+        />
+      )}
       {editing && <LessonForm key={editing.id ?? 'new'} courseId={courseId} lesson={editing} onSaved={saved} onCancel={() => setEditing(null)} />}
     </section>
   )

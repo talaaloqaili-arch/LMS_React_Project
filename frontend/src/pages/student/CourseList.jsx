@@ -55,19 +55,12 @@ export default function CourseList() {
         {error && <LoadError error={error} reload={reload} />}
         {courses && (
           <>
-            <p className="course-list-count muted" role="status">{courses.meta.total} {courses.meta.total === 1 ? 'course' : 'courses'}</p>
+            {(category || level || price) && <p className="course-list-count muted" role="status">{courses.meta.total} {courses.meta.total === 1 ? 'course' : 'courses'}</p>}
             {courses.data.length === 0 && <p className="page-state">No courses match these filters</p>}
             <ul className="course-grid">
               {courses.data.map((course) => <li key={course.id}><CourseCard course={course} /></li>)}
             </ul>
             <Pagination page={courses.meta.current_page} lastPage={courses.meta.last_page} onChange={(page) => changeFilters({ page })} />
-            {Object.values(results.filters).some(Boolean) && <p className="course-list-count muted" role="status">{meta.total} {meta.total === 1 ? 'course' : 'courses'}</p>}
-            {results.data.length === 0 ? <p className="page-state">No courses match these filters</p> : (
-              <ul className="course-grid">
-                {results.data.map((course) => <li key={course.id}><CourseCard course={course} /></li>)}
-              </ul>
-            )}
-            <Pagination page={meta.current_page} lastPage={meta.last_page} onChange={(page) => showPage(results.filters, page)} />
           </>
         )}
       </section>

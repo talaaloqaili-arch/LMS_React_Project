@@ -41,7 +41,7 @@ export default function CourseDetails() {
         <div className="course-cover"><CatalogCourseCover course={course} /></div>
         <div className="buy-body">
           <strong className="shelf-price">{coursePrice(course)}</strong>
-          <CourseAction key={course.id} course={course} signedIn={is_signed_in} canEnroll={can_enroll} isEnrolled={is_enrolled} />
+          <CourseAction course={course} isEnrolled={is_enrolled} onJoined={refresh} />
         </div>
       </aside>
 
@@ -78,14 +78,6 @@ export default function CourseDetails() {
 
         <Reviews key={course.id} target="courses" id={course.id} question="How was this course?" />
       </div>
-
-      <aside className="buy-box" aria-label="Course enrollment">
-        <div className="course-cover"><CatalogCourseCover course={course} /></div>
-        <div className="buy-body">
-          <strong className="shelf-price">{coursePrice(course)}</strong>
-          <CourseAction course={course} isEnrolled={is_enrolled} onJoined={refresh} />
-        </div>
-      </aside>
 
     </main>
   )
