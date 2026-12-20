@@ -86,3 +86,10 @@
     transform: scale(1.01);
   }
 }
+
+@media (hover: hover) {
+  .player .chat-start .chips button:hover:not(:disabled) {
+    background-color: rgb(24 34 48 / 0.12);
+    box-shadow: none;
+  }
+}
