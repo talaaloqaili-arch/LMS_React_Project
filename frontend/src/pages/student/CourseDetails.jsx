@@ -26,8 +26,7 @@ export default function CourseDetails() {
 
   return (
     <main className="container page course-page student-course-details">
-      <div className="course-main">
-        <header className="course-hero">
+      <header className="course-hero">
         <span className="student-course-category">{course.category.name}</span>
         <h1>{course.title}</h1>
         {summary && summary !== course.description && <p className="lead">{summary}</p>}
@@ -36,8 +35,17 @@ export default function CourseDetails() {
           <span><Clock size={18} aria-hidden="true" /> {minutes} min</span>
           <span className="capital">{course.level}</span>
         </div>
-        </header>
+      </header>
 
+      <aside className="buy-box" aria-label="Course enrollment">
+        <div className="course-cover"><CatalogCourseCover course={course} /></div>
+        <div className="buy-body">
+          <strong className="shelf-price">{coursePrice(course)}</strong>
+          <CourseAction key={course.id} course={course} signedIn={is_signed_in} canEnroll={can_enroll} isEnrolled={is_enrolled} />
+        </div>
+      </aside>
+
+      <div className="course-main">
         <section>
           <h2>About this course</h2>
           <p className="student-course-description">{course.description}</p>
@@ -78,6 +86,7 @@ export default function CourseDetails() {
           <CourseAction course={course} isEnrolled={is_enrolled} onJoined={refresh} />
         </div>
       </aside>
+
     </main>
   )
 }

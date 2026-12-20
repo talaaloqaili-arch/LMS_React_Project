@@ -19,7 +19,7 @@ export default function MyCourses() {
   const [rated, setRated] = useState(null) // the course in the rating window
 
   return (
-    <main className="container page student-learning-page">
+    <main className="container page student-learning-page my-courses-page">
       <LearningHeader title="My courses" />
       {loading && <PageState text="Loading your courses" />}
       {error && <LoadError error={error} reload={reload} />}

@@ -62,9 +62,24 @@
 .lr-complete .lr-icon, .lr-earned .lr-badge-top span { color: var(--green-dark); background: var(--green-soft); }
 .lr-trophy { color: #ffda85; background: #ffffff0d; border: 1px solid #ffffff35; box-shadow: inset 0 0 0 7px #ffffff08; }
 .lr-rewards h2 { font-size: clamp(1.7rem, 4vw, 2.6rem); }
-.lr-collection { margin-left: auto; width: min(35%, 320px); --lr-fill: #ffda85; }
-.lr-collection a { color: white; display: inline-block; margin-top: .7rem; font-size: .94rem; }
-.lr-collection a:hover { color: #ffda85; }
+.lr-collection {
+  display: grid;
+  align-self: stretch;
+  justify-items: start;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.65rem;
+  margin-left: auto;
+  width: min(35%, 320px);
+  --lr-fill: #ffda85;
+}
+.lr-collection .lr-collection-caption { margin: 0; font-size: 0.875rem; }
+.app .lr-collection .btn {
+  align-self: end;
+  justify-self: end;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: inset 0 -3px 0 #ccd5e2;
+}
 .lr-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 .lr-badge { display: flex; flex-direction: column; padding: clamp(1.2rem, 2vw, 1.7rem); }
 .lr-badge-top span { padding: .25rem .7rem; color: var(--text-2); background: var(--soft); border-radius: 99px; font-size: .86rem; font-weight: 620; }
@@ -114,4 +129,155 @@
   .lr-course .lr-icon { display: none; }
   .lr-course { grid-template-columns: minmax(0,1fr) auto; }
   .lr-header nav { font-size: .82rem; }
+}
+
+.app .student-learning-page .lr-courses .lr-course {
+  gap: 0.65rem;
+  padding: 0.65rem clamp(0.75rem, 1.4vw, 1.1rem);
+}
+
+.app .student-learning-page .lr-course .lr-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.app .student-learning-page .lr-overview > :is(.lr-hero, article) {
+  min-height: 0;
+  padding: 0.75rem clamp(0.75rem, 1.4vw, 1.1rem);
+}
+
+.app .student-learning-page .lr-overview .lr-hero {
+  gap: clamp(0.65rem, 1.2vw, 1rem);
+}
+
+.app .student-learning-page .lr-overview .lr-ring {
+  flex-shrink: 0;
+  width: clamp(68px, 9vw, 104px);
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+}
+
+.app .student-learning-page .lr-overview article > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.app .student-learning-page .lr-overview article > b {
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  margin-top: 0.2rem;
+}
+
+.app .student-learning-page .lr-section select[aria-label="Filter courses by progress"] {
+  color-scheme: light;
+  appearance: none;
+  field-sizing: content;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23182230' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 0.65rem auto;
+  padding: 0.45rem 1.7rem 0.45rem 0.7rem;
+  border-color: transparent;
+  background-color: #fff;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.app .student-learning-page .lr-rewards {
+  min-height: 0;
+  gap: 0.85rem;
+  padding: 0.85rem clamp(0.85rem, 1.5vw, 1.25rem);
+}
+
+.app .student-learning-page .lr-trophy {
+  width: clamp(62px, 8vw, 88px);
+}
+
+.app .student-learning-page .lr-trophy > svg {
+  width: 34px;
+  height: 34px;
+}
+
+.app .student-learning-page .lr-badges .lr-badge {
+  padding: clamp(0.7rem, 1.15vw, 0.95rem);
+}
+
+.app .student-learning-page .lr-badges .lr-medal {
+  width: clamp(48px, 5vw, 62px);
+}
+
+.app .student-learning-page .lr-badges .lr-badge h3 {
+  margin: 0.55rem 0 0.25rem;
+  font-size: 1.3rem;
+}
+
+.app .student-learning-page .lr-badges .lr-badge p {
+  margin-bottom: 0.65rem;
+}
+
+.app:has(.course-catalog, .student-learning-page) .sidebar nav a:focus-visible {
+  outline-color: #b8c7dc;
+}
+
+.app:has(.course-catalog, .student-learning-page) .sidebar nav a:active:not(:focus-visible) {
+  outline: none;
+}
+
+.app :is(.student-learning-page .lr-section select[aria-label="Filter courses by progress"], .course-catalog .filter-selects select):is(:focus, :focus-visible, :open) {
+  border-color: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+@supports (appearance: base-select) {
+  .app :is(.student-learning-page .lr-section select[aria-label="Filter courses by progress"], .course-catalog .filter-selects select),
+  .app :is(.student-learning-page .lr-section select[aria-label="Filter courses by progress"], .course-catalog .filter-selects select)::picker(select) {
+    appearance: base-select;
+  }
+
+  .app :is(.student-learning-page .lr-section select[aria-label="Filter courses by progress"], .course-catalog .filter-selects select) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 0.45rem;
+    line-height: 1.2;
+  }
+
+  .app :is(.student-learning-page .lr-section select[aria-label="Filter courses by progress"], .course-catalog .filter-selects select) option::checkmark {
+    display: none;
+  }
+
+  .app .course-catalog .filter-selects select {
+    padding-inline-end: 1.7rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23182230' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.55rem center;
+    background-size: 0.65rem auto;
+  }
+
+  .app .course-catalog .filter-selects select::picker-icon,
+  .app .student-learning-page .lr-section select[aria-label="Filter courses by progress"]::picker-icon {
+    display: none;
+  }
+
+  .app :is(.student-learning-page .lr-section select[aria-label="Filter courses by progress"], .course-catalog .filter-selects select)::picker(select) {
+    margin-block-start: 0.3rem;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--navy);
+  }
+
+  .app :is(.student-learning-page .lr-section select[aria-label="Filter courses by progress"], .course-catalog .filter-selects select) option {
+    padding: 0.45rem 0.65rem;
+    border-radius: 8px;
+  }
+
+  .app :is(.student-learning-page .lr-section select[aria-label="Filter courses by progress"], .course-catalog .filter-selects select) option:is(:checked, :hover, :focus-visible) {
+    background: rgb(24 34 48 / 0.09);
+  }
+  .app :is(.student-learning-page .lr-section select[aria-label="Filter courses by progress"], .course-catalog .filter-selects select) option:focus-visible {
+    outline: none;
+    background: rgb(24 34 48 / 0.16);
+  }
 }
