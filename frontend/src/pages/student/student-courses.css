@@ -64,6 +64,7 @@
 .my-course-rate { position: relative; z-index: 1; background: #ffd9a0; color: var(--navy); }
 @media (max-width: 640px) {
   .app .student-course-row .my-course-actions { grid-column: 1; margin: .2rem 0 .6rem; }
+}
 
 @media (hover: hover) {
   .app :is(.course-catalog, .student-learning-page) .btn:hover:not(:disabled),
@@ -79,7 +80,7 @@
   }
 
   .app .course-catalog .chips button[aria-pressed="true"]:hover:not(:disabled),
-  .app .my-courses-page .student-course-row:hover > .btn,
+  .app .my-courses-page .student-course-row:hover .my-course-open,
   .app :is(.course-catalog, .student-learning-page) .pagination button:hover:not(:disabled) {
     background-color: rgb(24 34 48 / 0.86);
     box-shadow: none;

@@ -51,11 +51,12 @@ const MOST_WITHOUT_PAGES = 7
 // Shows a list of more than 7 items in pages of 5:
 //   const { shown, pages } = usePages(students)
 //   {shown.map(...)} <Pagination {...pages} />
-export function usePages(items, firstItem = 0) {
+// mostWithoutPages: a list this long or shorter has no pages
+export function usePages(items, firstItem = 0, mostWithoutPages = MOST_WITHOUT_PAGES) {
   const pageOf = (index) => Math.floor(index / PAGE_SIZE) + 1
   const [chosen, setChosen] = useState(pageOf(firstItem))
 
-  const lastPage = items.length > MOST_WITHOUT_PAGES ? Math.ceil(items.length / PAGE_SIZE) : 1
+  const lastPage = items.length > mostWithoutPages ? Math.ceil(items.length / PAGE_SIZE) : 1
   const page = Math.min(chosen, lastPage) // the list can become shorter after a delete or a search
   const start = (page - 1) * PAGE_SIZE // the index of the first item of this page
 

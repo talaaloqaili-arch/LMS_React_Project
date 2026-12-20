@@ -1,4 +1,4 @@
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import { sessionClosed, userChanged } from '../auth/authSlice.js'
@@ -6,7 +6,7 @@ import Field from '../components/Field.jsx'
 import LoadError from '../components/LoadError.jsx'
 import PageState from '../components/PageState.jsx'
 import { useData } from '../store/useData.js'
-import { formatDate, initialsOf } from '../utils/format.js'
+import LearningHeader from '../pages/student/learning/LearningHeader.jsx'
 import { useForm, useTitle } from '../utils/hooks.js'
 import './account.css'
 
@@ -14,32 +14,44 @@ import './account.css'
 // The backend sends the numbers that fit the role.
 export default function Account() {
   useTitle('My account')
+  const role = useSelector((state) => state.auth.user.role)
   const { data, loading, error, reload, refresh } = useData('/profile')
 
-  if (loading) return <PageState text="Loading your account" />
-  if (error) return <LoadError error={error} reload={reload} />
+  const content = (
+    <>
+      <AccountHeader role={role} />
+      {loading && <PageState text="Loading your account" />}
+      {error && <LoadError error={error} reload={reload} />}
+      {data && (
+        <>
+          <dl className="account-stats">
+            {data.stats.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+          <div className="account-forms">
+            <DetailsForm user={data.user} onSaved={refresh} />
+            <PasswordForm />
+          </div>
+        </>
+      )}
+    </>
+  )
 
-  const { user, stats } = data
+  // The student pages have their own frame, so the header looks like the other student pages
+  if (role === 'student') return <main className="container page student-learning-page account">{content}</main>
+  return <div className="account">{content}</div>
+}
+
+// The same header as the other pages of each role
+function AccountHeader({ role }) {
+  if (role === 'student') return <LearningHeader title="My account" />
+  if (role === 'admin') return <header className="admin-page-heading"><h1>My account</h1></header>
   return (
-    <div className="account">
-      <header className="account-head">
-        <span className="account-avatar" aria-hidden="true">{initialsOf(user.name)}</span>
-        <div>
-          <h1>{user.name}</h1>
-          <p>{user.headline || user.email}</p>
-          <p><span className="capital">{user.role}</span>, joined {formatDate(user.created_at)}</p>
-        </div>
-      </header>
-
-      <dl className="account-stats">
-        {stats.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-      </dl>
-
-      <div className="account-forms">
-        <DetailsForm user={user} onSaved={refresh} />
-        <PasswordForm />
+    <header className="page-header">
+      <div>
+        <h1>My account</h1>
+        <p>Your details and your password.</p>
       </div>
-    </div>
+    </header>
   )
 }
 
