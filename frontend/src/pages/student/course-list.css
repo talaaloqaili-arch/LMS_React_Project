@@ -104,3 +104,7 @@
 .app .course-catalog .course-card .shelf-label {
   margin-top: auto;
 }
+
+.app .course-catalog .filters:not(:has(~ section .course-list-count)) {
+  margin-bottom: 1rem;
+}

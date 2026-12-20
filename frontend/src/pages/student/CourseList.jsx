@@ -130,7 +130,7 @@ function CourseList({ initialCatalog }) {
         {!loading && !results && !error && <button type="button" className="btn btn-ghost" onClick={retryCatalog}>Load courses</button>}
         {!loading && results && (
           <>
-            <p className="course-list-count muted" role="status">{meta.total} {meta.total === 1 ? 'course' : 'courses'}</p>
+            {Object.values(results.filters).some(Boolean) && <p className="course-list-count muted" role="status">{meta.total} {meta.total === 1 ? 'course' : 'courses'}</p>}
             {results.data.length === 0 ? <p className="page-state">No courses match these filters</p> : (
               <ul className="course-grid">
                 {results.data.map((course) => <li key={course.id}><CourseCard course={course} /></li>)}
