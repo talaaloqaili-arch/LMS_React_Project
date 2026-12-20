@@ -93,3 +93,62 @@
     box-shadow: none;
   }
 }
+
+@media (min-width: 961px) {
+  .app .student-course-details {
+    row-gap: 0;
+  }
+
+  .app .student-course-details > .course-hero { grid-area: 1 / 1; }
+  .app .student-course-details > .course-main { grid-area: 2 / 1; }
+  .app .student-course-details > .buy-box { grid-area: 1 / 2 / span 2; }
+}
+
+@media (max-width: 960px) {
+  .app .student-course-details > .buy-box { margin-bottom: 0.75rem; }
+
+  .app .student-course-details .buy-body {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .app .student-course-details .buy-body > :not(.shelf-price, .btn) {
+    grid-column: 1 / -1;
+  }
+
+  .app .payment-box :is(h2, [role="alert"]),
+  .app .result .receipt-line > :first-child,
+  .app .my-courses-page .picks h3 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 760px) {
+  .app .payment-box .my-course-cover > .cover { max-height: min(190px, 25dvh); }
+}
+
+@media (max-width: 640px) {
+  .app .course-catalog > header.catalog-page-header,
+  .app main.payment > h1 {
+    min-height: 104px;
+    padding: 1rem calc(var(--pad) + min(23vw, 90px)) 1rem var(--pad);
+  }
+
+  .app .course-catalog > header.catalog-page-header::after,
+  .app main.payment > h1::after {
+    width: min(23vw, 90px);
+    height: 86px;
+  }
+
+  .app main.payment > h1 { font-size: clamp(1.85rem, 7vw, 2.3rem); }
+
+  .app .student-course-details .buy-body > .btn {
+    min-width: 0;
+    padding-inline: 0.7rem;
+    text-align: center;
+  }
+
+  .app .result .receipt-slot { width: min(340px, 100%); min-width: 0; }
+  .app .result .receipt-line { gap: 0.5rem; }
+  .app .result .receipt-slot .receipt { padding-inline: 0.8rem; }
+}
