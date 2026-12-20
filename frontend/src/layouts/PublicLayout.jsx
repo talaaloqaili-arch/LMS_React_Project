@@ -13,7 +13,7 @@ export default function PublicLayout() {
       <header className="story-header">
         <Logo />
         <nav aria-label="Main">
-          <a href="/courses">Courses</a>
+          <a className="btn btn-white" href="/courses">Courses</a>
           {ready && (user ? (
             <Link className="btn btn-primary" to={homeOf(user)}>My space</Link>
           ) : (

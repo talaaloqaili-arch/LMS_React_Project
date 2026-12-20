@@ -89,3 +89,22 @@
   border: 0;
   box-shadow: none;
 }
+
+.app .course-catalog .course-card .course-info {
+  flex: none;
+  gap: 0.25rem;
+  padding: 0.55rem 0.85rem 0.65rem;
+}
+
+.app .course-catalog .course-card .course-meta {
+  margin-top: 0.2rem;
+  padding-top: 0;
+}
+
+.app .course-catalog .course-card .shelf-label {
+  margin-top: auto;
+}
+
+.app .course-catalog .filters:not(:has(~ section .course-list-count)) {
+  margin-bottom: 1rem;
+}
