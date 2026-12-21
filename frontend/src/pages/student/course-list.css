@@ -108,3 +108,12 @@
 .app .course-catalog .filters:not(:has(~ section .course-list-count)) {
   margin-bottom: 1rem;
 }
+
+.course-catalog .course-enrolled {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #b3f2d7;
+}
+
+.course-catalog .course-enrolled svg { flex: none; }

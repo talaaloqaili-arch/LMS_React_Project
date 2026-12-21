@@ -1,4 +1,6 @@
+import { Check } from 'lucide-react'
 import { useState } from 'react'
+import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import LoadError from '../../components/LoadError'
 import PageState from '../../components/PageState'
@@ -16,6 +18,9 @@ export default function CourseList() {
   const [filters, setFilters] = useState(noFilters)
   const { data: courses, loading, error, reload } = useData(`/v1/courses?${toQuery(filters)}`)
   const { data: categories } = useData('/v1/catalog/categories')
+  const isStudent = useSelector((state) => state.auth.user?.role === 'student')
+  const { data: enrollments } = useData(isStudent ? '/v1/me/enrollments' : null)
+  const enrolledCourseIds = new Set(enrollments?.data.map(({ course }) => course.id))
 
   // A new filter starts again from page 1
   const changeFilters = (changes) => setFilters({ ...filters, page: 1, ...changes })
@@ -58,7 +63,7 @@ export default function CourseList() {
             {(category || level || price) && <p className="course-list-count muted" role="status">{courses.meta.total} {courses.meta.total === 1 ? 'course' : 'courses'}</p>}
             {courses.data.length === 0 && <p className="page-state">No courses match these filters</p>}
             <ul className="course-grid">
-              {courses.data.map((course) => <li key={course.id}><CourseCard course={course} /></li>)}
+              {courses.data.map((course) => <li key={course.id}><CourseCard course={course} enrolled={enrolledCourseIds.has(course.id)} /></li>)}
             </ul>
             <Pagination page={courses.meta.current_page} lastPage={courses.meta.last_page} onChange={(page) => changeFilters({ page })} />
           </>
@@ -68,7 +73,7 @@ export default function CourseList() {
   )
 }
 
-function CourseCard({ course }) {
+function CourseCard({ course, enrolled }) {
   return (
     <Link className="course-card" to={`/courses/${course.id}`}>
       <div className="course-cover"><CatalogCourseCover course={course} /></div>
@@ -79,7 +84,11 @@ function CourseCard({ course }) {
         <div className="course-meta">{course.instructor.name}</div>
       </div>
       <div className="shelf-label">
-        <strong className="shelf-price">{coursePrice(course)}</strong>
+        {enrolled ? (
+          <strong className="course-enrolled"><Check size={17} aria-hidden="true" /> Enrolled</strong>
+        ) : (
+          <strong className="shelf-price">{coursePrice(course)}</strong>
+        )}
         <span className="shelf-details capital">{course.level}</span>
       </div>
     </Link>
