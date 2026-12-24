@@ -13,7 +13,7 @@ import './community.css'
 
 const CHECK_EVERY = 15000 // new posts come every 15 seconds
 
-// The Q&A board of a course. The learners and the instructor use the same one.
+// The Q&A board of a course. The learners and the admin use the same one.
 export default function Board({ courseId }) {
   const dispatch = useDispatch()
   const path = `/v1/courses/${courseId}/board`
@@ -37,7 +37,7 @@ export default function Board({ courseId }) {
         <div className="page-state">
           <MessagesSquare size={30} aria-hidden="true" />
           <h3>No questions yet</h3>
-          <p>The instructor and the learners of this course see every question.</p>
+          <p>The training team and the learners of this course see every question.</p>
         </div>
       ) : (
         <ul>
@@ -71,11 +71,11 @@ function Replies({ courseId, post }) {
 function Post({ post }) {
   return (
     <div className="post">
-      <span className={`avatar ${post.is_instructor ? 'avatar-red' : 'avatar-blue'}`} aria-hidden="true">{initialsOf(post.name)}</span>
+      <span className={`avatar ${post.is_admin ? 'avatar-red' : 'avatar-blue'}`} aria-hidden="true">{initialsOf(post.name)}</span>
       <div>
         <div className="review-head">
           <b>{post.name}</b>
-          {post.is_instructor && <span className="tag tag-blue">Instructor</span>}
+          {post.is_admin && <span className="tag tag-blue">Training team</span>}
           <span className="muted">{timeAgo(post.created_at)}</span>
         </div>
         <p>{post.body}</p>

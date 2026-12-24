@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { loadData, removeData } from './dataSlice.js'
 
 // Every page gets its data with this hook:
-//   const { data, loading, error, reload, refresh } = useData('/instructor/students')
+//   const { data, loading, error, reload, refresh } = useData('/admin/students')
 // When the address changes (a filter or a page number), it loads the new data.
 export function useData(url) {
   const dispatch = useDispatch()

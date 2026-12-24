@@ -16,18 +16,12 @@ class CatalogCourseResource extends JsonResource
             'slug' => $this->slug ?? "course-{$this->id}",
             'description' => $this->description,
             'level' => $this->level,
-            'price_minor' => $this->priceInFils(),
-            'currency' => $this->currency,
             'thumbnail_path' => $this->thumbnail,
             'is_featured' => $this->is_featured,
             'category' => [
                 'id' => $this->catalogCategory?->id,
                 'name' => $this->catalogCategory?->name ?? Str::headline($this->category),
                 'slug' => $this->category,
-            ],
-            'instructor' => [
-                'id' => $this->instructor->id,
-                'name' => $this->instructor->name,
             ],
         ];
     }

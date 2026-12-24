@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
@@ -6,13 +6,13 @@ import LoadError from '../../components/LoadError'
 import PageState from '../../components/PageState'
 import Pagination from '../../components/Pagination'
 import { useData } from '../../store/useData'
-import { coursePrice, toQuery } from '../../utils/format.js'
+import { toQuery } from '../../utils/format.js'
 import CatalogCourseCover from './CatalogCourseCover'
 import './course-list.css'
 
-const noFilters = { category: '', level: '', price: '', page: 1 }
+const noFilters = { category: '', level: '', page: 1 }
 
-// All the courses, with filters. The filters go to the backend in the address: /v1/courses?category=pos&price=free&page=1
+// All the courses, with filters. The filters go to the backend in the address: /v1/courses?category=pos&level=beginner&page=1
 // When a filter changes, the address changes, so useData loads the new courses by itself.
 export default function CourseList() {
   const [filters, setFilters] = useState(noFilters)
@@ -24,7 +24,7 @@ export default function CourseList() {
 
   // A new filter starts again from page 1
   const changeFilters = (changes) => setFilters({ ...filters, page: 1, ...changes })
-  const { category, level, price } = filters
+  const { category, level } = filters
   const areas = [{ slug: '', name: 'All areas' }, ...(categories?.data ?? [])]
 
   return (
@@ -46,12 +46,7 @@ export default function CourseList() {
             <option value="intermediate">Intermediate</option>
             <option value="advanced">Advanced</option>
           </select>
-          <select aria-label="Price" value={price} onChange={(event) => changeFilters({ price: event.target.value })}>
-            <option value="">Free and premium</option>
-            <option value="free">Free</option>
-            <option value="paid">Premium</option>
-          </select>
-          {(category || level || price) && <button className="btn btn-ghost" type="button" onClick={() => setFilters(noFilters)}>Clear filters</button>}
+          {(category || level) && <button className="btn btn-ghost" type="button" onClick={() => setFilters(noFilters)}>Clear filters</button>}
         </div>
       </fieldset>
 
@@ -60,7 +55,7 @@ export default function CourseList() {
         {error && <LoadError error={error} reload={reload} />}
         {courses && (
           <>
-            {(category || level || price) && <p className="course-list-count muted" role="status">{courses.meta.total} {courses.meta.total === 1 ? 'course' : 'courses'}</p>}
+            {(category || level) && <p className="course-list-count muted" role="status">{courses.meta.total} {courses.meta.total === 1 ? 'course' : 'courses'}</p>}
             {courses.data.length === 0 && <p className="page-state">No courses match these filters</p>}
             <ul className="course-grid">
               {courses.data.map((course) => <li key={course.id}><CourseCard course={course} enrolled={enrolledCourseIds.has(course.id)} /></li>)}
@@ -81,15 +76,12 @@ function CourseCard({ course, enrolled }) {
         <span className="course-area">{course.category.name}</span>
         <h2>{course.title}</h2>
         <p>{course.description}</p>
-        <div className="course-meta">{course.instructor.name}</div>
       </div>
       <div className="shelf-label">
-        {enrolled ? (
-          <strong className="course-enrolled"><Check size={17} aria-hidden="true" /> Enrolled</strong>
-        ) : (
-          <strong className="shelf-price">{coursePrice(course)}</strong>
-        )}
-        <span className="shelf-details capital">{course.level}</span>
+        <strong className="shelf-level">{course.level}</strong>
+        {enrolled
+          ? <span className="course-enrolled"><Check size={17} aria-hidden="true" /> Joined</span>
+          : <span className="shelf-details">View course <ArrowRight size={16} aria-hidden="true" /></span>}
       </div>
     </Link>
   )

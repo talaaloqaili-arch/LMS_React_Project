@@ -1,6 +1,4 @@
-import { formatMoney } from '../../utils/format.js'
-import CourseRating from './CourseRating.jsx'
-
+// The 5 courses with the most employees
 export default function TopCourses({ courses, empty = 'No courses yet.' }) {
   return (
     <section className="admin-panel" aria-label="Top courses">
@@ -11,20 +9,18 @@ export default function TopCourses({ courses, empty = 'No courses yet.' }) {
             <thead>
               <tr>
                 <th scope="col">Course</th>
-                <th scope="col">Instructor</th>
-                <th scope="col">Enrollments</th>
-                <th scope="col">Revenue</th>
-                <th scope="col">Rating</th>
+                <th scope="col">Learners</th>
+                <th scope="col">Finished</th>
+                <th scope="col">Average progress</th>
               </tr>
             </thead>
             <tbody>
               {courses.map((course) => (
                 <tr key={course.id}>
                   <th scope="row">{course.title}</th>
-                  <td>{course.instructor}</td>
                   <td>{course.students}</td>
-                  <td>{formatMoney(course.revenue)}</td>
-                  <td><CourseRating value={course.rating} /></td>
+                  <td>{course.completed}</td>
+                  <td>{course.average_progress}%</td>
                 </tr>
               ))}
             </tbody>

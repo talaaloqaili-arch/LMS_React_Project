@@ -29,11 +29,9 @@ class AdminLoginTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
-    public function test_other_users_cannot_enter_from_the_admin_page(): void
+    public function test_employees_cannot_enter_from_the_admin_page(): void
     {
-        foreach (['student', 'instructor'] as $role) {
-            $this->enter('/api/admin/login', $role)->assertUnprocessable()->assertJsonValidationErrors('email');
-        }
+        $this->enter('/api/admin/login', 'student')->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 

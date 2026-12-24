@@ -4,10 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Course;
-use App\Models\CourseCheckout;
 use App\Models\Question;
 use App\Models\Quiz;
-use App\Models\Review;
 use App\Models\User;
 use App\Services\AchievementService;
 use Illuminate\Database\Eloquent\Model;
@@ -21,26 +19,11 @@ use Illuminate\Support\Str;
 // The same demo data for the whole team. Run it again at any time to go back to the start:
 // php artisan db:seed --class=DemoDataSeeder
 //
-// It deletes the courses of the demo instructors and creates them again.
-// Other accounts and their courses do not change. The password of every demo account is: password
+// It deletes the demo courses and creates them again. Other accounts and other courses do not change.
+// The password of every demo account is: password
 class DemoDataSeeder extends Seeder
 {
     private const CATEGORIES = ['products' => 'Product knowledge', 'pos' => 'Cashier & POS', 'service' => 'Customer service'];
-
-    // key => [name, email, headline, bio]
-    private const INSTRUCTORS = [
-        'omar' => ['Omar Haddad', 'instructor@lms.test', 'Store manager for 12 years', 'I started at the cash desk when I was 19. Now I train new teams in five stores, and I still enjoy a busy Saturday.'],
-        'lina' => ['Lina Mansour', 'lina.demo@lms.test', 'Restaurant and coffee shop trainer', 'I opened three coffee shops and trained more than 100 people in them. I like short lessons and good coffee.'],
-        'yousef' => ['Yousef Khalil', 'yousef.demo@lms.test', 'Visual merchandiser', 'I arrange shelves and windows for clothes stores. Give me a messy table and ten minutes.'],
-        'rana' => ['Rana Saleh', 'rana.demo@lms.test', 'Sales coach', 'I teach people how to sell without pressure. A good question is better than a long speech.'],
-    ];
-
-    // New instructors for the approvals page: name, email, headline, bio, status, days ago
-    private const APPLICATIONS = [
-        ['Basel Amer', 'basel.demo@lms.test', 'Coffee shop trainer, 6 years', 'I train new baristas on the machine, the menu and the morning rush.', 'pending', 1],
-        ['Huda Nasser', 'huda.demo@lms.test', 'Store manager, 8 years', 'I want to teach shelf planning and how to lead a small team.', 'pending', 3],
-        ['Fadi Issa', 'fadi.demo@lms.test', 'Student', 'I want to try teaching.', 'rejected', 20],
-    ];
 
     // key => [name, how strong the student is (0 - 100), finished lessons in each course]
     // One sign for each course, in the order of demo/courses.php. "-" = did not join
@@ -63,40 +46,23 @@ class DemoDataSeeder extends Seeder
         'rami' => ['Rami Daoud', 40, '1-----------'],
     ];
 
-    private const INSTRUCTOR_REVIEWS = [
-        ['omar', 'sara', 5, 'Explains every step calmly.'],
-        ['omar', 'dina', 5, 'Gives real examples from the store.'],
-        ['omar', 'karam', 4, 'Good feedback on my written answers.'],
-        ['omar', 'hadi', 4, 'Answers questions fast.'],
-        ['lina', 'yara', 5, 'You can feel that she really worked in a coffee shop.'],
-        ['lina', 'hala', 5, 'Short, clear and friendly.'],
-        ['lina', 'zain', 4, 'I want more courses from her.'],
-        ['yousef', 'noor', 5, 'Every lesson has something to try the same day.'],
-        ['yousef', 'rama', 4, 'Practical ideas, not theory.'],
-        ['rana', 'tariq', 5, 'She changed the way I talk to customers.'],
-        ['rana', 'lana', 4, 'Honest and useful.'],
+    // The accounts of the old demo (instructors and people who asked to teach). The website has no instructors now.
+    private const OLD_ACCOUNTS = [
+        'instructor@lms.test', 'lina.demo@lms.test', 'yousef.demo@lms.test', 'rana.demo@lms.test',
+        'basel.demo@lms.test', 'huda.demo@lms.test', 'fadi.demo@lms.test',
+        'sara.catalog@example.test', 'omar.catalog@example.test', 'lina.catalog@example.test',
     ];
-
-    // Courses of the old demo seeders
-    private const OLD_INSTRUCTORS = ['sara.catalog@example.test', 'omar.catalog@example.test', 'lina.catalog@example.test'];
 
     public function run(): void
     {
         $this->copyCovers();
 
         DB::transaction(function (): void {
-            $this->user('Admin', 'admin@lms.test', 'admin', 200);
-            $this->user('New Student', 'student@lms.test', 'student', 0);
+            $admin = $this->user('Admin', 'admin@lms.test', 'admin', 200);
+            $this->user('New Employee', 'student@lms.test', 'student', 0);
 
-            $instructors = [];
-            foreach (self::INSTRUCTORS as $key => [$name, $email, $headline, $bio]) {
-                $instructors[$key] = $this->user($name, $email, 'instructor', 180, ['headline' => $headline, 'bio' => $bio]);
-            }
-            foreach (self::APPLICATIONS as [$name, $email, $headline, $bio, $status, $days]) {
-                $this->user($name, $email, 'instructor', $days, ['headline' => $headline, 'bio' => $bio, 'status' => $status]);
-            }
-
-            $this->deleteOldCourses($instructors);
+            $courses = require __DIR__.'/demo/courses.php';
+            $this->deleteOldDemo($courses);
 
             foreach (self::CATEGORIES as $slug => $name) {
                 Category::updateOrCreate(['slug' => $slug], ['name' => $name]);
@@ -109,15 +75,8 @@ class DemoDataSeeder extends Seeder
                 ]);
             }
 
-            foreach (require __DIR__.'/demo/courses.php' as $index => $data) {
-                $this->course($index, $data, $instructors[$data['instructor']], $students);
-            }
-
-            foreach (self::INSTRUCTOR_REVIEWS as [$instructor, $student, $rating, $comment]) {
-                Review::updateOrCreate(
-                    ['instructor_id' => $instructors[$instructor]->id, 'user_id' => $students[$student]->id],
-                    ['rating' => $rating, 'comment' => $comment],
-                );
+            foreach ($courses as $index => $data) {
+                $this->course($index, $data, $admin, $students);
             }
 
             foreach ($students as $student) {
@@ -143,23 +102,21 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    private function deleteOldCourses(array $instructors): void
+    private function deleteOldDemo(array $courses): void
     {
-        $old = User::whereIn('email', self::OLD_INSTRUCTORS)->pluck('id');
-        $courses = Course::whereIn('instructor_id', [...$old, ...collect($instructors)->pluck('id')]);
-
-        CourseCheckout::whereIn('course_id', (clone $courses)->select('id'))->delete();
-        $courses->delete();
-        User::whereKey($old)->delete();
+        Course::whereIn('slug', array_map(fn (array $course) => Str::slug($course['title']), $courses))->delete();
+        Course::whereIn('slug', ['retail-onboarding-essentials', 'pos-and-checkout-basics', 'customer-service-fundamentals',
+            'product-knowledge-and-sales', 'inventory-and-store-operations', 'returns-desk-practice'])->delete();
+        User::whereIn('email', self::OLD_ACCOUNTS)->delete();
     }
 
-    private function course(int $index, array $data, User $instructor, array $students): void
+    private function course(int $index, array $data, User $admin, array $students): void
     {
         $created = now()->subDays(175 - $index);
         $course = $this->save(new Course, [
-            'instructor_id' => $instructor->id, 'title' => $data['title'], 'slug' => Str::slug($data['title']),
+            'title' => $data['title'], 'slug' => Str::slug($data['title']),
             'summary' => $data['summary'], 'description' => $data['description'], 'category' => $data['category'],
-            'level' => $data['level'], 'price' => $data['price'], 'thumbnail' => 'courses/demo/'.$data['cover'].'.webp',
+            'level' => $data['level'], 'thumbnail' => 'courses/demo/'.$data['cover'].'.webp',
             'is_published' => $data['published'] ?? true, 'is_featured' => $data['featured'],
         ], $created);
 
@@ -185,16 +142,10 @@ class DemoDataSeeder extends Seeder
             }
         }
 
-        foreach ($data['reviews'] as $number => [$student, $rating, $comment]) {
-            $this->save(new Review, [
-                'course_id' => $course->id, 'user_id' => $students[$student]->id, 'rating' => $rating, 'comment' => $comment,
-            ], now()->subDays(4 + $number * 9));
-        }
-
         foreach ($data['board'] as $number => [$student, $body, $answer]) {
             $asked = now()->subDays(2 + $number * 6)->subHours($index);
             $post = $this->save($course->boardPosts()->make(), ['user_id' => $students[$student]->id, 'body' => $body], $asked);
-            $this->save($course->boardPosts()->make(), ['user_id' => $instructor->id, 'parent_id' => $post->id, 'body' => $answer], $asked->copy()->addHours(3));
+            $this->save($course->boardPosts()->make(), ['user_id' => $admin->id, 'parent_id' => $post->id, 'body' => $answer], $asked->copy()->addHours(3));
         }
     }
 
@@ -217,22 +168,19 @@ class DemoDataSeeder extends Seeder
         $joined = now()->subDays($finished === 4 ? 14 + $number % 140 : 2 + $finished * 3 + $number % 9)->startOfDay()->addHours(9 + $number % 10);
         $lessons = $course->lessons()->take($finished)->pluck('id');
         $last = $joined->copy()->addDays($finished * 2);
-        $free = (float) $course->price === 0.0;
 
         $this->save($course->enrollments()->make(), [
             'user_id' => $student->id,
             'progress' => $finished * 25,
             'completed_lessons' => $lessons->mapWithKeys(fn ($id, $day) => [$id => $joined->copy()->addDays($day * 2)->toDateString()])->all(),
             'completed_at' => $finished === 4 ? $last : null,
-            'amount' => $free ? null : $course->price,
-            'paid_at' => $free ? null : $joined,
         ], $joined, $last->min(now()));
 
         if ($finished < 3) {
             return;
         }
 
-        // After 3 lessons the answer waits for the instructor. After 4 it has a grade.
+        // After 3 lessons the answer waits for the admin. After 4 it has a grade.
         $passed = $this->attempt($quiz, $student, $level, $finished === 4, $texts, $last->copy()->min(now()));
         if ($finished === 4 && ! $passed) {
             $this->attempt($quiz, $student, 95, true, $texts, $last->copy()->addDays(2));

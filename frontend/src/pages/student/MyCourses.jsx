@@ -1,5 +1,4 @@
-import { BookOpen, Star } from 'lucide-react'
-import { useState } from 'react'
+import { BookOpen } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import LoadError from '../../components/LoadError'
 import PageState from '../../components/PageState'
@@ -9,14 +8,12 @@ import { usePages } from '../../utils/hooks.js'
 import CatalogCourseCover from './CatalogCourseCover'
 import LearningHeader from './learning/LearningHeader'
 import PickedForYou from './PickedForYou'
-import RateCourse from './RateCourse'
 import './student-courses.css'
 
-// The courses that the student joined
+// The courses that the employee joined
 export default function MyCourses() {
   const { data, loading, error, reload } = useData('/v1/me/enrollments')
   const { shown, pages } = usePages(data?.data ?? [])
-  const [rated, setRated] = useState(null) // the course in the rating window
 
   return (
     <main className="container page student-learning-page my-courses-page">
@@ -27,21 +24,20 @@ export default function MyCourses() {
         <section className="page-state">
           <BookOpen size={32} aria-hidden="true" />
           <h2>You have no courses yet</h2>
-          <p>Find a course that suits what you want to learn</p>
+          <p>Find a course that fits your work</p>
           <Link to="/courses" className="btn btn-primary">Browse courses</Link>
         </section>
       )}
       <ul className="my-courses">
-        {shown.map(({ id, course, progress }) => <EnrolledCourse key={id} course={course} progress={progress} onRate={setRated} />)}
+        {shown.map(({ id, course, progress }) => <EnrolledCourse key={id} course={course} progress={progress} />)}
       </ul>
       <Pagination {...pages} />
       <PickedForYou />
-      {rated && <RateCourse course={rated} onClose={() => setRated(null)} />}
     </main>
   )
 }
 
-function EnrolledCourse({ course, progress, onRate }) {
+function EnrolledCourse({ course, progress }) {
   let text = `${progress}% done`
   let button = 'Continue'
   if (progress === 0) [text, button] = ['Not started', 'Start']
@@ -63,11 +59,6 @@ function EnrolledCourse({ course, progress, onRate }) {
         <footer className="my-course-actions">
           {/* This link covers the whole card, so a click anywhere opens the course */}
           <Link className="btn my-course-open" to={`/learn/${course.id}`} aria-label={`${button}: ${course.title}`}>{button}</Link>
-          {progress === 100 && (
-            <button className="btn my-course-rate" type="button" onClick={() => onRate(course)}>
-              <Star size={17} aria-hidden="true" /> Rate this course
-            </button>
-          )}
         </footer>
       </article>
     </li>

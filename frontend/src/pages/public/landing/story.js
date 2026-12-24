@@ -2,13 +2,13 @@
 export const CHAPTERS = [
   { id: 'start', name: 'Start', title: ['Ready before', 'the doors open'], text: 'Training for store and restaurant teams: the products, the till and the customer', color: '#eef3fb' },
   { id: 'how', name: 'Learn', title: ['From first day', 'to floor ready'], text: 'Videos and readings of about five minutes, so they fit between two customers', color: '#ffe9d9' },
-  { id: 'ask', name: 'Ask', title: ['Stuck?', 'Just ask'], text: 'The AI study assistant answers from the lessons of your course. Your instructor is on the Q&A board for everything else', color: '#d8f5ea' },
+  { id: 'ask', name: 'Ask', title: ['Stuck?', 'Just ask'], text: 'The AI study assistant answers from the lessons of your course. Your training team answers on the Q&A board for everything else', color: '#d8f5ea' },
   { id: 'test', name: 'Test', title: ['Now show', 'what you know'], text: 'Choose the right answer, or write what you would do when the queue is long and the customer is not happy', color: '#111925', dark: true },
-  { id: 'grade', name: 'Grade', title: ['Graded by', 'a person'], text: 'The AI can suggest points and feedback. Your instructor reads your answer and always decides', color: '#eef3fb' },
+  { id: 'grade', name: 'Grade', title: ['Graded by', 'a person'], text: 'The AI can suggest points and feedback. Your trainer reads your answer and always decides', color: '#eef3fb' },
   { id: 'scenario', name: 'Customer', title: ['The customer', 'is waiting'], color: '#2563eb', dark: true },
   { id: 'courses', name: 'Popular', title: ['Courses to', 'start today'], color: '#ffd9a0' },
-  { id: 'instructors', name: 'Trainers', title: ['Meet your', 'instructors'], color: '#c81f30', dark: true },
-  { id: 'badge', name: 'Badge', title: ['Pick up', 'your badge'], text: 'Learn a shift, teach one, or run the whole floor', color: '#10b981' },
+  { id: 'instructors', name: 'Team', title: ['Your own', 'training team'], text: 'The admins of your company add the courses, follow every learner and answer your questions. No outside teachers, no payments', color: '#c81f30', dark: true },
+  { id: 'badge', name: 'Badge', title: ['Pick up', 'your badge'], text: 'Two roles: employees learn, admins run the training', color: '#10b981' },
 ]
 
 // mood: 0 = angry, 1 = still waiting, 2 = happy

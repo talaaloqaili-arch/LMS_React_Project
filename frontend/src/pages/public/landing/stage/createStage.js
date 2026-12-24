@@ -104,9 +104,9 @@ export async function createStage(host, { siteName, still, onScan }) {
   const stamp = springs({ y: 6 }, { stiffness: 260, damping: 24 })
 
   const badges = [
-    makeBadge('Learner', '#2563eb', ['Join courses', 'Watch short lessons', 'Take practical tests', 'Follow your progress']),
-    makeBadge('Instructor', '#d62839', ['Build courses and tests', 'Draft questions with AI', 'Grade real situations', 'See every student']),
-    makeBadge('Admin', '#182230', ['Approve instructors', 'Manage users', 'Read the reports', 'Find weak spots']),
+    makeBadge('Employee', '#2563eb', ['Join courses', 'Watch short lessons', 'Take practical tests', 'Follow your progress']),
+    makeBadge('Admin', '#d62839', ['Add courses and tests', 'Draft questions with AI', 'Grade real situations', 'Answer questions']),
+    makeBadge('Admin', '#182230', ['Add employees', 'Follow every learner', 'Read the reports', 'Find what to improve']),
   ].map((badge, i) => {
     badge.swing = springs({ angle: 0, drop: 6 }, { stiffness: 22, damping: 1.5 })
     badge.person = crew[i]

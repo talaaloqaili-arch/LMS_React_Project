@@ -3,11 +3,9 @@ import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../../api.js'
-import Reviews from '../../community/Reviews'
 import PageState from '../../components/PageState'
 import Pagination from '../../components/Pagination'
 import { useData } from '../../store/useData'
-import { coursePrice, initialsOf } from '../../utils/format.js'
 import { usePages } from '../../utils/hooks.js'
 import CatalogCourseCover from './CatalogCourseCover'
 import Unavailable from './Unavailable'
@@ -22,7 +20,7 @@ export default function CourseDetails() {
   if (loading) return <main className="container page"><PageState text="Loading course details" /></main>
   if (error) return <Unavailable title="Course unavailable" error={error} reload={reload} backTo="/courses" backText="Back to courses" />
 
-  const { course, summary, instructor_headline, lessons, minutes, is_enrolled } = data.data
+  const { course, summary, lessons, minutes, is_enrolled } = data.data
 
   return (
     <main className="container page course-page student-course-details">
@@ -40,7 +38,7 @@ export default function CourseDetails() {
       <aside className="buy-box" aria-label="Course enrollment">
         <div className="course-cover"><CatalogCourseCover course={course} /></div>
         <div className="buy-body">
-          <strong className="shelf-price">{coursePrice(course)}</strong>
+          <p className="buy-note">{is_enrolled ? 'You joined this course. Go on from where you stopped.' : 'Part of your training. Join and start the first lesson now.'}</p>
           <CourseAction course={course} isEnrolled={is_enrolled} onJoined={refresh} />
         </div>
       </aside>
@@ -67,23 +65,13 @@ export default function CourseDetails() {
           )}
           <Pagination {...lessonList.pages} />
         </section>
-
-        <section>
-          <h2>Your instructor</h2>
-          <Link className="person" to={`/instructors/${course.instructor.id}`}>
-            <span className="avatar avatar-red student-course-avatar" aria-hidden="true">{initialsOf(course.instructor.name)}</span>
-            <div><b>{course.instructor.name}</b>{instructor_headline && <span>{instructor_headline}</span>}</div>
-          </Link>
-        </section>
-
-        <Reviews key={course.id} target="courses" id={course.id} question="How was this course?" />
       </div>
 
     </main>
   )
 }
 
-// The button changes with the user and the course: log in, join, buy or open
+// The button changes with the user and the course: log in, join or open
 function CourseAction({ course, isEnrolled, onJoined }) {
   const user = useSelector((state) => state.auth.user)
   const [busy, setBusy] = useState(false)
@@ -103,13 +91,12 @@ function CourseAction({ course, isEnrolled, onJoined }) {
   }
 
   if (isEnrolled) return <Link className={bigButton} to={`/learn/${course.id}`}>Open course</Link>
-  if (user && user.role !== 'student') return <p className="muted">Only students can join courses</p>
-  if (course.price_minor > 0) return <Link className={bigButton} to={`/payment/${course.id}`}>Buy this course</Link>
+  if (user && user.role !== 'student') return <p className="muted">Only employees can join courses</p>
   if (!user) return <Link className={bigButton} to="/login" state={{ from: `/courses/${course.id}` }}>Log in to join</Link>
 
   return (
     <>
-      <button type="button" className={bigButton} disabled={busy} onClick={join}>{busy ? 'Joining…' : 'Join for free'}</button>
+      <button type="button" className={bigButton} disabled={busy} onClick={join}>{busy ? 'Joining…' : 'Join this course'}</button>
       {error && <p role="alert">{error}</p>}
     </>
   )

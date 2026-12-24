@@ -14,9 +14,9 @@ use Illuminate\Validation\ValidationException;
 class GradingController extends Controller
 {
     // The attempts that wait for a grade, the oldest first
-    public function index(Request $request): JsonResponse
+    public function index(): JsonResponse
     {
-        $attempts = $this->ownedAttempts($request)
+        $attempts = $this->attempts()
             ->with(['user:id,name', 'quiz.course:id,title', 'quiz.questions'])
             ->where('status', 'needs_grading')
             ->oldest()->oldest('id')
@@ -38,8 +38,8 @@ class GradingController extends Controller
         $grades = collect($data['grades'])->keyBy('question_id');
 
         // The lock stops two tabs from grading the same attempt together
-        $graded = DB::transaction(function () use ($request, $attempt, $grades): QuizAttempt {
-            $owned = $this->ownedAttempts($request)->with('quiz.questions')->lockForUpdate()->findOrFail($attempt);
+        $graded = DB::transaction(function () use ($attempt, $grades): QuizAttempt {
+            $owned = $this->attempts()->with('quiz.questions')->lockForUpdate()->findOrFail($attempt);
             abort_if($owned->status === 'graded', 409, 'This test is already graded.');
 
             $answers = $this->addGrades($owned, $grades);
@@ -61,11 +61,10 @@ class GradingController extends Controller
         return response()->json(['id' => $graded->id, 'score' => $graded->score, 'passed' => $graded->passed]);
     }
 
-    // Only the tests in the courses of this instructor
-    private function ownedAttempts(Request $request): Builder
+    // The tests of all the courses
+    private function attempts(): Builder
     {
-        return QuizAttempt::query()
-            ->whereHas('quiz.course', fn ($query) => $query->where('instructor_id', $request->user()->id));
+        return QuizAttempt::query();
     }
 
     // Scenario answers without points

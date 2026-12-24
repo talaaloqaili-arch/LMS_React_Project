@@ -39,7 +39,7 @@ class StudyAiController extends Controller
         $user = $request->user();
         $joined = $user->enrollments()->with('course:id,title,category,level')->get();
         $courses = Course::query()->published()->whereNotIn('id', $joined->pluck('course_id'))
-            ->with(['catalogCategory:id,name,slug', 'instructor:id,name'])
+            ->with('catalogCategory:id,name,slug')
             ->latest('id')->limit(40)->get()->keyBy('id');
 
         $picks = collect($this->picks($user, $joined, $courses))

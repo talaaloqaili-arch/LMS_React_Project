@@ -1149,3 +1149,8 @@
 .admin-reviews-table td small { display: block; color: var(--admin-muted); }
 .admin-review-comment { max-width: 420px; white-space: normal; overflow-wrap: anywhere; }
 .admin-table-wrap:has(.admin-reviews-table) { position: relative; }
+
+/* The "Add employee" button and window */
+.floor-admin .admin-heading-button { display: inline-flex; align-items: center; gap: 8px; margin-top: 0; padding: 10px 18px; }
+.floor-admin .admin-add-employee { display: grid; gap: 4px; min-width: min(420px, 100%); }
+.floor-admin .admin-add-employee .admin-confirm-actions { margin-top: 8px; }

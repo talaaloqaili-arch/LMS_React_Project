@@ -1,10 +1,11 @@
-import { Ban, RotateCcw, Trash2 } from 'lucide-react'
+import { Ban, RotateCcw, Trash2, UserPlus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api } from '../../api.js'
+import Field from '../../components/Field.jsx'
 import Pagination from '../../components/Pagination.jsx'
 import { useData } from '../../store/useData.js'
-import { formatDate, toQuery } from '../../utils/format.js'
-import { useTitle } from '../../utils/hooks.js'
+import { formatDate, roleLabel, toQuery } from '../../utils/format.js'
+import { useForm, useTitle } from '../../utils/hooks.js'
 import AdminConfirmDialog from '../components/AdminConfirmDialog.jsx'
 import AdminDialog from '../components/AdminDialog.jsx'
 import AdminError from '../components/AdminError.jsx'
@@ -13,9 +14,9 @@ import Toast from '../components/Toast.jsx'
 
 const noFilters = { search: '', role: '', status: '', page: 1 }
 
-// All the users. The admin can search, filter, block, unblock and delete.
+// All the accounts. The admin adds employees, and can search, filter, block, unblock and delete.
 export default function AdminUsers() {
-  useTitle('Users')
+  useTitle('Employees')
   const [search, setSearch] = useState('') // what the admin is typing
   const [filters, setFilters] = useState(noFilters) // what we ask the backend for
   const { data, loading, error, reload, refresh } = useData(`/admin/users?${toQuery(filters)}`)
@@ -25,6 +26,7 @@ export default function AdminUsers() {
   const [busy, setBusy] = useState(false)
   const [dialogError, setDialogError] = useState('')
   const [toast, setToast] = useState(null)
+  const [adding, setAdding] = useState(false)
 
   const changeFilters = (changes) => setFilters((old) => ({ ...old, page: 1, ...changes }))
 
@@ -63,21 +65,23 @@ export default function AdminUsers() {
 
   return (
     <>
-      <header className="admin-page-heading"><h1>Users</h1></header>
-      <section className="admin-panel" aria-label="Manage users">
+      <header className="admin-page-heading">
+        <h1>Employees</h1>
+        <button type="button" className="admin-button admin-heading-button" onClick={() => setAdding(true)}>
+          <UserPlus size={18} aria-hidden="true" /> Add employee
+        </button>
+      </header>
+      <section className="admin-panel" aria-label="Manage accounts">
         <div className="admin-user-filters">
           <input type="search" aria-label="Search by name or email" placeholder="Search by name or email" maxLength={100} value={search} onChange={(event) => setSearch(event.target.value)} />
           <select aria-label="Role" value={filters.role} onChange={(event) => changeFilters({ role: event.target.value })}>
             <option value="">All roles</option>
-            <option value="student">Students</option>
-            <option value="instructor">Instructors</option>
+            <option value="student">Employees</option>
             <option value="admin">Admins</option>
           </select>
           <select aria-label="Status" value={filters.status} onChange={(event) => changeFilters({ status: event.target.value })}>
             <option value="">Any status</option>
             <option value="active">Active</option>
-            <option value="pending">Pending</option>
-            <option value="rejected">Rejected</option>
             <option value="blocked">Blocked</option>
           </select>
         </div>
@@ -93,6 +97,16 @@ export default function AdminUsers() {
         )}
       </section>
 
+      {adding && (
+        <AddEmployee
+          onClose={() => setAdding(false)}
+          onAdded={(user) => {
+            setAdding(false)
+            setToast({ text: `${user.name} can sign in now with the password you chose.` })
+            refresh()
+          }}
+        />
+      )}
       {opened && <UserDetails user={opened} onClose={() => setOpened(null)} />}
       {question && (
         <AdminConfirmDialog
@@ -134,7 +148,7 @@ function UserTable({ users, busy, onAction, onDetails }) {
                 </button>
                 <small>{user.email}</small>
               </th>
-              <td className="admin-capitalize">{user.role}</td>
+              <td>{roleLabel(user.role)}</td>
               <td><UserStatus status={user.status} /></td>
               <td>{formatDate(user.created_at)}</td>
               <td>
@@ -161,15 +175,43 @@ function UserTable({ users, busy, onAction, onDetails }) {
   )
 }
 
+// There is no sign up page: the admin makes the account and gives the employee the first password.
+// The employee can change it later from My account.
+function AddEmployee({ onClose, onAdded }) {
+  const { input, submit, busy, message } = useForm({ name: '', email: '', password: '', role: 'student' }, async (form) => {
+    const { data } = await api.post('/admin/users', form)
+    onAdded(data)
+  })
+
+  return (
+    <AdminDialog title="Add employee" onClose={onClose}>
+      <form className="admin-add-employee" onSubmit={submit}>
+        {message && <p className="admin-toast admin-toast-error" role="alert">{message}</p>}
+        <Field label="Full name" required maxLength={255} autoComplete="off" {...input('name')} />
+        <Field label="Work email" type="email" required maxLength={255} autoComplete="off" {...input('email')} />
+        <Field label="First password" type="text" required minLength={8} autoComplete="new-password" hint="At least 8 characters. Give it to the employee." {...input('password')} />
+        <Field label="Role" as="select" {...input('role')}>
+          <option value="student">Employee: takes the courses</option>
+          <option value="admin">Admin: manages the courses and the accounts</option>
+        </Field>
+        <div className="admin-confirm-actions">
+          <button type="button" className="admin-button admin-button-secondary" disabled={busy} onClick={onClose}>Cancel</button>
+          <button className="admin-button" disabled={busy}>{busy ? 'Adding…' : 'Add employee'}</button>
+        </div>
+      </form>
+    </AdminDialog>
+  )
+}
+
 function UserDetails({ user, onClose }) {
   return (
     <AdminDialog title="User details" onClose={onClose}>
       <dl className="admin-user-details">
         <div><dt>Full name</dt><dd>{user.name}</dd></div>
         <div><dt>Email</dt><dd>{user.email}</dd></div>
-        <div><dt>Role</dt><dd className="admin-capitalize">{user.role}</dd></div>
+        <div><dt>Role</dt><dd>{roleLabel(user.role)}</dd></div>
         <div><dt>Account status</dt><dd><UserStatus status={user.status} /></dd></div>
-        <div><dt>Registration date</dt><dd>{formatDate(user.created_at)}</dd></div>
+        <div><dt>Added on</dt><dd>{formatDate(user.created_at)}</dd></div>
         <div><dt>Account ID</dt><dd>{user.id}</dd></div>
       </dl>
     </AdminDialog>

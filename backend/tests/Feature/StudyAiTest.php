@@ -31,9 +31,9 @@ class StudyAiTest extends TestCase
 
     private function course(string $title, string $category): Course
     {
-        return User::factory()->create(['role' => 'instructor'])->courses()->create([
+        return Course::create([
             'title' => $title, 'summary' => 'S', 'description' => 'D', 'category' => $category,
-            'level' => 'beginner', 'price' => 0, 'is_published' => true,
+            'level' => 'beginner', 'is_published' => true,
         ]);
     }
 

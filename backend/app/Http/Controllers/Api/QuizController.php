@@ -112,14 +112,13 @@ class QuizController extends Controller
 
     private function ownedCourse(Request $request, int $course): Course
     {
-        return $request->user()->courses()->findOrFail($course);
+        return Course::query()->findOrFail($course);
     }
 
     private function ownedQuiz(Request $request, int $quiz): Quiz
     {
         return Quiz::query()
             ->with('questions')
-            ->whereHas('course', fn ($query) => $query->where('instructor_id', $request->user()->id))
             ->findOrFail($quiz);
     }
 

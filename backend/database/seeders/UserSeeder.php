@@ -12,9 +12,7 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        
         User::factory()->create(['name' => 'Admin', 'email' => 'admin@lms.test', 'role' => 'admin']);
-        User::factory()->create(['name' => 'Instructor', 'email' => 'instructor@lms.test', 'role' => 'instructor']);
-        User::factory()->create(['name' => 'Student', 'email' => 'student@lms.test', 'role' => 'student']);
+        User::factory()->create(['name' => 'Employee', 'email' => 'student@lms.test', 'role' => 'student']);
     }
 }

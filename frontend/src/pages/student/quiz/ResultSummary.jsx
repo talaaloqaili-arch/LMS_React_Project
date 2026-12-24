@@ -11,7 +11,7 @@ export default function ResultSummary({ quiz, result, reload }) {
       </div>
       <div>
         <AttemptStatus attempt={result} />
-        <p>{pending ? 'Your instructor will review your written answers before your final score is available' : `Passing score: ${quiz.pass_mark}%`}</p>
+        <p>{pending ? 'Your trainer will read your written answers before your final score is available' : `Passing score: ${quiz.pass_mark}%`}</p>
       </div>
       {pending ? <button className="btn btn-ghost" onClick={reload}><RotateCw size={16} />Check status</button>
         : <Link className="btn btn-primary" to={`/quizzes/${quiz.id}`}>Try again</Link>}

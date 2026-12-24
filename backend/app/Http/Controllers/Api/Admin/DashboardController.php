@@ -14,55 +14,39 @@ class DashboardController extends Controller
 {
     public function __invoke(CourseRankings $rankings): JsonResponse
     {
-        $accounts = User::query()->toBase()
-            ->selectRaw('COUNT(*) as users')
-            ->selectRaw('COUNT(CASE WHEN role = ? THEN 1 END) as students', ['student'])
-            ->selectRaw('COUNT(CASE WHEN role = ? AND status = ? THEN 1 END) as instructors', ['instructor', 'active'])
-            ->selectRaw('COUNT(CASE WHEN role = ? AND status = ? THEN 1 END) as pending_instructors', ['instructor', 'pending'])
-            ->first();
-
-        [$totalRevenue, $monthlyRevenue] = $this->revenue();
-
         return response()->json([
             'totals' => [
-                'users' => (int) $accounts->users,
-                'students' => (int) $accounts->students,
-                'instructors' => (int) $accounts->instructors,
-                'pending_instructors' => (int) $accounts->pending_instructors,
+                'employees' => User::where('role', 'student')->count(),
                 'courses' => Course::where('is_published', true)->count(),
                 'enrollments' => Enrollment::count(),
-                'revenue' => $totalRevenue,
+                'completions' => Enrollment::whereNotNull('completed_at')->count(),
             ],
-            'revenue' => $monthlyRevenue,
+            'activity' => $this->activity(),
             'top_courses' => $rankings->top(),
             'new_users' => User::query()->latest()->orderByDesc('id')->limit(5)
                 ->get(['id', 'name', 'role', 'status', 'created_at']),
         ])->header('Cache-Control', 'no-store');
     }
 
-    private function revenue(): array
+    // How many employees joined a course and how many finished one, in each of the last 6 months
+    private function activity(): array
     {
         $firstMonth = Date::now()->startOfMonth()->subMonths(5)->toImmutable();
-        $payments = Enrollment::paid()->toBase()->selectRaw('SUM(amount) as total');
-        $months = [];
+        $query = Enrollment::query()->toBase();
 
         foreach (range(0, 5) as $index) {
             $start = $firstMonth->addMonths($index);
-            $months[$index] = $start->format('M');
-            $payments->selectRaw(
-                "SUM(CASE WHEN paid_at >= ? AND paid_at < ? THEN amount ELSE 0 END) as month_$index",
-                [$start, $start->addMonth()],
-            );
+            $range = [$start, $start->addMonth()];
+            $query->selectRaw("COUNT(CASE WHEN created_at >= ? AND created_at < ? THEN 1 END) as joined_$index", $range);
+            $query->selectRaw("COUNT(CASE WHEN completed_at >= ? AND completed_at < ? THEN 1 END) as finished_$index", $range);
         }
 
-        $totals = $payments->first();
+        $totals = $query->first();
 
-        return [
-            round((float) $totals->total, 2),
-            array_map(fn ($index, $month) => [
-                'month' => $month,
-                'revenue' => round((float) $totals->{"month_$index"}, 2),
-            ], array_keys($months), $months),
-        ];
+        return array_map(fn (int $index) => [
+            'month' => $firstMonth->addMonths($index)->format('M'),
+            'enrollments' => (int) $totals->{"joined_$index"},
+            'completions' => (int) $totals->{"finished_$index"},
+        ], range(0, 5));
     }
 }

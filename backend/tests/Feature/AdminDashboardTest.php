@@ -31,92 +31,66 @@ class AdminDashboardTest extends TestCase
     {
         return [
             ['student', 'active', ['access']],
-            ['instructor', 'active', ['access']],
             ['admin', 'blocked', ['access']],
             ['admin', 'active', ['refresh']],
         ];
     }
 
-    public function test_the_dashboard_returns_counts_paid_revenue_rankings_and_recent_users(): void
+    public function test_the_dashboard_returns_counts_activity_rankings_and_recent_users(): void
     {
         $this->travelTo(now()->setDate(2026, 1, 15)->startOfDay());
 
-        $admin = User::factory()->create(['role' => 'admin']);
-        $instructor = User::factory()->create(['role' => 'instructor']);
+        $admin = User::factory()->create(['role' => 'admin', 'created_at' => now()->subYear()]);
         $students = User::factory()->count(3)->create();
-        $pending = User::factory()->create(['role' => 'instructor', 'status' => 'pending']);
-        $rejected = User::factory()->create(['role' => 'instructor', 'status' => 'rejected']);
-        $blocked = User::factory()->create([
-            'role' => 'instructor',
-            'status' => 'blocked',
-            'created_at' => now()->subYear(),
-        ]);
+        $blocked = User::factory()->create(['status' => 'blocked', 'created_at' => now()->subMonth()]);
 
-        $cashier = $this->course($instructor, 'Cashier fundamentals');
-        $returns = $this->course($instructor, 'Returns and exchanges');
-        $service = $this->course($instructor, 'Customer scenarios');
-        $product = $this->course($instructor, 'Product knowledge');
-        $inventory = $this->course($instructor, 'Inventory basics', published: false);
-        $this->course($instructor, 'Floor safety', published: false);
+        $cashier = $this->course('Cashier fundamentals');
+        $returns = $this->course('Returns and exchanges');
+        $service = $this->course('Customer scenarios');
+        $product = $this->course('Product knowledge');
+        $inventory = $this->course('Inventory basics', published: false);
+        $this->course('Floor safety', published: false);
 
-        $this->enroll($cashier, $students[0], 40.25, '2025-07-31 23:59:59');
-        $this->enroll($returns, $students[0], 12.10, '2025-08-01 00:00:00');
-        $this->enroll($returns, $students[1], 20.20, '2025-12-31 23:59:59');
-        $this->enroll($returns, $students[2], 0.30, '2026-01-01 00:00:00');
-        $this->enroll($service, $students[0], 100.00);
-        $this->enroll($service, $students[1], null, '2025-12-05 00:00:00');
-        $this->enroll($product, $students[0], 0.00, '2025-12-05 00:00:00');
-        $this->enroll($product, $students[1], -2.00, '2025-12-05 00:00:00');
+        $this->enroll($cashier, $students[0], '2025-07-31 23:59:59');
+        $this->enroll($returns, $students[0], '2025-08-01 00:00:00', '2025-12-31 23:59:59');
+        $this->enroll($returns, $students[1], '2025-12-31 23:59:59');
+        $this->enroll($returns, $students[2], '2026-01-01 00:00:00', '2026-01-02 00:00:00');
+        $this->enroll($service, $students[0]);
+        $this->enroll($service, $students[1], '2025-12-05 00:00:00');
+        $this->enroll($product, $students[0], '2025-12-05 00:00:00');
         $this->enroll($inventory, $students[0]);
-
-        $returns->reviews()->create(['user_id' => $students[0]->id, 'rating' => 5]);
-        $returns->reviews()->create(['user_id' => $students[1]->id, 'rating' => 4]);
-        $instructor->instructorReviews()->create(['user_id' => $students[0]->id, 'rating' => 1]);
 
         $token = $admin->createToken('test', ['access'])->plainTextToken;
 
         $response = $this->withToken($token)->getJson('/api/admin/dashboard')
             ->assertOk()
-            ->assertJsonPath('totals', [
-                'users' => 8,
-                'students' => 3,
-                'instructors' => 1,
-                'pending_instructors' => 1,
-                'courses' => 4,
-                'enrollments' => 9,
-                'revenue' => 72.85,
-            ])
-            ->assertJsonPath('revenue', [
-                ['month' => 'Aug', 'revenue' => 12.1],
-                ['month' => 'Sep', 'revenue' => 0],
-                ['month' => 'Oct', 'revenue' => 0],
-                ['month' => 'Nov', 'revenue' => 0],
-                ['month' => 'Dec', 'revenue' => 20.2],
-                ['month' => 'Jan', 'revenue' => 0.3],
+            ->assertJsonPath('totals', ['employees' => 4, 'courses' => 4, 'enrollments' => 8, 'completions' => 2])
+            ->assertJsonPath('activity', [
+                ['month' => 'Aug', 'enrollments' => 1, 'completions' => 0],
+                ['month' => 'Sep', 'enrollments' => 0, 'completions' => 0],
+                ['month' => 'Oct', 'enrollments' => 0, 'completions' => 0],
+                ['month' => 'Nov', 'enrollments' => 0, 'completions' => 0],
+                ['month' => 'Dec', 'enrollments' => 3, 'completions' => 1],
+                ['month' => 'Jan', 'enrollments' => 3, 'completions' => 1],
             ])
             ->assertJsonCount(5, 'top_courses')
             ->assertJsonPath('top_courses.0', [
                 'id' => $returns->id,
                 'title' => $returns->title,
-                'instructor' => $instructor->name,
                 'students' => 3,
-                'revenue' => 32.6,
-                'rating' => 4.5,
+                'completed' => 2,
+                'average_progress' => 67,
             ])
-            ->assertJsonPath('top_courses.1.revenue', 0)
-            ->assertJsonPath('top_courses.1.rating', null)
-            ->assertJsonPath('top_courses.3.revenue', 40.25)
             ->assertJsonCount(5, 'new_users');
 
         $this->assertSame(
-            [$returns->id, $service->id, $product->id, $cashier->id, $inventory->id],
+            [$returns->id, $service->id, $cashier->id, $product->id, $inventory->id],
             array_column($response->json('top_courses'), 'id'),
         );
         $this->assertSame(
-            [$rejected->id, $pending->id, $students[2]->id, $students[1]->id, $students[0]->id],
+            [$students[2]->id, $students[1]->id, $students[0]->id, $blocked->id, $admin->id],
             array_column($response->json('new_users'), 'id'),
         );
-        $this->assertNotContains($blocked->id, array_column($response->json('new_users'), 'id'));
         $this->assertSame(['id', 'name', 'role', 'status', 'created_at'], array_keys($response->json('new_users.0')));
     }
 
@@ -126,19 +100,17 @@ class AdminDashboardTest extends TestCase
 
         $response = $this->getJson('/api/admin/dashboard')
             ->assertOk()
-            ->assertJsonPath('totals', array_fill_keys([
-                'users', 'students', 'instructors', 'pending_instructors', 'courses', 'enrollments', 'revenue',
-            ], 0))
+            ->assertJsonPath('totals', array_fill_keys(['employees', 'courses', 'enrollments', 'completions'], 0))
             ->assertJsonPath('top_courses', [])
             ->assertJsonPath('new_users', [])
-            ->assertJsonCount(6, 'revenue');
+            ->assertJsonCount(6, 'activity');
 
-        $this->assertSame(array_fill(0, 6, 0), array_column($response->json('revenue'), 'revenue'));
+        $this->assertSame(array_fill(0, 6, 0), array_column($response->json('activity'), 'enrollments'));
     }
 
-    private function course(User $instructor, string $title, bool $published = true): Course
+    private function course(string $title, bool $published = true): Course
     {
-        return $instructor->courses()->create([
+        return Course::create([
             'title' => $title,
             'summary' => 'Retail training',
             'description' => 'Training for the sales floor.',
@@ -147,8 +119,12 @@ class AdminDashboardTest extends TestCase
         ]);
     }
 
-    private function enroll(Course $course, User $student, ?float $amount = null, ?string $paidAt = null): void
+    // A finished course has 100% progress
+    private function enroll(Course $course, User $student, ?string $joined = null, ?string $finished = null): void
     {
-        $course->enrollments()->create(['user_id' => $student->id, 'amount' => $amount, 'paid_at' => $paidAt]);
+        $enrollment = $course->enrollments()->create(['user_id' => $student->id, 'progress' => $finished ? 100 : 0, 'completed_at' => $finished]);
+        if ($joined) {
+            $enrollment->forceFill(['created_at' => $joined])->save();
+        }
     }
 }

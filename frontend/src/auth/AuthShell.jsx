@@ -1,7 +1,7 @@
 import Logo from '../components/Logo.jsx'
 import { useTitle } from '../utils/hooks.js'
 
-// Two-column frame of the login and register pages. isAdmin gives it the look of the admin login.
+// Two-column frame of the login pages. isAdmin gives it the look of the admin login.
 export default function AuthShell({ title, text, isAdmin = false, children }) {
   useTitle(title)
   return (

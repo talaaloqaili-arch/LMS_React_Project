@@ -5,26 +5,22 @@ namespace App\Services;
 use App\Models\Course;
 use Illuminate\Database\Eloquent\Builder;
 
+// The 5 courses with the most employees
 class CourseRankings
 {
     public function top(?ReportPeriod $period = null): array
     {
         $enrolled = fn (Builder $query) => $period?->apply($query, 'created_at');
-        $paid = function (Builder $query) use ($period) {
-            $query->paid();
-            $period?->apply($query, 'paid_at');
+        $completed = function (Builder $query) use ($period) {
+            $query->whereNotNull('completed_at');
+            $period?->apply($query, 'completed_at');
         };
 
         return Course::query()
-            ->select(['id', 'title', 'instructor_id'])
-            ->with('instructor:id,name')
-            ->when($period, fn (Builder $query) => $query
-                ->where(fn (Builder $query) => $query
-                    ->whereHas('enrollments', $enrolled)
-                    ->orWhereHas('enrollments', $paid)))
-            ->withCount(['enrollments' => $enrolled])
-            ->withSum(['enrollments as revenue' => $paid], 'amount')
-            ->withAvg('reviews', 'rating')
+            ->select(['id', 'title'])
+            ->when($period, fn (Builder $query) => $query->whereHas('enrollments', $enrolled))
+            ->withCount(['enrollments' => $enrolled, 'enrollments as completed' => $completed])
+            ->withAvg('enrollments', 'progress')
             ->orderByDesc('enrollments_count')
             ->orderBy('id')
             ->limit(5)
@@ -32,10 +28,9 @@ class CourseRankings
             ->map(fn (Course $course) => [
                 'id' => $course->id,
                 'title' => $course->title,
-                'instructor' => $course->instructor->name,
                 'students' => $course->enrollments_count,
-                'revenue' => round((float) $course->revenue, 2),
-                'rating' => $course->reviews_avg_rating === null ? null : round($course->reviews_avg_rating, 1),
+                'completed' => $course->completed,
+                'average_progress' => (int) round((float) $course->enrollments_avg_progress),
             ])->all();
     }
 }

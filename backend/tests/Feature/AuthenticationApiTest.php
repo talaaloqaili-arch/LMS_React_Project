@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -35,34 +34,6 @@ class AuthenticationApiTest extends TestCase
         return $this->withToken($token);
     }
 
-    public function test_registration_and_signed_verification(): void
-    {
-        $this->postJson('/api/register', self::DATA)->assertCreated()
-            ->assertJsonPath('user.role', 'student')->assertJsonPath('user.status', 'active')
-            ->assertJsonMissingPath('user.password');
-        $user = User::firstOrFail();
-        $this->assertTrue(Hash::check(self::DATA['password'], $user->password));
-        Notification::assertSentTo($user, VerifyEmail::class, function ($notification) use ($user) {
-            $url = $notification->toMail($user)->actionUrl;
-            $this->getJson($url.'&extra=1')->assertForbidden();
-            $this->getJson($url)->assertOk();
-
-            return true;
-        });
-        $this->assertTrue($user->refresh()->hasVerifiedEmail());
-        $this->postJson('/api/register', self::DATA)->assertJsonValidationErrors('email');
-    }
-
-    public function test_registration_restricts_roles_and_instructors_need_approval(): void
-    {
-        $this->postJson('/api/register', self::DATA + ['role' => 'admin', 'status' => 'active'])
-            ->assertJsonValidationErrors(['role', 'status']);
-        $this->postJson('/api/register', self::DATA + ['role' => 'instructor'])
-            ->assertCreated()->assertJsonPath('user.status', 'pending');
-        $this->postJson('/api/login', self::DATA)->assertForbidden();
-        $this->assertDatabaseCount('personal_access_tokens', 0);
-    }
-
     public function test_refresh_without_a_cookie_or_bearer_token_is_a_signed_out_session(): void
     {
         $this->postJson('/api/refresh')->assertNoContent();
@@ -70,8 +41,8 @@ class AuthenticationApiTest extends TestCase
 
     public function test_login_rotation_logout_and_replay(): void
     {
-        $this->postJson('/api/register', self::DATA)->assertCreated();
-        $pair = $this->postJson('/api/login', self::DATA)->assertOk()->json();
+        User::factory()->create(['email' => self::DATA['email']]);
+        $pair = $this->postJson('/api/login', ['email' => self::DATA['email'], 'password' => 'password'])->assertOk()->json();
         $this->bearer($pair['access_token'])->getJson('/api/user')->assertOk();
         $this->bearer($pair['access_token'])->postJson('/api/refresh')->assertForbidden();
         $this->bearer($pair['refresh_token'])->getJson('/api/user')->assertForbidden();
@@ -112,12 +83,10 @@ class AuthenticationApiTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
-    public function test_resend_and_password_change_require_access(): void
+    public function test_password_change_requires_access(): void
     {
         $user = User::factory()->create();
         $token = $user->createToken('test', ['access'])->plainTextToken;
-        $this->bearer($token)->postJson('/api/email/verification-notification')->assertOk();
-        Notification::assertSentTo($user, VerifyEmail::class);
         $this->bearer($token)->putJson('/api/password', self::DATA + ['current_password' => 'wrong'])->assertUnprocessable();
         $this->bearer($token)->putJson('/api/password', self::DATA + ['current_password' => 'password'])->assertNoContent();
         $this->assertTrue(Hash::check(self::DATA['password'], $user->refresh()->password));

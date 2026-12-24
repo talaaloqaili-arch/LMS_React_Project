@@ -14,7 +14,7 @@ class CourseController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $courses = $request->user()->courses()
+        $courses = Course::query()
             ->withCount(['lessons', 'students'])
             ->latest('id')
             ->get()
@@ -30,7 +30,7 @@ class CourseController extends Controller
         unset($data['image']);
 
         $course = DB::transaction(function () use ($request, $data, $image): Course {
-            $course = $request->user()->courses()->create($data);
+            $course = Course::query()->create($data);
 
             if ($image !== null) {
                 $path = $image->storePublicly('courses', 'public');
@@ -121,14 +121,13 @@ class CourseController extends Controller
             'description' => [$required, 'string', 'max:5000'],
             'category' => [$required, 'string', 'max:100'],
             'level' => [$required, 'in:'.implode(',', Course::LEVELS)],
-            'price' => [$required, 'numeric', 'between:0,9999'],
             'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ];
     }
 
     private function ownedCourse(Request $request, int $course): Course
     {
-        return $request->user()->courses()
+        return Course::query()
             ->withCount(['lessons', 'students'])
             ->findOrFail($course);
     }
@@ -170,7 +169,6 @@ class CourseController extends Controller
             'description' => $course->description,
             'category' => $course->category,
             'level' => $course->level,
-            'price' => (float) $course->price,
             'thumbnail' => $course->thumbnail,
             'is_published' => (bool) $course->is_published,
             'lessons_count' => (int) ($course->getAttribute('lessons_count') ?? 0),

@@ -24,7 +24,7 @@ class StudentProgressTest extends TestCase
     {
         parent::setUp();
         $this->student = User::factory()->create(['role' => 'student']);
-        $this->teacher = User::factory()->create(['role' => 'instructor']);
+        $this->teacher = User::factory()->create(['role' => 'admin']);
     }
 
     private function login(User $user, string $ability = 'access'): void
@@ -35,7 +35,7 @@ class StudentProgressTest extends TestCase
 
     private function course(int $progress = 0, bool $published = true): Course
     {
-        $course = $this->teacher->courses()->create([
+        $course = Course::create([
             'title' => 'Training', 'summary' => 'Summary', 'description' => 'Description',
             'category' => 'Service', 'is_published' => $published,
         ]);
@@ -101,7 +101,7 @@ class StudentProgressTest extends TestCase
         $this->assertSame($earned, $this->student->badges);
     }
 
-    public function test_instructor_grading_unlocks_perfect_score_once(): void
+    public function test_admin_grading_unlocks_perfect_score_once(): void
     {
         $quiz = $this->course()->quizzes()->create(['title' => 'Test', 'pass_mark' => 70]);
         $question = $quiz->questions()->create(['type' => 'scenario', 'text' => 'Explain', 'points' => 5]);
@@ -111,7 +111,7 @@ class StudentProgressTest extends TestCase
         ])->assertCreated()->json('data.id');
         $this->assertSame(20, $this->student->refresh()->points);
         $this->login($this->teacher);
-        $this->postJson("/api/instructor/grading/$attempt", ['grades' => [['question_id' => $question->id, 'points' => 5]]])->assertOk();
+        $this->postJson("/api/admin/grading/$attempt", ['grades' => [['question_id' => $question->id, 'points' => 5]]])->assertOk();
         $this->assertSame(70, $this->student->refresh()->points);
         $quiz->attempts()->create(['user_id' => $this->student->id, 'score' => 100, 'status' => 'graded']);
         $this->assertSame(70, $this->student->refresh()->points);

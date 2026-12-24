@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
 {
@@ -19,8 +20,8 @@ class UserController extends Controller
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'role' => ['nullable', 'in:student,instructor,admin'],
-            'status' => ['nullable', 'in:active,pending,rejected,blocked'],
+            'role' => ['nullable', 'in:student,admin'],
+            'status' => ['nullable', 'in:active,blocked'],
             'page' => ['sometimes', 'required', 'integer', 'min:1'],
         ]);
 
@@ -49,6 +50,25 @@ class UserController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
+    // The admin adds the account of a new employee and gives him his first password
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', Password::defaults()],
+            'role' => ['sometimes', 'in:student,admin'],
+        ]);
+
+        $user = new User(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password']]);
+        $user->role = $data['role'] ?? 'student';
+        $user->status = 'active';
+        $user->email_verified_at = now();
+        $user->save();
+
+        return response()->json($user->only(self::LIST_COLUMNS), 201);
+    }
+
     public function updateStatus(Request $request, User $user): JsonResponse
     {
         $data = $request->validate(['action' => ['required', 'in:block,unblock']]);
@@ -61,8 +81,7 @@ class UserController extends Controller
             } else {
                 abort_unless($account->status === 'blocked', 409, 'Only blocked accounts can be unblocked.');
 
-                // Blocking replaces the previous status. An instructor needs approval again.
-                $account->status = $account->role === 'instructor' ? 'pending' : 'active';
+                $account->status = 'active';
             }
 
             $account->save();
@@ -79,14 +98,6 @@ class UserController extends Controller
         DB::transaction(function () use ($request, $user) {
             $account = $this->lockManagedAccount($request, $user);
 
-            // Lock enrollment records so a payment update cannot race account deletion.
-            $paymentRecords = $account->enrollments()->lockForUpdate()->get(['paid_at', 'stripe_session_id']);
-            abort_if(
-                $paymentRecords->contains(fn ($enrollment) => $enrollment->paid_at !== null || $enrollment->stripe_session_id !== null)
-                || $account->courses()->exists(),
-                409,
-                'This user has courses or payment records. Block the account instead.'
-            );
             $postIds = $account->boardPosts()->lockForUpdate()->pluck('id');
             abort_if(
                 BoardPost::whereIn('parent_id', $postIds)->lockForUpdate()->first(['id']) !== null,

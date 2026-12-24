@@ -1,9 +1,10 @@
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
-import '../community/community.css'
+import AiPanel from './AiPanel.jsx'
 import { explainInsights } from './aiRequests.js'
 
-// The AI reads the numbers of the insights and writes what they mean, with one action for each finding
+// The AI reads the numbers of the insights and finds what the company should improve first,
+// with one action for each finding
 export default function ExplainNumbers() {
   const [findings, setFindings] = useState([])
   const [busy, setBusy] = useState(false)
@@ -21,10 +22,9 @@ export default function ExplainNumbers() {
   }
 
   return (
-    <div className="explain-numbers">
-      <p>Not sure what the numbers say? The assistant reads them and tells you what to do next.</p>
+    <AiPanel title="Find what to improve" text="The AI reads these numbers and shows which courses, tests and questions need work first.">
       <button className="btn btn-blue" type="button" onClick={explain} disabled={busy}>
-        <Sparkles size={18} aria-hidden="true" /> {busy ? 'Reading the numbers…' : 'Explain these numbers with AI'}
+        <Sparkles size={18} aria-hidden="true" /> {busy ? 'Reading the numbers…' : findings.length ? 'Look again' : 'Find what to improve'}
       </button>
       {error && <p className="form-error" role="alert">{error}</p>}
       {findings.length > 0 && (
@@ -38,6 +38,6 @@ export default function ExplainNumbers() {
           ))}
         </div>
       )}
-    </div>
+    </AiPanel>
   )
 }

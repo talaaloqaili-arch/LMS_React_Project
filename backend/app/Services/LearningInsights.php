@@ -6,7 +6,6 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
@@ -16,11 +15,10 @@ class LearningInsights
 {
     public function __construct(private HardestQuestions $hardestQuestions) {}
 
-    public function forUser(User $user): array
+    // The numbers of all the courses of the company
+    public function all(): array
     {
-        $platform = $user->role === 'admin';
-        $courseScope = Course::query()
-            ->when(! $platform, fn (Builder $query) => $query->where('instructor_id', $user->id));
+        $courseScope = Course::query();
         $courseIds = (clone $courseScope)->select('id');
         $enrollments = Enrollment::whereIn('course_id', $courseIds);
         $quizScope = Quiz::whereIn('course_id', $courseIds);
@@ -29,7 +27,6 @@ class LearningInsights
         $courses = $courseScope->select(['id', 'title', 'category'])
             ->withCount(['enrollments', 'enrollments as completed_count' => fn (Builder $query) => $query->whereNotNull('completed_at')])
             ->withAvg('enrollments', 'progress')
-            ->withAvg('reviews', 'rating')
             ->orderByDesc('enrollments_count')->orderBy('id')
             ->get()->keyBy('id');
 
@@ -39,7 +36,6 @@ class LearningInsights
         $quizCategories = $quizzes->groupBy(fn (Quiz $quiz) => $courses[$quiz->course_id]->category);
 
         return [
-            'scope' => $platform ? 'platform' : 'instructor',
             'learners' => $this->learners($enrollments),
             'courses' => $courses->map(fn (Course $course) => [
                 'id' => $course->id,
@@ -47,7 +43,6 @@ class LearningInsights
                 'enrollments' => $course->enrollments_count,
                 'average_progress' => $this->rounded($course->enrollments_avg_progress),
                 'completion_rate' => $this->rate($course->completed_count, $course->enrollments_count),
-                'rating' => $this->rounded($course->reviews_avg_rating),
             ])->values(),
             'quizzes' => $quizzes->map(function (Quiz $quiz) use ($courses, $grades) {
                 $results = $grades->get($quiz->id);

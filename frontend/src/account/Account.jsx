@@ -1,5 +1,4 @@
 import { useDispatch, useSelector } from 'react-redux'
-import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import { sessionClosed, userChanged } from '../auth/authSlice.js'
 import Field from '../components/Field.jsx'
@@ -10,7 +9,7 @@ import LearningHeader from '../pages/student/learning/LearningHeader.jsx'
 import { useForm, useTitle } from '../utils/hooks.js'
 import './account.css'
 
-// The personal page of every user: student, instructor and admin.
+// The personal page of every user: employee and admin.
 // The backend sends the numbers that fit the role.
 export default function Account() {
   useTitle('My account')
@@ -44,24 +43,12 @@ export default function Account() {
 // The same header as the other pages of each role
 function AccountHeader({ role }) {
   if (role === 'student') return <LearningHeader title="My account" />
-  if (role === 'admin') return <header className="admin-page-heading"><h1>My account</h1></header>
-  return (
-    <header className="page-header">
-      <div>
-        <h1>My account</h1>
-        <p>Your details and your password.</p>
-      </div>
-    </header>
-  )
+  return <header className="admin-page-heading"><h1>My account</h1></header>
 }
 
 function DetailsForm({ user, onSaved }) {
   const dispatch = useDispatch()
-  const isInstructor = user.role === 'instructor'
-  const startValues = { name: user.name }
-  if (isInstructor) Object.assign(startValues, { headline: user.headline ?? '', bio: user.bio ?? '' })
-
-  const { input, submit, message, busy, saved } = useForm(startValues, async (form) => {
+  const { input, submit, message, busy, saved } = useForm({ name: user.name }, async (form) => {
     const { data } = await api.patch('/profile', form)
     dispatch(userChanged(data.user)) // the side menu shows the new name
     onSaved()
@@ -74,15 +61,8 @@ function DetailsForm({ user, onSaved }) {
       {saved && <p className="account-saved" role="status">Your details are saved</p>}
       <Field label="Full name" autoComplete="name" required maxLength="255" {...input('name')} />
       <Field label="Email" type="email" value={user.email} disabled hint="You log in with this email, so it does not change" />
-      {isInstructor && (
-        <>
-          <Field label="Current position" required maxLength="120" {...input('headline')} />
-          <Field label="About me" as="textarea" rows="4" maxLength="1000" hint="Students see it on your public page" {...input('bio')} />
-        </>
-      )}
       <div className="account-actions">
         <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save details'}</button>
-        {isInstructor && <Link className="btn btn-ghost" to={`/instructors/${user.id}`}>See my public page</Link>}
       </div>
     </form>
   )

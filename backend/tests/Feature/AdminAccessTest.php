@@ -44,9 +44,7 @@ class AdminAccessTest extends TestCase
     {
         return [
             ['student', 'active'],
-            ['instructor', 'active'],
-            ['instructor', 'pending'],
-            ['instructor', 'rejected'],
+            ['student', 'blocked'],
             ['admin', 'blocked'],
         ];
     }

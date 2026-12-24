@@ -2,13 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
@@ -18,8 +17,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
-        'headline',
-        'bio',
     ];
 
     protected $hidden = [
@@ -35,25 +32,13 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-    // Instructor: the courses he teaches
-    public function courses()
-    {
-        return $this->hasMany(Course::class, 'instructor_id');
-    }
-
-    // Instructor: the reviews that students wrote about him
-    public function instructorReviews()
-    {
-        return $this->hasMany(Review::class, 'instructor_id');
-    }
-
-    // Student: his enrollments (progress and payment)
+    // Employee: his enrollments and his progress
     public function enrollments()
     {
         return $this->hasMany(Enrollment::class);
     }
 
-    // Student: the courses he joined
+    // Employee: the courses he joined
     public function enrolledCourses()
     {
         return $this->belongsToMany(Course::class, 'enrollments')
@@ -64,12 +49,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function quizAttempts()
     {
         return $this->hasMany(QuizAttempt::class);
-    }
-
-    // The reviews that this user wrote
-    public function reviews()
-    {
-        return $this->hasMany(Review::class);
     }
 
     public function boardPosts()
