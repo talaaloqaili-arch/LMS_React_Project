@@ -6,7 +6,7 @@ use App\Models\Course;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
-use PHPUnit\Framework\Attributes\DataProvider;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AdminUserManagementTest extends TestCase
@@ -35,18 +35,18 @@ class AdminUserManagementTest extends TestCase
     public function test_search_matches_name_or_email_and_combines_role_and_status_filters(): void
     {
         $this->signInAsAdmin();
-        $nameMatch = User::factory()->create(['name' => 'Retail Coach', 'role' => 'instructor', 'status' => 'pending']);
-        $emailMatch = User::factory()->create(['email' => 'retail@example.test', 'role' => 'instructor', 'status' => 'active']);
-        User::factory()->create(['name' => 'Retail Learner', 'role' => 'student']);
-        User::factory()->create(['name' => 'Stockroom Coach', 'role' => 'instructor', 'status' => 'pending']);
+        $nameMatch = User::factory()->create(['name' => 'Retail Coach', 'role' => 'student', 'status' => 'blocked']);
+        $emailMatch = User::factory()->create(['email' => 'retail@example.test', 'role' => 'student', 'status' => 'active']);
+        User::factory()->create(['name' => 'Retail Manager', 'role' => 'admin']);
+        User::factory()->create(['name' => 'Stockroom Coach', 'role' => 'student', 'status' => 'blocked']);
 
-        $this->getJson('/api/admin/users?search=RETAIL&role=instructor')
+        $this->getJson('/api/admin/users?search=RETAIL&role=student')
             ->assertOk()
             ->assertJsonPath('total', 2)
             ->assertJsonPath('users.0.id', $emailMatch->id)
             ->assertJsonPath('users.1.id', $nameMatch->id);
 
-        $this->getJson('/api/admin/users?search=RETAIL&role=instructor&status=pending')
+        $this->getJson('/api/admin/users?search=RETAIL&role=student&status=blocked')
             ->assertOk()
             ->assertJsonPath('total', 1)
             ->assertJsonPath('users.0.id', $nameMatch->id)
@@ -85,7 +85,7 @@ class AdminUserManagementTest extends TestCase
             ->assertJsonPath('page', 3)
             ->assertJsonPath('users.0.id', $students[1]->id);
 
-        $this->getJson('/api/admin/users?role=instructor&page=2')
+        $this->getJson('/api/admin/users?role=admin&status=blocked&page=2')
             ->assertOk()->assertJsonPath('users', [])
             ->assertJsonPath('page', 1)
             ->assertJsonPath('last_page', 1);
@@ -94,16 +94,16 @@ class AdminUserManagementTest extends TestCase
     public function test_filters_and_status_actions_are_validated(): void
     {
         $this->signInAsAdmin();
-        $instructor = User::factory()->create(['role' => 'instructor', 'status' => 'pending']);
+        $employee = User::factory()->create(['role' => 'student', 'status' => 'active']);
 
-        $this->getJson('/api/admin/users?search[]=test&role=owner&status=approved&page=0')
+        $this->getJson('/api/admin/users?search[]=test&role=instructor&status=pending&page=0')
             ->assertUnprocessable()->assertJsonValidationErrors(['search', 'role', 'status', 'page']);
-        $this->patchJson("/api/admin/users/{$instructor->id}/status", ['action' => 'approve'])
+        $this->patchJson("/api/admin/users/{$employee->id}/status", ['action' => 'approve'])
             ->assertUnprocessable()->assertJsonValidationErrors(['action']);
-        $this->patchJson("/api/admin/users/{$instructor->id}/status", ['status' => 'active'])
+        $this->patchJson("/api/admin/users/{$employee->id}/status", ['status' => 'active'])
             ->assertUnprocessable()->assertJsonValidationErrors(['action']);
-        $this->patchJson("/api/admin/users/{$instructor->id}/status", ['action' => 'unblock'])->assertConflict();
-        $this->assertSame('pending', $instructor->refresh()->status);
+        $this->patchJson("/api/admin/users/{$employee->id}/status", ['action' => 'unblock'])->assertConflict();
+        $this->assertSame('active', $employee->refresh()->status);
     }
 
     public function test_blocking_revokes_access_and_refresh_tokens_and_unblocking_a_student_restores_active_status(): void
@@ -127,21 +127,27 @@ class AdminUserManagementTest extends TestCase
         $this->withToken($access)->getJson('/api/user')->assertUnauthorized();
     }
 
-    #[DataProvider('instructorStatuses')]
-    public function test_unblocking_instructors_always_requires_a_new_approval(string $originalStatus): void
+    public function test_the_admin_adds_an_employee(): void
     {
         $this->signInAsAdmin();
-        $instructor = User::factory()->create(['role' => 'instructor', 'status' => $originalStatus]);
-        $url = "/api/admin/users/{$instructor->id}/status";
 
-        $this->patchJson($url, ['action' => 'block'])->assertOk()->assertJsonPath('status', 'blocked');
-        $this->patchJson($url, ['action' => 'unblock'])->assertOk()->assertJsonPath('status', 'pending');
-        $this->assertSame('pending', $instructor->refresh()->status);
+        $this->postJson('/api/admin/users', ['name' => 'Rania', 'email' => 'rania@store.test', 'password' => 'first-password'])
+            ->assertCreated()->assertJsonPath('role', 'student')->assertJsonPath('status', 'active')->assertJsonMissingPath('password');
+
+        $this->postJson('/api/admin/users', ['name' => 'Rania', 'email' => 'rania@store.test', 'password' => 'short', 'role' => 'instructor'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['email', 'password', 'role']);
+
+        $employee = User::where('email', 'rania@store.test')->firstOrFail();
+        $this->assertTrue(Hash::check('first-password', $employee->password));
     }
 
-    public static function instructorStatuses(): array
+    public function test_only_an_admin_adds_accounts(): void
     {
-        return [['active'], ['pending'], ['rejected']];
+        $student = User::factory()->create();
+        $this->withToken($student->createToken('access')->plainTextToken)
+            ->postJson('/api/admin/users', ['name' => 'X', 'email' => 'x@store.test', 'password' => 'first-password', 'role' => 'admin'])
+            ->assertForbidden();
+        $this->assertDatabaseMissing('users', ['email' => 'x@store.test']);
     }
 
     public function test_administrators_cannot_be_blocked_unblocked_or_deleted(): void
@@ -158,33 +164,25 @@ class AdminUserManagementTest extends TestCase
         }
     }
 
-    public function test_deletion_preserves_courses_payment_records_and_shared_threads(): void
+    public function test_deletion_keeps_the_threads_that_have_answers(): void
     {
         $this->signInAsAdmin();
-        $teacher = User::factory()->create(['role' => 'instructor']);
-        [$payer, $sessionOwner, $author, $replyAuthor] = User::factory()->count(4)->create()->all();
-        $course = $this->createCourse($teacher);
-        $course->enrollments()->create(['user_id' => $payer->id, 'amount' => 39.5, 'paid_at' => now()]);
-        $course->enrollments()->create(['user_id' => $sessionOwner->id, 'stripe_session_id' => 'test-session']);
+        [$author, $replyAuthor] = User::factory()->count(2)->create()->all();
+        $course = $this->createCourse();
         $thread = $course->boardPosts()->create(['user_id' => $author->id, 'body' => 'Training question']);
         $reply = $course->boardPosts()->create(['user_id' => $replyAuthor->id, 'parent_id' => $thread->id, 'body' => 'Training answer']);
 
-        foreach ([$teacher, $payer, $sessionOwner, $author] as $protected) {
-            $this->deleteJson("/api/admin/users/{$protected->id}")->assertConflict();
-            $this->assertModelExists($protected);
-        }
-
-        $this->assertModelExists($course);
-        $this->assertDatabaseCount('enrollments', 2);
+        $this->deleteJson("/api/admin/users/{$author->id}")->assertConflict();
+        $this->assertModelExists($author);
         $this->assertModelExists($reply);
     }
 
-    public function test_deletion_removes_an_unprotected_account_its_tokens_and_its_unpaid_progress(): void
+    public function test_deletion_removes_an_account_its_tokens_and_its_progress(): void
     {
         $this->signInAsAdmin();
         $student = User::factory()->create();
         $student->createToken('access');
-        $course = $this->createCourse(User::factory()->create(['role' => 'instructor']));
+        $course = $this->createCourse();
         $progress = $course->enrollments()->create(['user_id' => $student->id, 'progress' => 25]);
 
         $this->deleteJson("/api/admin/users/{$student->id}")->assertOk()->assertExactJson(['message' => 'User deleted.']);
@@ -203,9 +201,9 @@ class AdminUserManagementTest extends TestCase
         return $admin;
     }
 
-    private function createCourse(User $teacher): Course
+    private function createCourse(): Course
     {
-        return $teacher->courses()->create([
+        return Course::create([
             'title' => 'Retail training',
             'summary' => 'Sales floor essentials',
             'description' => 'Common tasks on the sales floor.',

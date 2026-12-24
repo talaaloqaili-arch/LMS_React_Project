@@ -6,13 +6,12 @@
 // questions: ['mcq', text, options, index of the correct option, explanation]
 //            ['true_false', text, true or false, explanation]
 //            ['scenario', text, ideal answer, [good answer, average answer, weak answer]]
-// reviews:   [student, rating, comment]
-// board:     [student, question, answer of the instructor]
+// board:     [employee, question, answer of the admin]
 
 return [
     [
         'title' => 'Cash desk fundamentals',
-        'instructor' => 'omar', 'cover' => 'cash-desk', 'category' => 'pos', 'level' => 'beginner', 'price' => 0, 'featured' => true,
+        'cover' => 'cash-desk', 'category' => 'pos', 'level' => 'beginner', 'featured' => true,
         'summary' => 'Open your till, take payments and give the right change.',
         'description' => 'Your first days at the cash desk, step by step. You learn how to open the till, how to take cash without mistakes, and what to do when the numbers do not match.',
         'lessons' => [
@@ -31,13 +30,6 @@ return [
                 'I tell him that I am sure about the change and I serve the next customer.',
             ]],
         ],
-        'reviews' => [
-            ['sara', 5, 'Short lessons and clear steps. I used them on my first shift.'],
-            ['dina', 5, 'The part about the note on top of the drawer saved me on day one.'],
-            ['hadi', 4, 'Good examples. I want more about refunds.'],
-            ['noor', 5, 'Simple language, and the test is close to real life.'],
-            ['tariq', 4, 'Helpful. The video about counting change is the best part.'],
-        ],
         'board' => [
             ['hadi', 'What do I do if the float is not correct in the morning?', 'Count it again with a colleague, write the difference down, and tell your supervisor before you open the till.'],
             ['rama', 'Can I open the drawer to give change for a big note without a sale?', 'Only if your store allows it. Use the "no sale" button, so the system knows why the drawer was opened.'],
@@ -45,7 +37,7 @@ return [
     ],
     [
         'title' => 'Card and mobile payments',
-        'instructor' => 'rana', 'cover' => 'card-payments', 'category' => 'pos', 'level' => 'beginner', 'price' => 0, 'featured' => true,
+        'cover' => 'card-payments', 'category' => 'pos', 'level' => 'beginner', 'featured' => true,
         'summary' => 'Cards, phones and watches: take every payment with no stress.',
         'description' => 'Most customers pay with a card or a phone. Learn what each way of paying looks like, what to say when a payment is declined, and how to protect the customer.',
         'lessons' => [
@@ -64,18 +56,13 @@ return [
                 'I wait until the machine works again.',
             ]],
         ],
-        'reviews' => [
-            ['majd', 5, 'Now I know what to say when a card does not work.'],
-            ['lana', 4, 'Very useful. Please add a lesson about split payments.'],
-            ['karam', 5, 'Everything I needed in 20 minutes.'],
-        ],
         'board' => [
             ['lana', 'A customer wants to pay half cash and half card. Is that possible?', 'Yes. Take the cash first, type the amount, and the system shows the rest. Then take the card for the rest.'],
         ],
     ],
     [
         'title' => 'Closing the till without mistakes',
-        'instructor' => 'omar', 'cover' => 'closing-till', 'category' => 'pos', 'level' => 'intermediate', 'price' => 15, 'featured' => false,
+        'cover' => 'closing-till', 'category' => 'pos', 'level' => 'intermediate', 'featured' => false,
         'summary' => 'Count, compare and hand over the cash at the end of the day.',
         'description' => 'A calm routine for the last 20 minutes of your shift. Count in the right order, find a difference fast, and hand over a report that your manager can trust.',
         'lessons' => [
@@ -94,18 +81,13 @@ return [
                 'I write that it matches, because it is only 20 dinars.',
             ]],
         ],
-        'reviews' => [
-            ['dina', 5, 'The trick with the number 9 found my mistake in two minutes.'],
-            ['sara', 4, 'Clear routine. I follow the same order every night now.'],
-            ['omarf', 5, 'Worth the price. My manager noticed the better reports.'],
-        ],
         'board' => [
             ['omarf', 'Do I count the coins or weigh them?', 'Both are fine. If your store has a scale, weigh the coins and count the notes by hand.'],
         ],
     ],
     [
         'title' => 'Coffee basics for new staff',
-        'instructor' => 'lina', 'cover' => 'coffee', 'category' => 'products', 'level' => 'beginner', 'price' => 0, 'featured' => true,
+        'cover' => 'coffee', 'category' => 'products', 'level' => 'beginner', 'featured' => true,
         'summary' => 'Know the drinks, steam the milk and serve a good cup.',
         'description' => 'You do not need to be a barista to work in a coffee shop on your first day. Learn the names of the drinks, what is inside each one, and how to keep the machine clean.',
         'lessons' => [
@@ -124,12 +106,6 @@ return [
                 'I tell him that this is how our coffee tastes.',
             ]],
         ],
-        'reviews' => [
-            ['yara', 5, 'I finally understand the menu!'],
-            ['aya', 5, 'Friendly and short. The part about allergies is very important.'],
-            ['zain', 4, 'Nice course. I want a second part about latte art.'],
-            ['noor', 5, 'I watched the milk video three times, and now it works.'],
-        ],
         'board' => [
             ['yara', 'How long can I keep open milk in the fridge?', 'Follow the label, and write the opening date on the bottle. In most shops an open bottle is used in two or three days.'],
             ['zain', 'My foam always has big bubbles. What is wrong?', 'The steam pipe is too high in the milk. Put it a little lower and turn the jug until the milk moves in a circle.'],
@@ -137,7 +113,7 @@ return [
     ],
     [
         'title' => 'Fabrics, sizes and fit',
-        'instructor' => 'yousef', 'cover' => 'fabrics', 'category' => 'products', 'level' => 'beginner', 'price' => 12, 'featured' => false,
+        'cover' => 'fabrics', 'category' => 'products', 'level' => 'beginner', 'featured' => false,
         'summary' => 'Help the customer find clothes that fit and last.',
         'description' => 'Learn the fabrics you sell every day, how to read a care label, and how to talk about size in a kind way.',
         'lessons' => [
@@ -156,17 +132,13 @@ return [
                 'I say that it looks perfect, so she buys it.',
             ]],
         ],
-        'reviews' => [
-            ['rama', 5, 'I use the sentence about the cut every day.'],
-            ['lana', 4, 'The care labels are finally clear.'],
-        ],
         'board' => [
             ['rama', 'A customer asks if a cotton shirt will shrink. What do I answer?', 'Say that cotton can shrink a little in hot water, and show the label. Washing at 30 degrees keeps the size.'],
         ],
     ],
     [
         'title' => 'Food labels and freshness',
-        'instructor' => 'lina', 'cover' => 'food-labels', 'category' => 'products', 'level' => 'beginner', 'price' => 0, 'featured' => false,
+        'cover' => 'food-labels', 'category' => 'products', 'level' => 'beginner', 'featured' => false,
         'summary' => 'Dates, storage and allergies, in words that customers understand.',
         'description' => 'Food safety is everybody\'s job. Learn how to read the dates, how to arrange the shelf, and how to answer a customer who has an allergy.',
         'lessons' => [
@@ -185,18 +157,13 @@ return [
                 'I tell her that I do not see nuts on it, so it is fine.',
             ]],
         ],
-        'reviews' => [
-            ['aya', 5, 'Everybody who works with food should take it.'],
-            ['majd', 4, 'Good and simple.'],
-            ['hala', 5, 'I check the dates in a different way now.'],
-        ],
         'board' => [
             ['hala', 'Can I lower the price of items one day before the date?', 'Yes, most stores do it. Use the yellow label, and remove the item at the end of the "use by" day.'],
         ],
     ],
     [
         'title' => 'Shelf displays that sell',
-        'instructor' => 'yousef', 'cover' => 'shelf-display', 'category' => 'products', 'level' => 'intermediate', 'price' => 18, 'featured' => true,
+        'cover' => 'shelf-display', 'category' => 'products', 'level' => 'intermediate', 'featured' => true,
         'summary' => 'Arrange a shelf that customers stop at.',
         'description' => 'Small changes on a shelf can change how much it sells. Learn the rules of eye level, groups and colors, and practice them in your own store.',
         'lessons' => [
@@ -215,18 +182,13 @@ return [
                 'I wait for cold weather.',
             ]],
         ],
-        'reviews' => [
-            ['noor', 5, 'We moved one table and sold two times more.'],
-            ['tariq', 5, 'Practical. Every lesson has something to try the same day.'],
-            ['rama', 4, 'I like the photos idea, before and after.'],
-        ],
         'board' => [
             ['noor', 'How often should I change the display near the door?', 'Every two weeks is a good start. Regular customers stop seeing a display that never changes.'],
         ],
     ],
     [
         'title' => 'Stock counts you can trust',
-        'instructor' => 'yousef', 'cover' => 'stock-count', 'category' => 'products', 'level' => 'advanced', 'price' => 20, 'featured' => false,
+        'cover' => 'stock-count', 'category' => 'products', 'level' => 'advanced', 'featured' => false,
         'summary' => 'Receive, count and find out where the missing items went.',
         'description' => 'For team leaders and people who work in the back store. Check a delivery, plan a count, and read the difference between the system and the shelf.',
         'lessons' => [
@@ -245,17 +207,13 @@ return [
                 'I change the number in the system to 10.',
             ]],
         ],
-        'reviews' => [
-            ['omarf', 5, 'We count ten products a day now. It works.'],
-            ['dina', 4, 'Detailed. It is better for people with some experience.'],
-        ],
         'board' => [
             ['omarf', 'Do we count the broken items too?', 'Yes, but in a separate list. Then the manager can remove them from the system with a reason.'],
         ],
     ],
     [
         'title' => 'Calming an upset customer',
-        'instructor' => 'omar', 'cover' => 'upset-customer', 'category' => 'service', 'level' => 'beginner', 'price' => 0, 'featured' => true,
+        'cover' => 'upset-customer', 'category' => 'service', 'level' => 'beginner', 'featured' => true,
         'summary' => 'Listen, name the problem, fix it and follow up.',
         'description' => 'Four steps that work with almost every angry customer. You practice the exact words, so you do not have to search for them when somebody is shouting.',
         'lessons' => [
@@ -274,12 +232,6 @@ return [
                 'I tell him to calm down because other people are waiting.',
             ]],
         ],
-        'reviews' => [
-            ['aya', 5, 'Now I know what to say when somebody is angry.'],
-            ['karam', 4, 'Very close to what happens in the store.'],
-            ['sara', 5, 'The four steps are easy to remember, even under stress.'],
-            ['yara', 5, 'I was afraid of the returns desk. Not anymore.'],
-        ],
         'board' => [
             ['karam', 'What if the customer is wrong and he knows it?', 'Do the same steps. Listen, then say what you can do, not what you cannot do. You do not need to win, you need to finish it well.'],
             ['aya', 'How long should I listen before I speak?', 'Until he takes a breath and waits for you. It is usually less than one minute, even if it feels longer.'],
@@ -287,7 +239,7 @@ return [
     ],
     [
         'title' => 'Refunds and returns',
-        'instructor' => 'omar', 'cover' => 'returns', 'category' => 'service', 'level' => 'intermediate', 'price' => 15, 'featured' => true,
+        'cover' => 'returns', 'category' => 'service', 'level' => 'intermediate', 'featured' => true,
         'summary' => 'Handle every return without losing the customer.',
         'description' => 'When to refund, when to exchange, and how to say no politely. With the questions to ask and the words to use.',
         'lessons' => [
@@ -306,18 +258,13 @@ return [
                 'I give him the money back so he does not shout.',
             ]],
         ],
-        'reviews' => [
-            ['noor', 5, 'The three parts of a polite "no" are gold.'],
-            ['hala', 5, 'I feel ready for the returns desk now.'],
-            ['karam', 4, 'Good course. The test is not easy.'],
-        ],
         'board' => [
             ['hala', 'Can I accept a return if the box is open but the product is new?', 'In most stores yes, if everything is inside. Check the list on the box with the customer, and write "open box" on the return.'],
         ],
     ],
     [
         'title' => 'Restaurant service, from hello to the bill',
-        'instructor' => 'lina', 'cover' => 'restaurant', 'category' => 'service', 'level' => 'beginner', 'price' => 0, 'featured' => false,
+        'cover' => 'restaurant', 'category' => 'service', 'level' => 'beginner', 'featured' => false,
         'summary' => 'Welcome guests, take the order and end the visit well.',
         'description' => 'A full visit in four lessons. Learn how to welcome a table, write an order that the kitchen understands, and handle a busy evening.',
         'lessons' => [
@@ -336,18 +283,13 @@ return [
                 'I ask him if he wants to eat this one.',
             ]],
         ],
-        'reviews' => [
-            ['zain', 5, 'The seat numbers changed my evenings.'],
-            ['yara', 4, 'Good for new waiters.'],
-            ['lana', 5, 'Clear, and the examples are real.'],
-        ],
         'board' => [
             ['zain', 'What do I say when the dish they want is finished?', 'Say it early and offer something close: "The salmon is finished, but the sea bass is very similar and it is fresh today."'],
         ],
     ],
     [
         'title' => 'Suggest, do not push',
-        'instructor' => 'rana', 'cover' => 'suggesting', 'category' => 'service', 'level' => 'intermediate', 'price' => 12, 'featured' => false,
+        'cover' => 'suggesting', 'category' => 'service', 'level' => 'intermediate', 'featured' => false,
         'summary' => 'Ask good questions and add one useful item to the sale.',
         'description' => 'Selling more does not mean talking more. Learn how to start a conversation, ask open questions, and suggest one thing that really helps the customer.',
         'lessons' => [
@@ -366,18 +308,14 @@ return [
                 'I show him the most expensive one.',
             ]],
         ],
-        'reviews' => [
-            ['tariq', 5, 'I stopped saying "can I help you" and it works.'],
-            ['noor', 4, 'Useful and honest. No tricks.'],
-        ],
         'board' => [
             ['tariq', 'What if my manager wants me to ask two times?', 'Make the second one a different idea, not the same question. "Do you want me to show you how to clean them?" helps, and it does not push.'],
         ],
     ],
     [
-        // A draft, so the instructor has something to publish
+        // A draft, so the admin has something to publish
         'title' => 'Your first day in the store',
-        'instructor' => 'omar', 'cover' => 'first-day', 'category' => 'service', 'level' => 'beginner', 'price' => 0, 'featured' => false, 'published' => false,
+        'cover' => 'first-day', 'category' => 'service', 'level' => 'beginner', 'featured' => false, 'published' => false,
         'summary' => 'Who to ask, where to stand and what to wear.',
         'description' => 'A short welcome for new people in the team. This course is a draft.',
         'lessons' => [
@@ -385,7 +323,6 @@ return [
             ['People and places', 5, "Ask somebody to show you four things: the emergency exit, the first aid box, the break room and the phone list.\n\nThen learn three names: your supervisor, the person at the next desk, and the person who knows everything. There is always one.", null],
         ],
         'questions' => [],
-        'reviews' => [],
         'board' => [],
     ],
 ];

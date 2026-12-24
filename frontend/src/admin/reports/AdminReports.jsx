@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { api } from '../../api.js'
 import Pagination from '../../components/Pagination.jsx'
 import { useData } from '../../store/useData.js'
-import { formatMoney, formatUtcDate, plural } from '../../utils/format.js'
+import { formatUtcDate } from '../../utils/format.js'
 import { useTitle } from '../../utils/hooks.js'
 import AdminError from '../components/AdminError.jsx'
 import AdminLoading from '../components/AdminLoading.jsx'
@@ -23,11 +23,11 @@ export default function AdminReports() {
   useTitle('Reports')
   const [from, setFrom] = useState(dateText(89))
   const [to, setTo] = useState(dateText(0))
-  const [page, setPage] = useState(1) // the page of the payments
+  const [page, setPage] = useState(1) // the page of the finished courses
   const [toast, setToast] = useState(null)
 
   const datesAreRight = from !== '' && to !== '' && from <= to
-  const { data, loading, error, reload } = useData(datesAreRight ? `/admin/reports?from=${from}&to=${to}&payment_page=${page}` : null)
+  const { data, loading, error, reload } = useData(datesAreRight ? `/admin/reports?from=${from}&to=${to}&completion_page=${page}` : null)
 
   const changeDates = (newFrom, newTo) => {
     setFrom(newFrom)
@@ -37,8 +37,8 @@ export default function AdminReports() {
 
   const exportCsv = async () => {
     try {
-      // The page shows 5 payments, but the file has all of them
-      const { data: report } = await api.get(`/admin/reports?from=${from}&to=${to}&all_payments=1`)
+      // The page shows 5 finished courses, but the file has all of them
+      const { data: report } = await api.get(`/admin/reports?from=${from}&to=${to}&all_completions=1`)
       const file = new Blob(['\uFEFF', buildReportCsv(report, { from, to })], { type: 'text/csv;charset=utf-8' })
 
       // The browser downloads a file when we click a link to it
@@ -86,8 +86,8 @@ export default function AdminReports() {
       {data && (
         <>
           <p className="admin-report-period">{formatUtcDate(from)} to {formatUtcDate(to)} (UTC)</p>
-          <p className="admin-report-scope">Summaries cover the selected dates. The CSV file has every payment. Print shows the current payment page.</p>
-          <ReportContent data={data} onPaymentPage={setPage} />
+          <p className="admin-report-scope">Summaries cover the selected dates. The CSV file has every finished course. Print shows the current page of the list.</p>
+          <ReportContent data={data} onPage={setPage} />
         </>
       )}
       <Toast message={toast} setMessage={setToast} />
@@ -95,56 +95,57 @@ export default function AdminReports() {
   )
 }
 
-function ReportContent({ data, onPaymentPage }) {
+function ReportContent({ data, onPage }) {
   const { totals, by_category: categories, top_courses: courses } = data
   const stats = [
-    { label: 'Revenue', value: formatMoney(totals.revenue), note: plural(totals.sales, 'paid enrollment') },
-    { label: 'New users', value: totals.new_users },
-    { label: 'Enrollments', value: totals.enrollments },
-    { label: 'Courses completed', value: totals.completions },
+    { label: 'New accounts', value: totals.new_users },
+    { label: 'Course joins', value: totals.enrollments },
+    { label: 'Finished courses', value: totals.completions },
+    {
+      label: 'Average test score',
+      value: totals.average_score === null ? 'No tests' : `${totals.average_score}%`,
+      note: totals.pass_rate === null ? undefined : `${totals.pass_rate}% passed`,
+    },
   ]
 
   return (
     <div className="admin-dashboard">
       <AdminStats items={stats} />
       <section className="admin-panel">
-        <h2>Revenue by training area</h2>
+        <h2>Course joins by training area</h2>
         <BarList
-          items={categories.map(({ category, revenue }) => ({ label: category, value: revenue }))}
-          formatValue={formatMoney}
-          empty="No recorded payments by training area in this period."
+          items={categories.map(({ category, enrollments }) => ({ label: category, value: enrollments }))}
+          empty="Nobody joined a course in this period."
         />
       </section>
-      <TopCourses courses={courses} empty="No courses had enrollments or payments in this period." />
-      <PaymentHistory report={data} onPage={onPaymentPage} />
+      <TopCourses courses={courses} empty="No courses had new learners in this period." />
+      <Completions report={data} onPage={onPage} />
     </div>
   )
 }
 
-function PaymentHistory({ report, onPage }) {
-  const { payments, payment_page: page, payment_last_page: lastPage } = report
+function Completions({ report, onPage }) {
+  const { completions, completion_page: page, completion_last_page: lastPage } = report
   return (
-    <section className="admin-panel" aria-labelledby="payment-history">
-      <h2 id="payment-history">Payments</h2>
-      {payments.length ? (
+    <section className="admin-panel" aria-labelledby="finished-courses">
+      <h2 id="finished-courses">Finished courses</h2>
+      {completions.length ? (
         <>
-          <div className="admin-table-wrap admin-payment-table" role="region" aria-label="Payment history" tabIndex={0}>
+          <div className="admin-table-wrap admin-payment-table" role="region" aria-label="Finished courses" tabIndex={0}>
             <table className="admin-table">
               <thead>
                 <tr>
                   <th scope="col">Date</th>
-                  <th scope="col">Student</th>
+                  <th scope="col">Employee</th>
                   <th scope="col">Course</th>
-                  <th scope="col" className="admin-numeric">Amount</th>
                 </tr>
               </thead>
               <tbody>
-                {payments.map((payment) => (
-                  <tr key={payment.id}>
-                    <td>{formatUtcDate(payment.paid_at)}</td>
-                    <td>{payment.student}</td>
-                    <td>{payment.course}</td>
-                    <td className="admin-numeric"><b>{formatMoney(payment.amount)}</b></td>
+                {completions.map((completion) => (
+                  <tr key={completion.id}>
+                    <td>{formatUtcDate(completion.completed_at)}</td>
+                    <td>{completion.student}</td>
+                    <td>{completion.course}</td>
                   </tr>
                 ))}
               </tbody>
@@ -152,7 +153,7 @@ function PaymentHistory({ report, onPage }) {
           </div>
           <Pagination page={page} lastPage={lastPage} onChange={onPage} />
         </>
-      ) : <p>No payments between these dates.</p>}
+      ) : <p>Nobody finished a course between these dates.</p>}
     </section>
   )
 }

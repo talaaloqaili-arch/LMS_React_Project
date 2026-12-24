@@ -23,7 +23,7 @@ export default function AdminLogin() {
         <p className="forgot"><Link to="/forgot-password">Forgot your password?</Link></p>
         <button className="btn btn-primary btn-big" disabled={busy}>Log in as admin</button>
       </form>
-      <p>Learner or instructor? <Link to="/login">Log in here</Link></p>
+      <p>Employee? <Link to="/login">Log in here</Link></p>
     </AuthShell>
   )
 }

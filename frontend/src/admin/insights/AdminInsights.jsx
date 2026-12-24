@@ -8,7 +8,6 @@ import AdminLoading from '../components/AdminLoading.jsx'
 import AdminStats from '../components/AdminStats.jsx'
 import BarList from '../components/BarList.jsx'
 import ColumnChart from '../components/ColumnChart.jsx'
-import CourseRating from '../components/CourseRating.jsx'
 
 // The numbers of all the courses. The backend calculates them in LearningInsights.php.
 export default function AdminInsights() {
@@ -19,7 +18,7 @@ export default function AdminInsights() {
     <>
       <header className="admin-approvals-header">
         <h1>Insights</h1>
-        <p>All the courses on the platform.</p>
+        <p>How the employees learn in all the courses.</p>
       </header>
       {loading && <AdminLoading withStats />}
       {error && <AdminError error={error} reload={reload} />}
@@ -83,7 +82,6 @@ function CourseAnalytics({ courses }) {
                 <th scope="col">Enrollments</th>
                 <th scope="col">Average progress</th>
                 <th scope="col">Completion rate</th>
-                <th scope="col">Rating</th>
               </tr>
             </thead>
             <tbody>
@@ -96,7 +94,6 @@ function CourseAnalytics({ courses }) {
                     {formatPercent(course.average_progress)}
                   </td>
                   <td>{formatPercent(course.completion_rate)}</td>
-                  <td><CourseRating value={course.rating} /></td>
                 </tr>
               ))}
             </tbody>

@@ -16,24 +16,20 @@ class Course extends Model
     public const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
     protected $fillable = [
-        'instructor_id',
         'title',
         'summary',
         'description',
         'category',
         'level',
-        'price',
         'thumbnail',
         'is_published',
         'slug',
-        'currency',
         'is_featured',
     ];
 
     protected function casts(): array
     {
         return [
-            'price' => 'float',
             'is_published' => 'boolean',
             'is_featured' => 'boolean',
         ];
@@ -51,12 +47,6 @@ class Course extends Model
         });
     }
 
-    // The price in fils (1 dinar = 1000 fils), so 12.50 JOD is 12500
-    public function priceInFils(): int
-    {
-        return (int) round($this->price * 100) * 10;
-    }
-
     #[Scope]
     protected function published(Builder $query): void
     {
@@ -66,11 +56,6 @@ class Course extends Model
     public function catalogCategory(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category', 'slug');
-    }
-
-    public function instructor()
-    {
-        return $this->belongsTo(User::class, 'instructor_id');
     }
 
     public function lessons()
@@ -93,11 +78,6 @@ class Course extends Model
         return $this->belongsToMany(User::class, 'enrollments')
             ->withPivot('progress', 'completed_at')
             ->withTimestamps();
-    }
-
-    public function reviews()
-    {
-        return $this->hasMany(Review::class);
     }
 
     public function boardPosts()

@@ -91,7 +91,7 @@ export default function Player({ data }) {
       ) : (
         <div className="page-state">
           <h1>No lessons yet</h1>
-          <p>The instructor hasn’t added any lessons to this course</p>
+          <p>No lessons have been added to this course yet</p>
           <CourseQuizzes courseId={course.id} />
           <Link to="/my-courses">Back to My courses</Link>
         </div>

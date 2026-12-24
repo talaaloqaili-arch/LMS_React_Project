@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // The order is important: a course needs an instructor, a lesson needs a course...
+        // The order is important: a lesson needs a course, a test needs questions...
         // Every seeder is empty until you remove the comments inside it.
         $this->call([
             UserSeeder::class,
@@ -21,7 +21,6 @@ class DatabaseSeeder extends Seeder
             QuizSeeder::class,
             QuestionSeeder::class,
             QuizAttemptSeeder::class,
-            ReviewSeeder::class,
             BoardPostSeeder::class,
         ]);
     }

@@ -1,19 +1,22 @@
-import { ChartColumn, ChevronUp, CircleUserRound, FileChartColumn, LayoutDashboard, LogOut, Menu, Star, UserCheck, Users, X } from 'lucide-react'
+import { BookOpen, ChartColumn, ChartNoAxesCombined, ChevronUp, CircleUserRound, ClipboardCheck, FileChartColumn, LayoutDashboard, LogOut, Menu, MessagesSquare, Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import LogoutButton from '../auth/LogoutButton.jsx'
-import { initialsOf } from '../utils/format.js'
+import { initialsOf, roleLabel } from '../utils/format.js'
 import { sceneOf } from '../utils/scenes.js'
 import './admin.css'
 
+// The admin runs the whole training: the courses, the employees and the numbers
 const LINKS = [
   ['/admin', 'Dashboard', LayoutDashboard],
-  ['/admin/users', 'Users', Users],
-  ['/admin/approvals', 'Instructor approvals', UserCheck],
-  ['/admin/reviews', 'Reviews', Star],
+  ['/admin/courses', 'Courses', BookOpen],
+  ['/admin/students', 'Learner progress', ChartNoAxesCombined],
+  ['/admin/grading', 'Grading', ClipboardCheck],
+  ['/admin/questions', 'Questions', MessagesSquare],
+  ['/admin/users', 'Employees', Users],
+  ['/admin/insights', 'Insights', ChartColumn],
   ['/admin/reports', 'Reports', FileChartColumn],
-  ['/insights', 'Insights', ChartColumn],
   ['/admin/account', 'My account', CircleUserRound],
 ]
 
@@ -24,7 +27,8 @@ export default function AdminLayout() {
   const { pathname } = useLocation()
 
   return (
-    <div className="floor-admin admin-shell" data-scene={sceneOf(pathname)}>
+    // "app instructor-shell" gives the course pages (editor, grading...) the styles that they need
+    <div className="floor-admin admin-shell app instructor-shell" data-scene={sceneOf(pathname)}>
       <header className="admin-mobile-bar">
         <Brand />
         <button type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
@@ -36,7 +40,7 @@ export default function AdminLayout() {
         <Brand />
         <nav aria-label="Admin navigation" onClick={() => setMenuOpen(false)}>
           {LINKS.map(([path, title, Icon]) => (
-            <NavLink key={path} to={path} end><Icon size={20} aria-hidden="true" />{title}</NavLink>
+            <NavLink key={path} to={path} end={path === '/admin'}><Icon size={20} aria-hidden="true" />{title}</NavLink>
           ))}
         </nav>
 
@@ -46,7 +50,7 @@ export default function AdminLayout() {
             <span className="admin-avatar" aria-hidden="true">{initialsOf(user.name)}</span>
             <span className="admin-account-identity">
               <strong>{user.name}</strong>
-              <span className="admin-capitalize">{user.role}</span>
+              <span>{roleLabel(user.role)}</span>
             </span>
             <ChevronUp size={18} aria-hidden="true" />
           </summary>

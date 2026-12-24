@@ -32,9 +32,7 @@ class LearningInsightsTest extends TestCase
     {
         return [
             ['student', 'active', ['access']],
-            ['instructor', 'pending', ['access']],
-            ['instructor', 'rejected', ['access']],
-            ['instructor', 'blocked', ['access']],
+            ['student', 'blocked', ['access']],
             ['admin', 'blocked', ['access']],
             ['admin', 'active', ['refresh']],
         ];
@@ -44,10 +42,9 @@ class LearningInsightsTest extends TestCase
     {
         $this->travelTo(now()->setDate(2026, 8, 15)->setTime(12, 0));
         Sanctum::actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']), ['access']);
-        $teacher = User::factory()->create(['role' => 'instructor', 'status' => 'active']);
-        $pos = $this->course($teacher, 'Checkout', 'pos');
-        $returns = $this->course($teacher, 'Returns', 'pos');
-        $service = $this->course($teacher, 'Service desk', 'service');
+        $pos = $this->course('Checkout', 'pos');
+        $returns = $this->course('Returns', 'pos');
+        $service = $this->course('Service desk', 'service');
         [$one, $two, $three, $four] = User::factory()->count(4)->create()->all();
         $boundary = '2026-07-16 12:00:00';
         $old = '2026-07-16 11:59:59';
@@ -57,8 +54,6 @@ class LearningInsightsTest extends TestCase
         $this->enroll($returns, $three, 100, $old, $old);
         $this->enroll($service, $four, 0, $old);
         $this->enroll($service, $two, 90, $boundary);
-        $pos->reviews()->create(['user_id' => $one->id, 'rating' => 5]);
-        $pos->reviews()->create(['user_id' => $two->id, 'rating' => 4]);
 
         $quiz = $pos->quizzes()->create(['title' => 'Checkout quiz']);
         $pendingQuiz = $returns->quizzes()->create(['title' => 'Returns quiz']);
@@ -85,7 +80,6 @@ class LearningInsightsTest extends TestCase
         $this->attempt($returnsQuiz, $three, 'graded', 20, false);
 
         $this->getJson('/api/insights')->assertOk()
-            ->assertJsonPath('scope', 'platform')
             ->assertJsonPath('learners.total', 4)
             ->assertJsonPath('learners.active', 2)
             ->assertJsonPath('learners.average_progress', 51.7)
@@ -98,7 +92,7 @@ class LearningInsightsTest extends TestCase
             ])
             ->assertJsonPath('courses.0', [
                 'id' => $pos->id, 'title' => 'Checkout', 'enrollments' => 2,
-                'average_progress' => 60, 'completion_rate' => 50, 'rating' => 4.5,
+                'average_progress' => 60, 'completion_rate' => 50,
             ])
             ->assertJsonPath('quizzes.0.attempts', 5)
             ->assertJsonPath('quizzes.0.graded_attempts', 3)
@@ -118,35 +112,6 @@ class LearningInsightsTest extends TestCase
             ]);
     }
 
-    public function test_instructors_only_receive_analytics_for_courses_they_own(): void
-    {
-        $teacher = User::factory()->create(['role' => 'instructor']);
-        $other = User::factory()->create(['role' => 'instructor']);
-        $own = $this->course($teacher, 'Own course', 'pos');
-        $foreign = $this->course($other, 'Other course', 'products');
-        $ownQuiz = $own->quizzes()->create(['title' => 'Own quiz']);
-        $foreignQuiz = $foreign->quizzes()->create(['title' => 'Other quiz']);
-        $question = $this->question($foreignQuiz, 'Other question', 1);
-        $learner = User::factory()->create();
-        $this->enroll($own, $learner, 25, now()->toDateTimeString());
-        $this->enroll($foreign, $learner, 100, now()->toDateTimeString(), now()->toDateTimeString());
-        foreach (range(1, 3) as $_) {
-            $this->attempt($foreignQuiz, $learner, 'graded', 0, false, [['question_id' => $question->id, 'points' => 0]]);
-        }
-
-        Sanctum::actingAs($teacher->refresh(), ['access']);
-        $this->getJson("/api/insights?scope=platform&course_id={$foreign->id}")->assertOk()
-            ->assertJsonPath('scope', 'instructor')
-            ->assertJsonPath('learners.total', 1)
-            ->assertJsonPath('learners.average_progress', 25)
-            ->assertJsonPath('learners.completion_rate', 0)
-            ->assertJsonCount(1, 'courses')->assertJsonPath('courses.0.id', $own->id)
-            ->assertJsonCount(1, 'quizzes')->assertJsonPath('quizzes.0.id', $ownQuiz->id)
-            ->assertJsonPath('quizzes.0.attempts', 0)
-            ->assertJsonPath('hardest_questions', [])
-            ->assertJsonPath('outcomes', [['category' => 'Cashier & POS', 'average_score' => null, 'completion_rate' => 0]]);
-    }
-
     public function test_insights_have_empty_lists_and_no_rates_when_data_is_missing(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']), ['access']);
@@ -163,9 +128,9 @@ class LearningInsightsTest extends TestCase
             ->assertJsonPath('outcomes', []);
     }
 
-    private function course(User $teacher, string $title, string $category): Course
+    private function course(string $title, string $category): Course
     {
-        return $teacher->courses()->create(['title' => $title, 'summary' => 'Summary', 'description' => 'Description', 'category' => $category]);
+        return Course::create(['title' => $title, 'summary' => 'Summary', 'description' => 'Description', 'category' => $category]);
     }
 
     private function enroll(Course $course, User $user, int $progress, string $updatedAt, ?string $completedAt = null): void

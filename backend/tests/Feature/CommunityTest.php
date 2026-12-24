@@ -12,7 +12,7 @@ class CommunityTest extends TestCase
 {
     use RefreshDatabase;
 
-    private User $instructor;
+    private User $admin;
 
     private User $student;
 
@@ -21,11 +21,11 @@ class CommunityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->instructor = $this->user('instructor');
+        $this->admin = $this->user('admin');
         $this->student = $this->user('student');
-        $this->course = $this->instructor->courses()->create([
+        $this->course = Course::create([
             'title' => 'Cash desk', 'summary' => 'S', 'description' => 'D', 'category' => 'pos',
-            'level' => 'beginner', 'price' => 0, 'is_published' => true,
+            'level' => 'beginner', 'is_published' => true,
         ]);
         $this->course->enrollments()->create(['user_id' => $this->student->id]);
     }
@@ -35,49 +35,33 @@ class CommunityTest extends TestCase
         return User::factory()->create(['role' => $role])->refresh();
     }
 
-    public function test_a_learner_rates_a_course_once_and_can_change_it(): void
+    public function test_there_are_no_reviews(): void
     {
-        $url = "/api/v1/courses/{$this->course->id}";
-        $this->getJson("$url/reviews")->assertOk()->assertJsonPath('data.can_review', false)->assertJsonPath('data.average', null);
-
         Sanctum::actingAs($this->student, ['access']);
-        $this->putJson("$url/review", ['rating' => 5, 'comment' => 'Clear'])->assertOk();
-        $this->putJson("$url/review", ['rating' => 4])->assertOk();
-        $this->getJson("$url/reviews")->assertOk()
-            ->assertJsonPath('data.can_review', true)->assertJsonPath('data.mine.rating', 4)
-            ->assertJsonPath('data.count', 1)->assertJsonPath('data.reviews.0.rating', 4);
-        $this->putJson("$url/review", ['rating' => 6])->assertUnprocessable();
+        $this->getJson("/api/v1/courses/{$this->course->id}/reviews")->assertNotFound();
+        $this->putJson("/api/v1/courses/{$this->course->id}/review", ['rating' => 5])->assertNotFound();
     }
 
-    public function test_a_learner_rates_the_instructor(): void
-    {
-        $url = "/api/v1/instructors/{$this->instructor->id}";
-        Sanctum::actingAs($this->student, ['access']);
-        $this->putJson("$url/review", ['rating' => 5])->assertOk();
-        $this->getJson($url)->assertOk()->assertJsonPath('data.instructor.reviews_count', 1);
-    }
-
-    public function test_only_learners_of_the_course_can_rate_and_open_the_board(): void
+    public function test_only_learners_of_the_course_and_the_admin_open_the_board(): void
     {
         Sanctum::actingAs($this->user('student'), ['access']);
-        $this->putJson("/api/v1/courses/{$this->course->id}/review", ['rating' => 1])->assertForbidden();
-        $this->putJson("/api/v1/instructors/{$this->instructor->id}/review", ['rating' => 1])->assertForbidden();
         $this->getJson("/api/v1/courses/{$this->course->id}/board")->assertForbidden();
 
-        Sanctum::actingAs($this->user('instructor'), ['access']);
-        $this->putJson("/api/v1/courses/{$this->course->id}/review", ['rating' => 1])->assertForbidden();
-        $this->getJson("/api/v1/courses/{$this->course->id}/board")->assertNotFound();
+        Sanctum::actingAs($this->admin, ['access']);
+        $this->getJson("/api/v1/courses/{$this->course->id}/board")->assertOk();
+        $this->getJson('/api/v1/courses/999/board')->assertNotFound();
     }
 
-    public function test_a_question_and_the_answer_of_the_instructor(): void
+    public function test_a_question_and_the_answer_of_the_admin(): void
     {
         $url = "/api/v1/courses/{$this->course->id}/board";
         Sanctum::actingAs($this->student, ['access']);
-        $question = $this->postJson($url, ['body' => 'When do I count the float?'])->assertCreated()->json('data.id');
+        $question = $this->postJson($url, ['body' => 'When do I count the float?'])->assertCreated()
+            ->assertJsonPath('data.is_admin', false)->json('data.id');
 
-        Sanctum::actingAs($this->instructor, ['access']);
+        Sanctum::actingAs($this->admin, ['access']);
         $answer = $this->postJson($url, ['body' => 'Before the first customer.', 'parent_id' => $question])->assertCreated()
-            ->assertJsonPath('data.is_instructor', true)->json('data.id');
+            ->assertJsonPath('data.is_admin', true)->json('data.id');
         $this->postJson($url, ['body' => 'No', 'parent_id' => $answer])->assertNotFound();
         $this->postJson($url, ['body' => ''])->assertUnprocessable();
 

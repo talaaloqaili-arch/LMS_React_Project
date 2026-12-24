@@ -25,7 +25,7 @@ export default function Login() {
         <p className="forgot"><Link to="/forgot-password">Forgot your password?</Link></p>
         <button className="btn btn-primary btn-big" disabled={busy}>Log in</button>
       </form>
-      <p>New here? <Link to="/register" state={state}>Create an account</Link></p>
+      <p>No account yet? Your admin adds it for you.</p>
     </AuthShell>
   )
 }

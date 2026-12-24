@@ -15,7 +15,7 @@ class ProfileTest extends TestCase
     {
         $this->getJson('/api/profile')->assertUnauthorized();
 
-        foreach (['student' => 'My courses', 'instructor' => 'Published courses', 'admin' => 'Students'] as $role => $firstNumber) {
+        foreach (['student' => 'My courses', 'admin' => 'Employees'] as $role => $firstNumber) {
             $user = User::factory()->create(['role' => $role, 'status' => 'active']);
             Sanctum::actingAs($user, ['access']);
             $this->getJson('/api/profile')->assertOk()
@@ -33,16 +33,7 @@ class ProfileTest extends TestCase
             ->assertOk()->assertJsonPath('user.name', 'Sara M');
 
         $student = User::find($student->id);
-        $this->assertSame(['Sara M', 'student', 'sara@lms.test', 0, null], [$student->name, $student->role, $student->email, $student->points, $student->bio]);
+        $this->assertSame(['Sara M', 'student', 'sara@lms.test', 0], [$student->name, $student->role, $student->email, $student->points]);
         $this->patchJson('/api/profile', ['name' => ''])->assertJsonValidationErrors('name');
-    }
-
-    public function test_an_instructor_also_changes_his_position_and_bio(): void
-    {
-        Sanctum::actingAs(User::factory()->create(['role' => 'instructor', 'status' => 'active']), ['access']);
-
-        $this->patchJson('/api/profile', ['name' => 'Omar', 'headline' => 'Store manager', 'bio' => 'Hello'])
-            ->assertOk()->assertJsonPath('user.headline', 'Store manager')->assertJsonPath('user.bio', 'Hello');
-        $this->patchJson('/api/profile', ['name' => 'Omar'])->assertJsonValidationErrors('headline');
     }
 }

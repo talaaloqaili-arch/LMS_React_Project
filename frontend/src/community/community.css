@@ -1,6 +1,16 @@
 /* Reviews, the Q&A board, and the help part of the course player */
 .course-help { margin-top: 2.5rem; }
-.course-help .tabs { margin-bottom: 1.25rem; }
+.help-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0.75rem; }
+.help-buttons button { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.help-buttons button:hover, .help-buttons button.on { border-color: #c4d5fa; background: var(--blue-soft); }
+.help-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); }
+.help-buttons button.on .help-icon { background: #fff; }
+.help-text { display: grid; flex: 1; gap: 0.1rem; line-height: 1.35; }
+.help-text small { color: var(--text-2); }
+.help-arrow { flex: none; color: var(--text-2); transition: transform 0.2s; }
+.help-buttons button.on .help-arrow { transform: rotate(180deg); }
+.help-panel { margin-top: 1rem; }
+@media (prefers-reduced-motion: reduce) { .help-arrow { transition: none; } }
 .course-help .assistant { height: 460px; min-height: 0; padding: 1rem; border: 1px solid var(--line); border-radius: 16px; }
 .board .avatar, .reviews .avatar { flex: none; align-self: start; width: 40px; height: 40px; }
 .board .post > div { min-width: 0; }

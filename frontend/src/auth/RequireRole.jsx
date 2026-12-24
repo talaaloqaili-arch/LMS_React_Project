@@ -2,7 +2,7 @@ import { useSelector } from 'react-redux'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { homeOf } from '../utils/constants.js'
 
-// Protects a group of pages: <Route element={<RequireRole role="instructor" />}>
+// Protects a group of pages: <Route element={<RequireRole role="student" />}>
 export default function RequireRole({ role }) {
   const user = useSelector((state) => state.auth.user)
   const { pathname, search } = useLocation()

@@ -194,7 +194,7 @@ export function makeRobot() {
   return { object, eyes, light, wings }
 }
 
-// The big answer sheet and the stamp of the instructor
+// The big answer sheet and the stamp of the trainer
 export function makeGrade() {
   const sheet = picture(768, 1000, (ctx, w, h, stamped) => {
     ctx.fillStyle = '#ffffff'

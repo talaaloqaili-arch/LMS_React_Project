@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useData } from '../../store/useData'
 import { useTitle } from '../../utils/hooks.js'
 import ChapterBar from './landing/ChapterBar'
-import { FeaturedCourses, TopInstructors } from './landing/LandingLists'
+import { FeaturedCourses } from './landing/LandingLists'
 import './landing/landing-story.css'
 import Replies from './landing/Replies'
 import SoundButton from './landing/SoundButton'
@@ -40,16 +40,14 @@ export default function Landing() {
               <Title>{title.map((line) => <span key={line} className="line"><span>{line}</span></span>)}</Title>
               <div className="chapter-more">
                 {text && <p>{text}</p>}
-                {id === 'start' && <div className="row"><Link className="btn btn-primary btn-big" to="/register">Start learning</Link></div>}
+                {id === 'start' && <div className="row"><Link className="btn btn-primary btn-big" to="/login">Log in to start</Link></div>}
                 {id === 'scenario' && (
                   <Replies key={customer} customer={customer} onMood={(mood) => setCustomer(customer, mood)} onNext={nextCustomer} />
                 )}
                 {id === 'courses' && <FeaturedCourses courses={catalog?.featured_courses} />}
-                {id === 'instructors' && <TopInstructors instructors={catalog?.top_instructors} />}
                 {id === 'badge' && (
                   <div className="row">
-                    <Link className="btn btn-navy btn-big" to="/register">I want to learn</Link>
-                    <Link className="btn btn-big btn-white" to="/register?role=instructor">I want to teach</Link>
+                    <Link className="btn btn-navy btn-big" to="/login">Log in</Link>
                   </div>
                 )}
               </div>

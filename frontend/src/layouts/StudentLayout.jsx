@@ -2,6 +2,7 @@ import { BookOpen, ChartNoAxesCombined, CircleUserRound, LayoutDashboard, Menu, 
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { roleLabel } from '../utils/format.js'
 import LogoutButton from '../auth/LogoutButton'
 import Logo from '../components/Logo'
 import { accountOf, homeOf } from '../utils/constants'
@@ -48,13 +49,12 @@ export default function StudentLayout() {
         </nav>
         {user ? (
           <div className="sidebar-user">
-            <Link className="sidebar-account" to={accountOf(user)} title="My account"><b>{user.name}</b><span>{user.role}</span></Link>
+            <Link className="sidebar-account" to={accountOf(user)} title="My account"><b>{user.name}</b><span>{roleLabel(user.role)}</span></Link>
             <LogoutButton className="icon-btn" />
           </div>
         ) : (
           <div className="sidebar-guest">
-            <Link className="btn btn-primary" to="/register">Create account</Link>
-            <Link className="btn btn-ghost" to="/login">Log in</Link>
+            <Link className="btn btn-primary" to="/login">Log in</Link>
           </div>
         )}
       </aside>

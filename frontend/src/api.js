@@ -2,7 +2,7 @@ import axios from 'axios'
 
 // The only file that talks to the backend. Every page uses it:
 //   const { data } = await api.get('/v1/courses')
-//   await api.post('/instructor/courses', course)
+//   await api.post('/admin/courses', course)
 // auth/session.js adds the token of the user to every request.
 export const api = axios.create({ baseURL: '/api', headers: { Accept: 'application/json' }, timeout: 15000 })
 

@@ -17,7 +17,6 @@ class StudentCoursesController extends Controller
         $course = Course::query()->published()
             ->with([
                 'catalogCategory:id,name,slug',
-                'instructor:id,name,headline',
                 'lessons:id,course_id,title,type,minutes,position',
             ])
             ->findOrFail($course);
@@ -32,7 +31,6 @@ class StudentCoursesController extends Controller
         return response()->json(['data' => [
             'course' => new CatalogCourseResource($course),
             'summary' => $course->summary,
-            'instructor_headline' => $course->instructor->headline,
             'minutes' => (int) $course->lessons->sum('minutes'),
             'lessons' => $course->lessons->map(fn (Lesson $lesson): array => [
                 'id' => $lesson->id,
@@ -50,7 +48,7 @@ class StudentCoursesController extends Controller
     {
         $enrollments = $request->user()->enrollments()
             ->whereHas('course', fn (Builder $query) => $query->published())
-            ->with(['course.catalogCategory:id,name,slug', 'course.instructor:id,name'])
+            ->with('course.catalogCategory:id,name,slug')
             ->latest('id')
             ->get();
 
@@ -72,8 +70,6 @@ class StudentCoursesController extends Controller
             if ($existing) {
                 return $existing;
             }
-
-            abort_if($publishedCourse->price > 0, 422, 'This course requires payment.');
 
             return $student->enrollments()->firstOrCreate(['course_id' => $publishedCourse->id]);
         });

@@ -16,11 +16,11 @@ class BoardPostController extends Controller
         $course = $this->openCourse($request, $course);
 
         $questions = $course->boardPosts()->whereNull('parent_id')
-            ->with(['user:id,name', 'replies' => fn ($query) => $query->oldest('id'), 'replies.user:id,name'])
+            ->with(['user:id,name,role', 'replies' => fn ($query) => $query->oldest('id'), 'replies.user:id,name,role'])
             ->latest('id')->limit(50)->get()
             ->map(fn (BoardPost $post): array => [
-                ...$this->postData($post, $course),
-                'replies' => $post->replies->map(fn (BoardPost $reply): array => $this->postData($reply, $course)),
+                ...$this->postData($post),
+                'replies' => $post->replies->map(fn (BoardPost $reply): array => $this->postData($reply)),
             ]);
 
         return response()->json(['data' => $questions])->header('Cache-Control', 'private, no-store');
@@ -46,16 +46,16 @@ class BoardPostController extends Controller
             'body' => $data['body'],
         ]);
 
-        return response()->json(['data' => $this->postData($post->load('user:id,name'), $course)], 201);
+        return response()->json(['data' => $this->postData($post->load('user:id,name,role'))], 201);
     }
 
-    // The board is for the learners of the course and its instructor
+    // The board is for the learners of the course and the admin
     private function openCourse(Request $request, int $id): Course
     {
         $user = $request->user();
 
-        if ($user->role === 'instructor') {
-            return $user->courses()->findOrFail($id);
+        if ($user->role === 'admin') {
+            return Course::query()->findOrFail($id);
         }
 
         $course = Course::query()->published()->findOrFail($id);
@@ -64,12 +64,12 @@ class BoardPostController extends Controller
         return $course;
     }
 
-    private function postData(BoardPost $post, Course $course): array
+    private function postData(BoardPost $post): array
     {
         return [
             'id' => $post->id,
             'name' => $post->user->name,
-            'is_instructor' => $post->user_id === $course->instructor_id,
+            'is_admin' => $post->user->role === 'admin',
             'body' => $post->body,
             'created_at' => $post->created_at,
         ];

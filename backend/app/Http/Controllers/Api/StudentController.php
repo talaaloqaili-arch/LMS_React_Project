@@ -6,19 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
 use App\Models\QuizAttempt;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
-    // One row for each student in each course of this instructor
-    public function index(Request $request): JsonResponse
+    // One row for each employee in each course
+    public function index(): JsonResponse
     {
-        $courseIds = $request->user()->courses()->select('id');
-
         // Average score of each student in each course: ['studentId-courseId' => 85]
         $scores = QuizAttempt::query()
             ->join('quizzes', 'quizzes.id', '=', 'quiz_attempts.quiz_id')
-            ->whereIn('quizzes.course_id', $courseIds)
             ->where('quiz_attempts.status', 'graded')
             ->groupBy('quiz_attempts.user_id', 'quizzes.course_id')
             ->selectRaw('quiz_attempts.user_id, quizzes.course_id, AVG(quiz_attempts.score) AS average_score')
@@ -27,7 +23,6 @@ class StudentController extends Controller
 
         $students = Enrollment::query()
             ->with(['user:id,name,email', 'course:id,title'])
-            ->whereIn('course_id', $courseIds)
             ->latest()->latest('id')
             ->get()
             ->map(function (Enrollment $enrollment) use ($scores): array {
@@ -50,8 +45,8 @@ class StudentController extends Controller
         return response()->json($students)->header('Cache-Control', 'no-store');
     }
 
-    // Details of one student, only in the courses of this instructor
-    public function show(Request $request, int $student): JsonResponse
+    // Details of one employee in all his courses
+    public function show(int $student): JsonResponse
     {
         $enrollments = Enrollment::query()
             ->with([
@@ -62,11 +57,10 @@ class StudentController extends Controller
                 'course.quizzes.attempts' => fn ($query) => $query->where('user_id', $student)->latest()->latest('id'),
             ])
             ->where('user_id', $student)
-            ->whereIn('course_id', $request->user()->courses()->select('id'))
             ->latest()->latest('id')
             ->get();
 
-        // A student of another instructor looks the same as a student that does not exist
+        // An employee who joined no course has nothing to show
         abort_if($enrollments->isEmpty(), 404);
 
         return response()->json([

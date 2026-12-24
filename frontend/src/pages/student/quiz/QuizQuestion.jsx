@@ -13,7 +13,7 @@ export default function QuizQuestion({ question, number, value, onChange, disabl
         <>
           <textarea aria-labelledby={`prompt-${id}`} placeholder="Write your answer here…" maxLength={3000}
             rows={5} required value={value ?? ''} onChange={e => onChange(e.target.value)} />
-          <div className="sq-meta"><small>Reviewed by your instructor</small><small>{value?.length ?? 0}/3000</small></div>
+          <div className="sq-meta"><small>Graded by your trainer</small><small>{value?.length ?? 0}/3000</small></div>
         </>
       ) : options.map((option, index) => (
         <label key={index} className="sq-option">

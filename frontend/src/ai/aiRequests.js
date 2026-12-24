@@ -6,10 +6,10 @@ import { api } from '../api.js'
 const ask = async (url, body) => (await api.post(url, body, { timeout: 90000 })).data
 
 // Test editor: gives a list of questions
-export const writeQuestions = async (courseId, options) => (await ask(`/instructor/ai/courses/${courseId}/questions`, options)).questions
+export const writeQuestions = async (courseId, options) => (await ask(`/admin/ai/courses/${courseId}/questions`, options)).questions
 
 // Grading: gives a list of grades [{ question_id, points, feedback }]
-export const suggestGrades = async (attemptId) => (await ask(`/instructor/ai/attempts/${attemptId}/grades`)).grades
+export const suggestGrades = async (attemptId) => (await ask(`/admin/ai/attempts/${attemptId}/grades`)).grades
 
 // Insights and dashboard: gives a list of findings [{ title, finding, action }]
 export const explainInsights = async () => (await ask('/insights/explain')).findings

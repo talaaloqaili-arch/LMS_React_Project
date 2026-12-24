@@ -87,13 +87,12 @@ class LessonController extends Controller
 
     private function ownedCourse(Request $request, int $course): Course
     {
-        return $request->user()->courses()->findOrFail($course);
+        return Course::query()->findOrFail($course);
     }
 
     private function ownedLesson(Request $request, int $lesson): Lesson
     {
         return Lesson::query()
-            ->whereHas('course', fn ($query) => $query->where('instructor_id', $request->user()->id))
             ->findOrFail($lesson);
     }
 

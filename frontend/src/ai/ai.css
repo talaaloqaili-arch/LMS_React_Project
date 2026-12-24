@@ -1,0 +1,31 @@
+/* The boxes of the AI tools: closed at first, open with a click */
+.ai-panel { margin-bottom: 1.1rem; border: 1px solid #c4d5fa; border-radius: 16px; background: #fff; }
+.ai-panel > summary { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1.1rem; border-radius: 15px; cursor: pointer; list-style: none; }
+.ai-panel > summary::-webkit-details-marker { display: none; }
+.ai-panel > summary:hover { background: var(--blue-soft, #e8effd); }
+.ai-panel > summary:focus-visible { outline: 3px solid var(--blue, #2563eb); outline-offset: 2px; }
+.ai-panel-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--blue-soft, #e8effd); color: var(--blue, #2563eb); }
+.ai-panel-title { display: grid; flex: 1; gap: 0.1rem; min-width: 0; line-height: 1.35; }
+.ai-panel-title b { font-size: 1.05rem; }
+.ai-panel-title small { color: #566274; font-size: 0.9rem; }
+.ai-panel-arrow { flex: none; color: #566274; transition: transform 0.2s; }
+.ai-panel[open] .ai-panel-arrow { transform: rotate(180deg); }
+.ai-panel[open] > summary { border-bottom: 1px solid var(--blue-soft, #e8effd); border-radius: 15px 15px 0 0; }
+.ai-panel-body { display: grid; justify-items: start; gap: 1rem; padding: 1.1rem; }
+.ai-panel-body > * { margin: 0; }
+.ai-panel-body .findings { width: 100%; margin: 0; }
+.ai-panel-body .course-grid { width: 100%; margin: 0; }
+
+/* The test editor: the AI box stays beside the questions */
+div .ai-panel.generator { position: sticky; top: 1.5rem; align-self: start; padding: 0; background: #fff; color: inherit; }
+div .ai-panel.generator .ai-panel-body { justify-items: stretch; border-radius: 0 0 15px 15px; background: var(--navy, #14213d); color: #fff; }
+.ai-panel.generator .checks { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { .ai-panel-arrow { transition: none; } }
+@media (max-width: 960px) { div .ai-panel.generator { position: static; } }
+.generator-form { display: grid; gap: 1rem; }
+.generator-form .field { margin: 0; }
+
+/* Picked for you: the reason sits above the card, and the card fills the rest of the row */
+.picks-panel .course-grid li { display: flex; flex-direction: column; }
+.picks-panel .course-grid .course-card { flex: 1; }

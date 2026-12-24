@@ -29,8 +29,8 @@ class StudentQuizTest extends TestCase
     {
         parent::setUp();
         $this->student = User::factory()->create(['role' => 'student']);
-        $this->teacher = User::factory()->create(['role' => 'instructor']);
-        $this->course = $this->teacher->courses()->create([
+        $this->teacher = User::factory()->create(['role' => 'admin']);
+        $this->course = Course::create([
             'title' => 'Training', 'summary' => 'Summary', 'description' => 'Description',
             'category' => 'Service', 'is_published' => true,
         ]);
@@ -77,7 +77,7 @@ class StudentQuizTest extends TestCase
         $this->getJson("/api/v1/attempts/$first")->assertOk()->assertJsonPath('data.answers.0.points', 3);
     }
 
-    public function test_mixed_quiz_waits_for_instructor_then_returns_feedback(): void
+    public function test_mixed_quiz_waits_for_the_admin_then_returns_feedback(): void
     {
         $this->signIn($this->student);
         $q = $this->quiz->questions()->create(['type' => 'scenario', 'text' => 'Explain', 'points' => 2, 'model_answer' => 'Private']);
@@ -86,7 +86,7 @@ class StudentQuizTest extends TestCase
             ->assertCreated()->assertJsonPath('data.status', 'needs_grading')->assertJsonPath('data.score', null)
             ->assertJsonPath('data.passed', null)->json('data.id');
         $this->signIn($this->teacher);
-        $this->postJson("/api/instructor/grading/$id", ['grades' => [['question_id' => $q->id, 'points' => 1, 'feedback' => 'Good']]])->assertOk();
+        $this->postJson("/api/admin/grading/$id", ['grades' => [['question_id' => $q->id, 'points' => 1, 'feedback' => 'Good']]])->assertOk();
         $this->signIn($this->student);
         $this->getJson("/api/v1/attempts/$id")->assertOk()->assertJsonPath('data.status', 'graded')
             ->assertJsonPath('data.score', 80)->assertJsonPath('data.passed', true)->assertJsonPath('data.answers.1.feedback', 'Good');
